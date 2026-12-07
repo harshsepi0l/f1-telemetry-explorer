@@ -8,8 +8,23 @@ import streamlit.components.v1 as components
 import fastf1
 
 st.set_page_config(page_title="F1 Telemetry Explorer", layout="wide")
-st.title("F1 Telemetry Explorer (prototype)")
-st.write("Compare two drivers' fastest laps from 2025 Italian GP qualifying.")
+st.title("F1 Telemetry Explorer")
+st.write("Where on the lap does one driver gain time over another in qualifying, and does it come from "
+         "straight-line speed or corner speed? Pick two drivers to compare their fastest laps.")
+st.caption("Data: official F1 timing and car telemetry through FastF1, 2025 Italian Grand Prix qualifying at "
+           "Monza, one fastest lap for each of the 20 drivers.")
+with st.expander("New to F1 data? Key terms"):
+    st.markdown(
+        "- **Lap %**: how far around the lap the car is, from 0 at the start line to 100 back at the line. "
+        "Both laps are lined up on this, so the corners match.\n"
+        "- **Sector**: the lap is split into three timed parts. Sector times show where the gap was made.\n"
+        "- **DRS**: a flap in the rear wing that drivers can open on marked straights to cut drag and gain "
+        "top speed. The green stretches on the map are the DRS zones.\n"
+        "- **Compound**: the type of tire (Soft, Medium or Hard). Every fastest lap here was on Softs, so tires "
+        "don't explain the gaps.\n"
+        "- **Corner minimum speed**: the slowest point through a corner. A higher minimum means the driver "
+        "carried more speed through it."
+    )
 
 VIEW_W, VIEW_H, PAD = 800, 440, 40                      # track map coordinate space
 ROOT = Path(__file__).parent
@@ -205,6 +220,9 @@ payload = {
                 driver_payload(driver2, tel2, pos2, info2, project)],
 }
 components.html(RACE_HTML.read_text().replace("__DATA__", json.dumps(payload)), height=890)
+st.info("Keep in mind: this is one fastest qualifying lap per driver, so a gap can come from setup, fuel load or "
+        "a tow, not just the driver. Car data arrives about every 0.2 to 0.3 seconds, so corner minimum speeds "
+        "are approximate. The app shows where time was gained, not why.")
 
 # ---- times ----
 st.subheader("Lap and sector times (s)")

@@ -14,8 +14,11 @@ def run_app():
 def test_app_loads_from_shipped_cache():
     at = run_app()
     assert not at.exception
-    assert at.title[0].value.startswith("F1 Telemetry Explorer")
+    assert at.title[0].value == "F1 Telemetry Explorer"
     assert [s.label for s in at.selectbox] == ["Driver 1", "Driver 2"]
+    assert at.expander[0].label == "New to F1 data? Key terms"
+    assert "Lap %" in at.expander[0].markdown[0].value
+    assert any(i.value.startswith("Keep in mind") for i in at.info)
     assert "Lap and sector times (s)" in [h.value for h in at.subheader]
     times = at.dataframe[0].value
     assert list(times.index) == ["Lap", "Sector 1", "Sector 2", "Sector 3"]
