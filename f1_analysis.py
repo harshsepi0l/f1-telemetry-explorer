@@ -73,10 +73,10 @@ def lap_summary(lap):
     })
 
 
-def driver_features(tel, corners):
+def driver_features(tel, corners, window=0.02):
     rows = []
     for driver in tel["Driver"].unique():
         t = tel[tel["Driver"] == driver]
-        corner_speeds = [min_speed_near(t, frac) for frac in corners["Frac"]]
+        corner_speeds = [min_speed_near(t, frac, window) for frac in corners["Frac"]]
         rows.append([driver, t["Team"].iloc[0], t["LapTime_s"].iloc[0], t["Speed"].max(), np.mean(corner_speeds)])
     return pd.DataFrame(rows, columns=["Driver", "Team", "LapTime_s", "TopSpeed", "CornerSpeed"])
