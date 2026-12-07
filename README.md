@@ -80,6 +80,16 @@ The page should show two driver dropdowns. Pick two different drivers. The race 
 
 To reproduce the analysis, stay in the same folder and run `jupyter notebook analysis.ipynb`, then run all cells. The notebook uses the same cache.
 
+## Related Work
+
+- **TracingInsights** posts F1 tire-degradation plots on [Substack](https://tracinginsights.substack.com/p/why-hamilton-lost-out-to-george-in) and in a [Streamlit app on Hugging Face](https://huggingface.co/spaces/tracinginsights/F1-analysis). It uses a fixed fuel correction of about 0.03 s per kg and a smoothed curve. It does not fit a model or test on held-out laps.
+- **The [FastF1 example gallery](https://docs.fastf1.dev/gen_modules/examples_gallery/index.html)** has speed traces, gear maps, tire strategy and lap time plots for single sessions. It shows plots only, with no analysis.
+- **Cappello and Hoegh, ["A State-Space Approach to Modeling Tire Degradation in Formula 1 Racing"](https://arxiv.org/abs/2512.00640)** (arXiv 2512.00640) fits a Bayesian state-space tire model to FastF1 lap times, for one driver in one race.
+- **[schilamkur/F1-Tire-Degradation](https://github.com/schilamkur/F1-Tire-Degradation)** uses tree models to predict how many laps a set of tires lasts before it drops off. It predicts stint length, not lap time, and has no fuel term.
+- **[TUMFTM/race-simulation](https://github.com/TUMFTM/race-simulation)** is a lap-by-lap race simulator for planning pit stops. It simulates strategy and does not fit tire wear to real lap data.
+
+**What this project adds:** The app lets someone with no coding background compare any two drivers' qualifying laps corner by corner, with the race view and the speed chart linked together. The final version extends this to race stints. It estimates the fuel effect from the data instead of assuming it, scores linear and nonlinear tire models on whole held-out stints, and compares tire wear across tracks with low and high wear.
+
 ## Key Limitations
 
 - **One session, one lap per driver.** The app is only 2025 Italian GP qualifying, and only each driver's fastest lap. Gaps can still come from setup, fuel load, or a tow, not just the car or the driver.
