@@ -24,3 +24,6 @@ HW05_Midterm_Readiness_Check.ipynb
 
 # Raw OpenF1 car data for corner_speed.py; only its small per-race summaries are committed
 data/raw/
+
+# Intermediate outputs of pipeline/; only data/views/ is committed
+pipeline/out/
