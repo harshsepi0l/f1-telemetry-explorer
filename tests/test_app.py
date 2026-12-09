@@ -190,20 +190,46 @@ def test_tire_tab_shows_paired_corner_losses():
     assert "T13" in text and "passes Holm" in text
 
 
-def test_duels_render_each_pick_with_race_html():
+def test_duels_open_on_ver_vs_hul_qualifying():
     at = run_app()
     duels = at.tabs[DUELS]
-    box = duels.selectbox[0]
-    assert len(box.options) == 10
-    for i in (0, 4):
-        box.set_value(i).run()
+    assert duels.selectbox[0].format_func(duels.selectbox[0].value).startswith("Barcelona: VER vs HUL")
+    tire_age = at.segmented_control(key="duel_state")
+    assert tire_age.value == "quali"
+    assert tire_age.formatted_values == ["Qualifying · Q1, new Softs"]
+    data = frame_data(at, 'id="winLbl"', DUELS)
+    assert data["title"] == "Q1 laps" and [d["lap"] for d in data["drivers"]] == [72.798, 73.19]
+    assert any(i.value.startswith("Qualifying uses new Softs, no race lap") for i in duels.info)
+    text = " ".join(m.value for m in duels.markdown)
+    assert "Race wear (fuel-corrected OLS slope" in text and "Corner windows +0.427 s + straights -0.035 s" in text
+    assert duels.dataframe[1].value.shape[0] == 10
+
+
+def test_tire_age_states_swap_the_laps_in_the_race_view():
+    at = run_app()
+    expected = {"early": (1, [78.216, 81.463], "Fuel-corrected, VER was 2.265 s faster"),
+                "mid": (8, [79.443, 82.099], "Fuel-corrected, VER was 1.674 s faster"),
+                "late": (16, [80.367, 81.737], "Fuel-corrected, VER was 0.388 s faster")}
+    for state, (age, laps, line) in expected.items():
+        at.segmented_control(key="duel_state").set_value(state).run()
         assert not at.exception
-        frames = [frame_data(at, 'id="winLbl"', DUELS)]
-        data = next(f for f in frames if "title" in f)
-        assert data["title"].endswith(" laps") and len(data["drivers"]) == 2
-    text = " ".join(m.value for m in at.tabs[DUELS].markdown)
-    assert "Race wear (fuel-corrected OLS slope" in text and "Corner windows" in text
-    assert at.tabs[DUELS].dataframe[1].value.shape[0] == 10
+        data = frame_data(at, 'id="winLbl"', DUELS)
+        assert data["title"] == f"{state.title()} stint laps · Medium, tire age {age}"
+        assert [d["lap"] for d in data["drivers"]] == laps
+        text = " ".join(m.value for m in at.tabs[DUELS].markdown)
+        assert f"Medium tires at age {age} for both" in text and "VER's lap came 20 laps later" in text and line in text
+        assert not any(i.value.startswith("Qualifying uses new Softs") for i in at.tabs[DUELS].info)
+
+
+def test_every_duel_renders_in_every_state():
+    at = run_app()
+    box = at.tabs[DUELS].selectbox[0]
+    for i in range(len(box.options)):
+        at.tabs[DUELS].selectbox[0].set_value(i).run()
+        for state in ("quali", "early", "mid", "late"):
+            at.segmented_control(key="duel_state").set_value(state).run()
+            assert not at.exception
+            assert len(frame_data(at, 'id="winLbl"', DUELS)["drivers"]) == 2
 
 
 def test_evaluator_tabs_show_their_tables():

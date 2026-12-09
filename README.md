@@ -10,7 +10,7 @@ Formula 1 broadcasts show who was fastest, but rarely where on the lap or why. T
 
 **What the app does:** five tabs.
 
-- **Duels**: ten curated duels across the six races, each in the two-driver race view, with per-corner time differences and both drivers' race tire wear.
+- **Duels** (opens first): ten curated duels across the six races in the two-driver race view. A tire-age control swaps the cars' laps: Qualifying (the grid-setting laps), or Early, Mid and Late stint race laps with both drivers on the same compound at the same tire age. Each state gives the clock gap, the fuel-corrected gap, seconds per corner window (they add up to the lap gap) and a wear chart with both laps circled on each driver's per-stint fits.
 - **Tire analysis**: tire curve with the paired fresh and worn tire ages, fresh vs worn speed, paired corner losses (seconds per corner window with 95% CIs and Holm, the whole-lap loss against the model, the pole lap as a ceiling), driver wear, the stint replay and the per-track tables.
 - **Data & preparation**, **Analysis & modeling**, **Limitations**: sources, cleaning, model results (held-out stints, leave one race out) and the four failure cases.
 

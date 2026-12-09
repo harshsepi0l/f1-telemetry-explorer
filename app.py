@@ -428,24 +428,28 @@ def duel_sentence(d):
             f"{finish(d['finish'][1])}.")
 
 
-def duel_wear_chart(d):
+def duel_wear_chart(d, state):
+    """Each driver's fuel-corrected race laps against tire age with one OLS line per stint. The two stints the tire-age
+    states come from are drawn in full color, and in a stint state that state's two laps are circled."""
     a, b = d["drivers"]
     colors = [a["color"], lighten(b["color"], 0.45) if d["teammates"] else b["color"]]
+    state_laps = d["states"]["early"]["drivers"]
     rows, lines = [], []
-    for k, (dr, w) in enumerate(zip((a, b), d["wear"])):
+    for dr, w, lap in zip((a, b), d["wear"], state_laps):
         for s in w["stints"]:
             key = f"{dr['code']} stint {s['stint']}"
-            rows += [{"who": dr["code"], "stint": key, "tyre_age": x, "time": y, "lap": n, "small": s["small"]}
+            used = s["stint"] == lap["stint"]
+            rows += [{"who": dr["code"], "stint": key, "tyre_age": x, "time": y, "lap": n, "used": used}
                      for x, y, n in zip(s["age"], s["time"], s["lap"])]
             mean_age, mean_t = np.mean(s["age"]), np.mean(s["time"])
             for kind, slope in (("stint fit", s["slope"]), ("race model", d["model_tire_s_per_lap"])):
-                lines += [{"who": dr["code"], "stint": key, "kind": kind, "small": s["small"], "tyre_age": x,
+                lines += [{"who": dr["code"], "stint": key, "kind": kind, "used": used, "tyre_age": x,
                            "time": mean_t + slope * (x - mean_age)} for x in (min(s["age"]), max(s["age"]))]
     codes = [a["code"], b["code"]]
     color = alt.Color("who:N", title=None, scale=alt.Scale(domain=codes, range=colors))
     x = alt.X("tyre_age:Q", title="Tire age (laps)")
     y = alt.Y("time:Q", title="Lap time, fuel effect removed (s)", scale=alt.Scale(zero=False))
-    opacity = alt.condition("datum.small", alt.value(0.3), alt.value(0.9))
+    opacity = alt.condition("datum.used", alt.value(0.9), alt.value(0.25))
     dots = alt.Chart(pd.DataFrame(rows)).mark_circle(size=28).encode(
         x, y, color, opacity=opacity, tooltip=["who", "stint", "lap", "tyre_age", alt.Tooltip("time:Q", format=".3f")])
     fit = pd.DataFrame(lines)
@@ -454,16 +458,28 @@ def duel_wear_chart(d):
         alt.StrokeDash("who:N", legend=None, scale=alt.Scale(domain=codes, range=[[1, 0], [6, 4]])), opacity=opacity)
     model = alt.Chart(fit[fit.kind == "race model"]).mark_line(strokeWidth=1.4, strokeDash=[2, 3],
                                                                 color="#9aa0aa").encode(x, y, alt.Detail("stint:N"))
-    st.altair_chart((dots + own + model).properties(height=300), width="stretch")
+    chart = dots + own + model
+    if state != "quali":
+        picked = pd.DataFrame([{"who": dr["code"], "tyre_age": lap["age"], "time": lap["corr"], "lap": lap["lap"]}
+                               for dr, lap in zip((a, b), d["states"][state]["drivers"])])
+        chart += alt.Chart(picked).mark_point(shape="circle", filled=False, size=360, strokeWidth=3).encode(
+            x, y, color, tooltip=["who", "lap", "tyre_age", alt.Tooltip("time:Q", format=".3f")])
+    st.altair_chart(chart.properties(height=320), width="stretch")
+    if state == "quali":
+        st.info("Qualifying uses new Softs, no race lap, so it has no point on this chart. Pick a stint state to "
+                "circle both drivers' laps.")
+    compound = d["states"]["early"]["compound"].title()
+    st.caption(f"Each line is one stint's OLS fit, solid for {a['code']} and dashed for {b['code']}. Full color: the "
+               f"{compound} stints the tire-age states come from ({a['code']} stint {state_laps[0]['stint']}, "
+               f"{b['code']} stint {state_laps[1]['stint']}); faded: the other stints. Gray dotted: the {d['track']} "
+               f"race model's {d['model_tire_s_per_lap']:.3f} s/lap drawn through each stint. Circles: the selected "
+               f"state's two laps. Fuel effect removed at {-d['fuel_s_per_lap']:.3f} s per lap.")
     table = pd.DataFrame([{"Driver": dr["code"], "Stint": s["stint"], "Tire": s["compound"].title(),
                            "Laps": f"{s['lap'][0]} to {s['lap'][-1]}", "n": s["n"], "s/lap": round(s["slope"], 3),
                            "95% CI": f"{s['lo']:+.3f} to {s['hi']:+.3f}",
                            "Flag": "under 8 laps, not in the driver mean" if s["small"] else ""}
                           for dr, w in zip((a, b), d["wear"]) for s in w["stints"]])
     st.dataframe(table, hide_index=True)
-    st.caption(f"Each line is one stint's OLS fit, solid for {a['code']} and dashed for {b['code']}; faded stints have "
-               f"under 8 laps. Gray dotted: the {d['track']} race model's {d['model_tire_s_per_lap']:.3f} s/lap drawn "
-               f"through each stint. Fuel effect removed at {-d['fuel_s_per_lap']:.3f} s per lap.")
 
 
 def duel_table(ds):
@@ -477,42 +493,101 @@ def duel_table(ds):
         "Contrast": round(d["contrast"], 2), "Reason": d["why"]} for d in ds])
 
 
+DEFAULT_DUEL = "barcelona-ver-hul"
+
+
+def top_corners(deltas, n=2):
+    big = sorted((c for c in deltas if c["kind"] == "corner"), key=lambda c: -abs(c["diff"]))[:n]
+    return " and ".join(f"{c['name']} {signed(c['diff'])} s" for c in big)
+
+
+def state_button(d, state):
+    if state == "quali":
+        return f"Qualifying · {d['segment']}, new Softs"
+    s = d["states"][state]
+    return f"{views.DUEL_STATES[state]} · {s['compound'].title()}, age {s['age']}"
+
+
+def state_rule(d, state):
+    if state == "quali":
+        return (f"Each driver's grid-setting lap in the latest qualifying segment both set a time in "
+                f"({d['segment']}).")
+    s = d["states"][state]
+    lo, hi = s["range"]
+    return (f"{views.DUEL_STATES[state]}: both drivers' clean race laps at tire age {s['age']} on their "
+            f"{s['compound'].title()} stints (shared tire-age range {lo} to {hi} laps). Early is the lowest shared age "
+            "where both laps have usable car data (no gap of 2 s or more, lap length within 3%), Late the highest, "
+            "Mid the one closest to halfway.")
+
+
+def state_sentence(d, state, s):
+    """The evaluator line for one state: clock gap, fuel-corrected gap and where the time went."""
+    a, b = s["drivers"]
+    gap = s["gap"]
+    faster = a["code"] if gap > 0 else b["code"]
+    corners = f"The biggest corner-window differences, {b['code']} minus {a['code']}: {top_corners(s['corner_deltas'])}."
+    if state == "quali":
+        return (f"Qualifying ({d['segment']}): {a['code']} {a['lap_time']:.3f} s, {b['code']} {b['lap_time']:.3f} s, so "
+                f"{faster} was {abs(gap):.3f} s faster. The corner windows ({signed(s['corner_sum'])} s) and straights "
+                f"({signed(s['straight_sum'])} s) add up to that gap. {corners}")
+    head = (f"{views.DUEL_STATES[state]}, {s['compound'].title()} tires at age {s['age']} for both: {a['code']}'s lap "
+            f"{a['lap']} ({a['lap_time']:.3f} s) against {b['code']}'s lap {b['lap']} ({b['lap_time']:.3f} s), so "
+            f"{faster} was {abs(gap):.3f} s faster on the clock.")
+    if a["lap"] == b["lap"]:
+        fuel = " Both laps are the same race lap, so they carried the same fuel and the fuel-corrected gap is the same."
+    else:
+        later, n, corr = a if a["lap"] > b["lap"] else b, abs(a["lap"] - b["lap"]), s["gap_corr"]
+        fuel = (f" {later['code']}'s lap came {n} laps later, so it carried less fuel, worth "
+                f"{abs(d['fuel_s_per_lap']) * n:.2f} s. Fuel-corrected, {a['code'] if corr > 0 else b['code']} was "
+                f"{abs(corr):.3f} s faster.")
+    return f"{head}{fuel} {corners}"
+
+
 def duels_tab():
-    st.subheader("Ten duels: qualifying speed against race tire wear")
+    st.subheader("Duels: qualifying speed and race tire wear")
     st.write(DUEL_RULES)
     ds = views.duels()
     label = {i: f"{d['track']}: {d['drivers'][0]['code']} vs {d['drivers'][1]['code']} "
                 f"({d['segment']}, {d['q_gap']:.3f} s)" + "".join(" · " + tag for tag in duel_tags(d))
              for i, d in enumerate(ds)}
-    i = st.selectbox("Duel", list(label), format_func=label.get, key="duel")
+    default = [d["id"] for d in ds].index(DEFAULT_DUEL)
+    i = st.selectbox("Duel", list(label), index=default, format_func=label.get, key="duel")
     d = ds[i]
     a, b = d["drivers"]
     st.write(duel_sentence(d))
     st.caption(f"Picked for: {d['why']}." + (f" {d['note']}" if d["note"] else ""))
-    payload = views.duel_payload(d)
+
+    state = st.segmented_control("Tire age", list(views.DUEL_STATES), default="quali", required=True,
+                                 format_func=lambda k: state_button(d, k), key="duel_state")
+    s = views.duel_state(d, state)
+    st.caption(state_rule(d, state))
+    st.write(state_sentence(d, state, s))
+    payload = views.duel_payload(d, state)
     components.html(page(RACE_HTML, payload), height=890)
+
+    st.markdown("**Race tire wear per stint, fuel removed**")
+    duel_wear_chart(d, state)
+    wa, wb = d["wear"][0], d["wear"][1]
+    st.write(f"Driver wear: {a['code']} {wa['wear']:.3f} s/lap (SE {wa['se']:.3f}), {b['code']} {wb['wear']:.3f} "
+             f"s/lap (SE {wb['se']:.3f}), difference {signed(d['wear_diff'])} s/lap, z = {d['z_wear']:+.1f}.")
 
     st.markdown(f"**Time difference per corner window, {b['code']} minus {a['code']} (s)**")
     color_a, color_b = [dr["color"] for dr in payload["drivers"]]
     tiles([(c["name"], f"{signed(c['diff'])} s", f"{a['code'] if c['diff'] > 0 else b['code']} faster",
             color_a if c["diff"] > 0 else color_b)
-           for c in d["corner_deltas"] if c["kind"] == "corner"])
-    sectors = ", ".join(f"S{k} {signed(g)} s" for k, g in enumerate(d["sector_gaps"], start=1))
-    st.write(f"Clock time through each corner window (2% of the lap either side) on each driver's own timestamps. "
-             f"Corner windows {signed(d['corner_sum'])} s and straights {signed(d['straight_sum'])} s make up the "
-             f"official lap gap of {d['q_gap']:.3f} s (within rounding). Official sectors, {b['code']} minus {a['code']}: "
-             f"{sectors}. Positive means {a['code']} was faster.")
-
-    st.markdown("**Race tire wear per stint, fuel removed**")
-    duel_wear_chart(d)
-    wa, wb = d["wear"][0], d["wear"][1]
-    st.write(f"Driver wear: {a['code']} {wa['wear']:.3f} s/lap (SE {wa['se']:.3f}), {b['code']} {wb['wear']:.3f} "
-             f"s/lap (SE {wb['se']:.3f}), difference {signed(d['wear_diff'])} s/lap, z = {d['z_wear']:+.1f}.")
+           for c in s["corner_deltas"] if c["kind"] == "corner"])
+    sectors = ""
+    if None not in s["sector_gaps"]:
+        sectors = (" Official sectors, " + f"{b['code']} minus {a['code']}: " +
+                   ", ".join(f"S{k} {signed(g)} s" for k, g in enumerate(s["sector_gaps"], start=1)) + ".")
+    st.write(f"Corner windows {signed(s['corner_sum'])} s + straights {signed(s['straight_sum'])} s = lap gap "
+             f"{signed(s['gap'])} s. Clock time through each window (2% of the lap either side of the corner) on each "
+             f"lap's own timestamps, so the windows and straights add up to the lap gap.{sectors} Positive means "
+             f"{a['code']} was faster.")
 
     st.subheader("How the ten were chosen")
     st.write(DUEL_SELECTION)
     st.dataframe(duel_table(ds), hide_index=True)
-
 
 
 def combo_table():
