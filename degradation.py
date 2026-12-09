@@ -8,7 +8,7 @@ from sklearn.linear_model import LinearRegression
 import race_data
 
 SEED = 735
-MIN_STINTS = race_data.MIN_STINTS
+MIN_STINTS = 8
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
 FEATURES = ["hard", "soft", "tyre_age", "lap_number"]
 

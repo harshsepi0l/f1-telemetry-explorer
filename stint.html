@@ -31,7 +31,6 @@
           align-items:center; justify-content:center; font-size:9px; color:#fff; }
   .note { margin-top:12px; font-size:13px; color:var(--accent); border-top:1px solid var(--line); padding-top:8px; }
   .desc { font-size:13px; color:#cfd3da; margin:6px 0 2px; min-height:18px; }
-  .spark { width:100%; height:150px; display:block; margin-top:10px; }
 </style></head>
 <body>
 <div class="card">
@@ -60,9 +59,7 @@
   </div>
   <div class="readouts" id="readouts"></div>
   <div class="chartwrap"></div>
-  <div class="desc" id="speedLabel"></div>
-  <svg id="spark" class="spark" viewBox="0 0 900 150" preserveAspectRatio="none"></svg>
-  <div class="note mono">The replay and gap are modeled from the fitted tire curve. The speed chart is two recorded laps.</div>
+  <div class="note mono">Modeled from the fitted tire curve, not a recorded race. Zoomed out, the gap axis is the same for every race.</div>
 </div>
 
 <script>
@@ -76,7 +73,6 @@ const $ = id => document.getElementById(id);
 // ---------- track position (same smoothing as the qualifying race view) ----------
 function xyAt(f){ return posAt(DATA.track, ((f%1)+1)%1); }
 function headingAt(f){ const p=xyAt(f-0.004), q=xyAt(f+0.004); return Math.atan2(q[1]-p[1], q[0]-p[0])*180/Math.PI; }
-function lapPct(p){ return lerp(DATA.track.t, DATA.track.pct, p>=S.n ? 1 : ((p%1)+1)%1); }
 function speedAt(f){ const t=DATA.track, g=((f%1)+1)%1, i=seg(t.t,g), u=(g-t.t[i])/((t.t[i+1]-t.t[i])||1); return t.speed[i]+(t.speed[i+1]-t.speed[i])*u; }
 
 // ---------- stint model ----------
@@ -100,13 +96,13 @@ function setup(){
     ? [mkCar("Fresh","FRESH",DATA.teamColor2,fresh,true), mkCar("Worn","WORN",DATA.teamColor,worn,false)]
     : [mkCar("Lap-1 ghost","GHOST",DATA.teamColor2,fresh,true), mkCar(DATA.compound+" car",DATA.code,DATA.teamColor,worn,false)];
   $("desc").textContent = S.v==="A"
-    ? `Two ${DATA.compound} cars. The grey one gets brand-new tires every lap, the other one's tires age one lap per lap over ${S.n} laps.`
+    ? `Two ${DATA.compound} cars. The lighter one gets brand-new tires every lap, the other one's tires age one lap per lap over ${S.n} laps.`
     : `One ${DATA.compound} car chases a ghost of itself on lap-1 tires. The colored stretch of track is the time lost to wear.`;
   $("lapBtns").innerHTML = DATA.lapOptions.map(n=>`<button class="nl${n===S.n?" on":""}" data-n="${n}">${n} laps</button>`).join(" ");
   document.querySelectorAll(".nl").forEach(b=>b.onclick=()=>{S.n=+b.dataset.n; reset();});
   document.querySelectorAll(".view").forEach(b=>b.classList.toggle("on",b.dataset.v===S.v));
   document.querySelectorAll(".rate").forEach(b=>b.classList.toggle("on",+b.dataset.r===S.rate));
-  drawCars(); drawReadouts(); drawSpark(); render();
+  drawCars(); drawReadouts(); drawGapChart(); render();
 }
 function endT(){ return Math.max(...cars.map(c=>c.cum[c.cum.length-1])); }
 function drawCars(){
@@ -123,21 +119,18 @@ function drawReadouts(){
     <div class="stats"><span class="badge"><span class="tyre" style="border-color:${DATA.color}" id="age${i}">1</span><span id="agetx${i}">new</span></span>
     <span>last lap <b id="ll${i}">-</b></span><span id="gp${i}"></span></div></div>`).join("");
 }
-function gapSeries(){ return cars[1].cum.map((t,k)=>t-cars[0].cum[k]); }
-function drawSpark(){
-  const sv=$("spark"); sv.innerHTML="";
-  const W=900,H=150,L=40,R=26,T=14,B=22, max=DATA.gapMax;
-  const X=i=>L+(W-L-R)*i/S.n, Y=v=>T+(H-T-B)*(1-Math.max(0,Math.min(max,v))/max);
-  for(let v=0; v<=max; v+=10){ el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"#23262c"},sv);
-    const t=el("text",{x:L-6,y:Y(v)+4,"text-anchor":"end",fill:"#8b919c","font-size":11},sv); t.textContent=v+"s"; }
-  const t=el("text",{x:L+4,y:T-2,fill:"#8b919c","font-size":11},sv);
-  t.textContent=`GAP TO THE ${S.v==="A"?"FRESH CAR":"LAP-1 GHOST"} AT THE END OF EACH LAP (same 0 to ${max} s scale for every race)`;
-  const ser=gapSeries();
-  el("polyline",{points:ser.map((v,i)=>X(i)+","+Y(v)).join(" "),fill:"none",stroke:DATA.color,opacity:.3,"stroke-width":1.5,"stroke-dasharray":"4 4"},sv);
-  el("polyline",{id:"sparkLive",points:"",fill:"none",stroke:DATA.color,"stroke-width":3},sv);
-  el("circle",{id:"sparkDot",r:5,fill:DATA.color},sv);
-  for(let i=0;i<=S.n;i+=5){ const tt=el("text",{x:X(i),y:H-6,"text-anchor":"middle",fill:"#8b919c","font-size":11},sv); tt.textContent="lap "+i; }
-  sv._X=X; sv._Y=Y; sv._ser=ser;
+// gap after each lap, drawn with race.html's speed chart; clicking it jumps to when the worn car reaches that lap
+let gapSeries=null, updateGap=null;
+function drawGapChart(){
+  const who = S.v==="A" ? "fresh car" : "lap-1 ghost";
+  gapSeries = {code:"GAP", color:DATA.color, dashed:true, live:true,
+         tel:{lap:cars[1].cum.map((t,k)=>k), gap:cars[1].cum.map((t,k)=>t-cars[0].cum[k])}};
+  updateGap = speedChart(document.querySelector(".chartwrap"), [gapSeries], [], [], lap=>{ S.T=timeAt(cars[1], lap); render(); }, {
+    title:`Gap to the ${who} at the end of each lap`, x:"lap", y:"gap", xMax:S.n, unit:" s",
+    yRange:[0, DATA.gapMax], yPad:0.2, yMinSpan:1,
+    xLabel:l=>String(+l.toFixed(1)), tipHead:l=>`lap ${l.toFixed(1)} of ${S.n}`,
+    tipRow:(T,l,k,v)=>`<b style="color:#eee">${v.toFixed(2)}</b> s behind the ${who}`,
+  });
 }
 function render(){
   const T=S.T, ps=cars.map(c=>prog(c,T)), p=Math.min(...ps);
@@ -151,13 +144,9 @@ function render(){
   $("gapVal").textContent=gap.toFixed(1)+" s"; $("gapVal").style.color=DATA.color;
   const a=$("arcLayer"); a.innerHTML="";
   if(S.v==="C") el("polyline",{points:pathBetween(ps[1],ps[0]),fill:"none",stroke:DATA.color,"stroke-width":7,"stroke-linecap":"round","stroke-linejoin":"round",opacity:.3},a);
-  const sv=$("spark"), ser=sv._ser, lap=Math.min(S.n,ps[1]), k=Math.floor(lap), pts=[];
-  for(let i=0;i<=k;i++) pts.push([sv._X(i),sv._Y(ser[i])]);
-  const cur=k<S.n ? ser[k]+(ser[k+1]-ser[k])*(lap-k) : ser[S.n]; pts.push([sv._X(lap),sv._Y(cur)]);
-  $("sparkLive").setAttribute("points",pts.map(q=>q.join(",")).join(" "));
-  $("sparkDot").setAttribute("cx",sv._X(lap)); $("sparkDot").setAttribute("cy",sv._Y(cur));
+  const lap=Math.min(S.n,ps[1]);
+  updateGap([{lap, gap:lerp(gapSeries.tel.lap, gapSeries.tel.gap, lap)}]);
   $("scrub").value = T/endT();
-  updateChart(ps.map((p,i)=>{ const pct=lapPct(p), tel=DATA.speed.drivers[i].tel; return {pct, speed:lerp(tel.pct, tel.speed, pct)}; }));
 }
 let last=null;
 function tick(ts){ if(!S.playing){last=null;return;} if(last!==null) S.T=Math.min(endT(),S.T+(ts-last)/1000*S.rate); last=ts;
@@ -172,12 +161,6 @@ $("title").textContent = `Stint replay · ${DATA.race} · ${DATA.compound}`;
 $("baseLap").textContent = `Base lap ${DATA.base.toFixed(3)} s (car ${DATA.driver} ${DATA.code}, ${DATA.team}, lap ${DATA.lap})`;
 drawTrack($("map"), $("trackLayer"), DATA.track.x.map((x,i)=>[x, DATA.track.y[i]]));
 drawStartLine($("trackLayer"), xyAt(0), headingAt(0)+90);
-// clicking the chart jumps to when the worn car reaches that point of its current lap
-const updateChart = speedChart(document.querySelector(".chartwrap"), DATA.speed.drivers, [], [], pct=>{
-  const k=Math.min(S.n-1, Math.floor(prog(cars[1],S.T)));
-  S.T=timeAt(cars[1], k+lerp(DATA.track.pct, DATA.track.t, pct)); render();
-});
-$("speedLabel").textContent = DATA.speed.label;
 setup();
 </script>
 </body></html>
