@@ -583,7 +583,7 @@ def duels_tab():
         st.write(replay_sentence(d))
     st.write(state_sentence(d, state, s))
     payload = views.duel_payload(d, state)
-    components.html(page(RACE_HTML, payload), height=890 if state == "quali" else 1290)
+    components.html(page(RACE_HTML, payload), height=890 if state == "quali" else 1240)
 
     with st.expander("All race stints of both drivers, fuel removed", expanded=state == "quali"):
         duel_wear_chart(d, state)
