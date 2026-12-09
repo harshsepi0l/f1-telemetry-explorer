@@ -226,3 +226,66 @@ def corner_tiles(comp):
 def model_in_ci(comp):
     lo, hi = comp["lap_loss_ci"]
     return lo <= comp["model_pred_compound"] <= hi
+
+
+# Six-race qualifying speed: one row per driver's grid-setting lap (quali_speed.csv) and the clock time through
+# each corner window and straight of that lap in lap order (quali_segments.csv), both from pipeline/speed.py.
+SPEED_ORDER = ["bahrain", "barcelona", "spielberg", "hungary", "zandvoort", "monza"]   # calendar order
+SPEED_SEED, SPEED_BOOT = 735, 4000
+
+
+@lru_cache(maxsize=None)
+def quali_speed():
+    """Usable grid-setting laps only (no 2 s car-data gap, length within 3% of the track median)."""
+    d = pd.read_csv(VIEWS_DIR / "quali_speed.csv")
+    return d[d.ok].reset_index(drop=True)
+
+
+@lru_cache(maxsize=None)
+def quali_segments():
+    s = pd.read_csv(VIEWS_DIR / "quali_segments.csv")
+    return s.merge(quali_speed()[["race", "code"]], on=["race", "code"])
+
+
+def r_ci(x, y):
+    """Pearson r with a 95% Fisher z interval."""
+    r = float(np.corrcoef(x, y)[0, 1])
+    z, se = np.arctanh(r), 1 / np.sqrt(len(x) - 3)
+    return r, float(np.tanh(z - 1.96 * se)), float(np.tanh(z + 1.96 * se))
+
+
+def corner_share(lap, corner):
+    """Share of the lap-time spread that sits in the corner windows: cov(corner time, lap time) / var(lap time)."""
+    lap, corner = np.asarray(lap), np.asarray(corner)
+    return np.cov(lap, corner)[0, 1] / lap.var(ddof=1)
+
+
+@lru_cache(maxsize=None)
+def speed_tracks():
+    """Per track: r of lap time with top speed and with mean corner minimum (95% CI), the corner windows' share of
+    the grid spread (bootstrap over drivers), the corner windows' share of the lap, and P2 to the back's mean gap to
+    pole split into corner windows and straights."""
+    rng = np.random.default_rng(SPEED_SEED)
+    rows = []
+    for race in SPEED_ORDER:
+        g = quali_speed()[quali_speed().race == race]
+        idx = rng.integers(0, len(g), (SPEED_BOOT, len(g)))
+        lap, corner = g.lap_time.to_numpy(), g.corner_time.to_numpy()
+        boots = [corner_share(lap[i], corner[i]) for i in idx]
+        back = g[g.pos > 1]
+        row = {"race": race, "track": TRACK_NAMES[race], "n": len(g), "pole": g.loc[g.pos.idxmin(), "code"],
+               "share": corner_share(lap, corner), "share_lo": np.percentile(boots, 2.5),
+               "share_hi": np.percentile(boots, 97.5), "corner_frac": (g.corner_time / g.lap_time).mean(),
+               "grid_gap": back.lap_gap.mean(), "grid_corner": back.corner_gap.mean(),
+               "grid_straight": back.straight_gap.mean()}
+        for key, col in (("top", "top_speed"), ("corner", "corner_min_mean")):
+            row[f"r_{key}"], row[f"lo_{key}"], row[f"hi_{key}"] = r_ci(g[col], g.lap_time)
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def segment_deltas(race, a, b):
+    """Driver b minus driver a, seconds per corner window and straight, in lap order (positive: a was faster)."""
+    s = quali_segments()
+    s = s[s.race == race].pivot_table(index=["order", "seg", "kind"], columns="code", values="t").reset_index()
+    return [{"name": r.seg, "kind": r.kind, "diff": float(getattr(r, b) - getattr(r, a))} for r in s.itertuples()]
