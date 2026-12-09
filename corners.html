@@ -1,0 +1,60 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  :root { --bg:#101216; --line:#23262c; --muted:#8b919c; --accent:#ffb44a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:transparent; color:#eee; font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; }
+  .card { background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .mono { font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; letter-spacing:2px; text-transform:uppercase; }
+  .top { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--accent); flex-wrap:wrap; gap:6px; }
+  button { background:#17191e; color:#eee; border:1px solid #33363d; border-radius:8px; padding:3px 8px;
+           font:600 12px ui-monospace,Menlo,Consolas,monospace; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer; }
+  .legend { display:flex; gap:18px; flex-wrap:wrap; font-size:13px; color:#cfd3da; margin-top:4px; }
+  .legend i { display:inline-block; width:26px; height:0; border-top:3px solid; vertical-align:middle; margin-right:6px; }
+  .strip-title { font-size:13px; color:var(--muted); margin:12px 0 6px; }
+  .strip { display:grid; grid-template-columns:repeat(auto-fit, minmax(68px, 1fr)); gap:6px; }
+  .tile { background:#15181d; border:1px solid #262a31; border-radius:8px; padding:6px 4px; text-align:center; }
+  .tile .name { font-size:12px; color:var(--muted); }
+  .tile .val { font:700 15px ui-monospace,Menlo,Consolas,monospace; color:#c9ccd2; }
+  .tile .ci { font-size:10px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .tile.drop { background:#3a1d1d; border-color:#7a2e2e; }
+  .tile.drop .val { color:#ff8a80; }
+  .tile.gain { border-color:#2e5a7a; }
+  .tile.gain .val { color:#8ac4ff; }
+</style></head>
+<body>
+<div class="card">
+  <div class="chartwrap"></div>
+  <div class="legend" id="legend"></div>
+  <div class="strip-title" id="stripTitle"></div>
+  <div class="strip" id="strip"></div>
+</div>
+
+<script>
+__ASSETS__
+</script>
+<script>
+const DATA = __DATA__;
+const $ = id => document.getElementById(id);
+const [fresh, worn] = DATA.drivers;
+
+$("legend").innerHTML = [fresh, worn].map(d =>
+  `<span><i style="border-color:${d.color};${d.dashed ? "border-top-style:dashed" : ""}"></i>${d.label}</span>`).join("");
+
+const update = speedChart(document.querySelector(".chartwrap"), DATA.drivers, DATA.corners, [], p => {
+  update(DATA.drivers.map(d => ({pct: p, speed: lerp(d.tel.pct, d.tel.speed, p)})));
+}, {
+  title: `Speed around the lap · corner by corner · ${DATA.n} paired stints`,
+  tipRow: (T, p, k, v) => `<b style="color:#eee">${v.toFixed(0)}</b> km/h`,
+});
+
+$("stripTitle").textContent = "Slowest speed through each corner, worn minus fresh (km/h). " +
+  "Mean over the pairs with its 95% confidence interval; red when the whole interval is below zero. " +
+  "A flat-out corner (no slowing of its own) shows the speed right at the corner.";
+const signed = v => (v > 0 ? "+" : "") + v.toFixed(0);
+$("strip").innerHTML = DATA.groups.map(g =>
+  `<div class="tile ${g.drop ? "drop" : g.gain ? "gain" : ""}" title="n = ${g.n} pairs">
+     <div class="name">T${g.label}${g.flat ? " · flat" : ""}</div><div class="val">${signed(g.mean)}</div>
+     <div class="ci">${g.lo.toFixed(1)} to ${g.hi.toFixed(1)}</div></div>`).join("");
+</script>
+</body></html>
