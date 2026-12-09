@@ -43,15 +43,6 @@ def test_corner_stats_are_paired_t_intervals(race):
             assert (g.lo, g.hi) == pytest.approx((ci.low, ci.high))
 
 
-def test_speed_traces_cover_the_lap_for_each_compound_with_pairs():
-    for race in race_data.RACES:
-        speed = corner_speed.load(race, "speed")
-        assert set(speed.compound) == set(corner_speed.load(race, "pairs").compound)
-        for _, trace in speed.groupby("compound"):
-            assert list(trace.pct) == list(corner_speed.GRID)
-            assert trace[["fresh", "worn"]].min().min() > 50 and trace[["fresh", "worn"]].max().max() < 360
-
-
 def test_corners_sit_on_the_reference_lap():
     for race in race_data.RACES:
         corners = corner_speed.load(race, "corners")

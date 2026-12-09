@@ -5,14 +5,12 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
-import fastf1
 import altair as alt
 
 import corner_speed
-import degradation
 import race_data
 import views
-from views import COMPOUND_COLORS, lighten, make_projector, rounded
+from views import lighten
 
 st.set_page_config(page_title="F1 Telemetry Explorer", layout="wide")
 st.title("F1 Telemetry Explorer")
@@ -30,7 +28,7 @@ with st.expander("New to F1 data? Key terms"):
         "- **Tire age**: how many laps a set of tires has done, including laps from earlier in the weekend if the "
         "set was used before.\n"
         "- **Stint**: the run of laps a driver does on one set of tires, between pit stops.\n"
-        "- **Fuel correction**: cars burn fuel and get lighter, so laps get faster as the race goes on. The tire "
+        "- **Fuel correction**: cars burn fuel and get lighter, so laps get faster as the race goes on. The Duels "
         "tab removes that trend so what is left is the effect of the tires.\n"
         "- **Paired stint**: one set of tires seen twice in a race: its first clean lap while at most 5 laps old "
         "(fresh) and its last clean lap at least 10 laps of tire age later (worn).\n"
@@ -47,294 +45,13 @@ with st.expander("New to F1 data? Key terms"):
 
 ROOT = Path(__file__).parent
 RACE_HTML = ROOT / "race.html"                          # animated two-driver lap view + speed chart (HTML/JS)
-STINT_HTML = ROOT / "stint.html"                        # modeled stint replay on the race track
-CORNERS_HTML = ROOT / "corners.html"                    # mean speed around the lap on fresh vs worn tires
 ASSETS_JS = [ROOT / "track_assets.js", ROOT / "speed_chart.js"]  # drawing code shared by every page
-CACHE_DIR = ROOT / "f1_cache"                           # parsed qualifying files shipped with the repo
-
-
-@st.cache_resource
-def load_session():
-    fastf1.Cache.enable_cache(str(CACHE_DIR))
-    session = fastf1.get_session(2025, "Italian Grand Prix", "Q")
-    session.load()
-    return session
 
 
 def page(html, payload):
     # fill a page template with the shared drawing code and its data
     assets = "\n".join(js.read_text() for js in ASSETS_JS)
     return html.read_text().replace("__ASSETS__", assets).replace("__DATA__", json.dumps(payload))
-
-
-def team_color(res):
-    return f"#{res['TeamColor']}" if isinstance(res["TeamColor"], str) and res["TeamColor"] else "#888888"
-
-
-TRACKS = {"monza": "Monza (Italy)", "bahrain": "Bahrain (Sakhir)", "barcelona": "Barcelona (Spain)",
-          "spielberg": "Spielberg (Austria)", "hungary": "Hungary (Budapest)", "zandvoort": "Zandvoort (Netherlands)"}
-
-
-@st.cache_data
-def load_split():
-    return pd.read_csv(ROOT / "results" / "stint_split.csv").set_index("race").round(3)
-
-
-@st.cache_data
-def race_curves(race):
-    df = race_data.clean(race)
-    curves = {}
-    for name in COMPOUND_COLORS:
-        result = degradation.tire_curve(df, name.upper())
-        if result is not None:
-            curves[name] = result
-    return curves
-
-
-MIN_PAIRS = 5        # fewest paired stints for the fresh vs worn speed view
-MIN_SLOPE_LAPS = 5   # fewest kept laps for a driver's own wear slope in one stint
-
-
-@st.cache_data
-def paired_speed(race, compound):
-    """Mean speed around the lap on the fresh and worn lap of each paired stint, corner changes with 95% ranges,
-    and the fuel and lap time numbers for the summary, or None below MIN_PAIRS pairs."""
-    code = compound.upper()
-    pairs = corner_speed.load(race, "pairs")
-    pairs = pairs[pairs.compound == code]
-    if len(pairs) < MIN_PAIRS:
-        return None
-    speed = corner_speed.load(race, "speed")
-    speed = speed[speed.compound == code]
-    corners = corner_speed.load(race, "corners")
-    color = COMPOUND_COLORS[compound]
-    fuel = load_split().loc[race, "fuel s/lap"]
-    laps_later = float((pairs.worn_lap - pairs.fresh_lap).mean())
-    clock = float((pairs.worn_time - pairs.fresh_time).mean())
-
-    def trace(col, label, shade, dashed):
-        return {"code": col.upper(), "label": label, "color": shade, "dashed": dashed,
-                "tel": {"pct": rounded(speed.pct, 2), "speed": rounded(speed[col], 1)}}
-
-    return {
-        "n": len(pairs),
-        "drivers": [trace("fresh", f"Fresh: tires {pairs.fresh_age.mean():.1f} laps old on average",
-                          lighten(color, 0.45), True),
-                    trace("worn", f"Worn: the same sets {pairs.worn_age.mean():.1f} laps old", color, False)],
-        "corners": [{"name": c, "pct": round(float(p), 2)} for c, p in zip(corners.corner, corners.pct)],
-        "groups": [{"label": g.group, "mean": round(float(g.mean), 2), "lo": round(float(g.lo), 2),
-                    "hi": round(float(g.hi), 2), "n": int(g.n), "flat": bool(g.flat),
-                    "drop": bool(g.hi < 0), "gain": bool(g.lo > 0)}
-                   for g in corner_speed.corner_stats(race, code).itertuples()],
-        "lapsLater": round(laps_later, 1), "fuelGain": round(-fuel * laps_later, 2),
-        "clock": round(clock, 2), "tireLoss": round(clock - fuel * laps_later, 2),
-    }
-
-
-def corner_sentences(data, compound):
-    drops = sorted((g for g in data["groups"] if g["drop"]), key=lambda g: g["mean"])
-    if drops:
-        top = ", ".join(f"T{g['label']} ({-g['mean']:.0f} km/h, 95% CI {-g['hi']:.1f} to {-g['lo']:.1f})"
-                        for g in drops[:3])
-        where = (f"Worn {compound} tires cost the most speed at {top}. The other "
-                 f"{len(data['groups']) - len(drops)} of {len(data['groups'])} corners show no clear loss.")
-    else:
-        where = f"No corner shows a clear loss of speed on worn {compound} tires here."
-    gains = [f"T{g['label']}" for g in data["groups"] if g["gain"]]
-    if gains:
-        listed = gains[0] if len(gains) == 1 else ", ".join(gains[:-1]) + " and " + gains[-1]
-        where += f" Speed went up at {listed}, probably because the worn lap carried less fuel."
-    fuel = (f"Each worn lap came {data['lapsLater']:.0f} laps after its fresh lap on average, so it was about "
-            f"{data['fuelGain']:.1f} s quicker from lighter fuel alone, so the fuel hides part of any tire loss. "
-            f"On the clock the worn laps were {data['clock']:+.2f} s against the fresh ones, and "
-            f"{data['tireLoss']:+.2f} s once the fuel effect is taken out.")
-    return where, fuel
-
-
-@st.cache_data
-def wear_laps(race):
-    # kept laps with the fitted fuel effect removed, as if every lap ran on the lap 1 fuel load
-    df = race_data.clean(race)
-    laps = df[race_data.kept(df)]
-    return laps.assign(corrected=laps.lap_time_s - load_split().loc[race, "fuel s/lap"] * (laps.lap_number - 1))
-
-
-def stint_slopes(laps):
-    # each driver's own wear in each stint: slope of fuel-corrected lap time against tire age
-    rows = []
-    for (driver, stint), g in laps.groupby(["driver", "stint_number"]):
-        slope = np.polyfit(g.tyre_age, g.corrected, 1)[0] if len(g) >= MIN_SLOPE_LAPS else np.nan
-        rows.append({"driver": driver, "stint": int(stint), "compound": g.compound.iloc[0].title(),
-                     "laps": len(g), "slope": slope})
-    return pd.DataFrame(rows)
-
-
-@st.cache_data
-def race_drivers(race):
-    return corner_speed.load(race, "drivers").set_index("driver_number")
-
-
-def wear_panel(race):
-    laps = wear_laps(race)
-    drivers = race_drivers(race)
-    nums = [n for n in drivers.index if n in set(laps.driver)]
-    code = {n: drivers.loc[n, "name_acronym"] for n in nums}
-    c1, c2 = st.columns(2)
-    a = c1.selectbox("Driver A", nums, index=nums.index(81) if 81 in nums else 0, format_func=code.get,
-                     key=f"wear_a_{race}")
-    b = c2.selectbox("Driver B", nums, index=nums.index(4) if 4 in nums else 1, format_func=code.get,
-                     key=f"wear_b_{race}")
-    if a == b:
-        st.warning("Pick two different drivers to compare tire wear.")
-        return
-
-    pair = laps[laps.driver.isin([a, b])]
-    slopes = stint_slopes(pair)
-    stints = sorted(slopes.stint.unique())
-    label = {n: f"{n} · " + "/".join(dict.fromkeys(slopes[slopes.stint == n].compound)) for n in stints}
-    busiest = int(slopes.groupby("stint").laps.sum().idxmax())
-    stint = st.radio("Stint", stints, index=stints.index(busiest), format_func=label.get, horizontal=True,
-                     key=f"wear_stint_{race}_{a}_{b}")
-
-    colors = {n: f"#{drivers.loc[n, 'team_colour']}" for n in (a, b)}
-    if drivers.loc[a, "team_name"] == drivers.loc[b, "team_name"]:
-        colors[b] = lighten(colors[b], 0.45)
-    tire = load_split().loc[race, "tire s/lap"]
-    shown = pair[pair.stint_number == stint].assign(who=lambda d: d.driver.map(code))
-    # the model's slope drawn through each driver's stint (level = that stint's mean after removing the slope)
-    model = pd.concat([pd.DataFrame({"who": code[n], "tyre_age": [g.tyre_age.min(), g.tyre_age.max()]})
-                       .assign(time=lambda m: (g.corrected - tire * g.tyre_age).mean() + tire * m.tyre_age)
-                       for n, g in shown.groupby("driver")])
-    color = alt.Color("who:N", title=None, scale=alt.Scale(domain=[code[a], code[b]], range=[colors[a], colors[b]]))
-    dash = alt.StrokeDash("who:N", legend=None, scale=alt.Scale(domain=[code[a], code[b]], range=[[1, 0], [5, 3]]))
-    x = alt.X("tyre_age:Q", title="Tire age (laps)")
-    y_title = "Lap time, fuel effect removed (s)"
-    laps_line = alt.Chart(shown).mark_line(point=True, strokeWidth=1.8).encode(
-        x, alt.Y("corrected:Q", title=y_title, scale=alt.Scale(zero=False)),
-        color, dash, tooltip=["who", "lap_number", "tyre_age", alt.Tooltip("corrected:Q", format=".3f")])
-    model_line = alt.Chart(model).mark_line(strokeWidth=6, opacity=0.35).encode(
-        x, alt.Y("time:Q", title=y_title), color)
-    st.altair_chart(model_line + laps_line, width="stretch")
-
-    mine = slopes[slopes.stint == stint].set_index("driver").slope
-    m1, m2, m3 = st.columns(3)
-    for col, n in ((m1, a), (m2, b)):
-        value = mine.get(n, np.nan)
-        col.metric(f"{code[n]} wear, stint {stint}", "too few laps" if np.isnan(value) else f"{value:.3f} s per lap")
-    m3.metric(f"Model, {TRACKS[race]}, all drivers", f"{tire:.3f} s per lap")
-
-    table = pd.DataFrame({"Stint": stints})
-    for n in (a, b):
-        own = slopes[slopes.driver == n].set_index("stint")
-        table[f"{code[n]} tire"] = table.Stint.map(own.compound)
-        table[f"{code[n]} s per lap"] = table.Stint.map(own.slope.round(3))
-    st.dataframe(table, hide_index=True)
-    fuel = load_split().loc[race, "fuel s/lap"]
-    st.write(f"Each lap time has the fitted fuel effect taken out ({-fuel:.3f} s per lap at {TRACKS[race]}), so a "
-             f"rising line is the tires. The thick faint lines are the fitted model's {tire:.3f} s per lap drawn "
-             "through each driver's stint. Green-flag laps only: laps under the safety car, in and out laps and "
-             "laps over 3% off the driver's median are left out.")
-
-
-STINT_LAPS = [15, 25, 35]
-GAP_MAX = 45  # gap chart top in seconds when zoomed out, above the largest modeled gap in any race
-
-
-@st.cache_data
-def stint_payload(race, compound):
-    # lap k of a stint = base lap + wear at tire age k, with wear measured from age 1 on the fitted curve
-    _, curve = race_curves(race)[compound]
-    max_age = int(curve.tyre_age.max())
-    options = sorted({min(n, max_age) for n in STINT_LAPS})
-    ages = np.arange(1, options[-1] + 1)
-    wear = np.interp(ages, curve.tyre_age, curve.time_s) - np.interp(1, curve.tyre_age, curve.time_s)
-
-    pts, ref = race_data.load_track(race)
-    xy = make_projector(pts.rename(columns={"x": "X", "y": "Y"}))(pts.x, pts.y)
-    # speed in km/h over +-3 samples (OpenF1 x and y are in tenths of a meter), spaces the race view's trail dots
-    dist = np.r_[0, np.cumsum(np.hypot(np.diff(pts.x), np.diff(pts.y)))] / 10
-    i = np.arange(len(dist))
-    lo, hi = np.clip(i - 3, 0, len(i) - 1), np.clip(i + 3, 0, len(i) - 1)
-    speed = (dist[hi] - dist[lo]) / (pts.t.to_numpy()[hi] - pts.t.to_numpy()[lo]) * 3.6
-    # the modeled car wears its real team livery, looked up the same way as in the qualifying race view
-    res = load_session().results.set_index("DriverNumber").loc[str(ref["driver"])]
-    return {
-        "race": TRACKS[race], "compound": compound, "color": COMPOUND_COLORS[compound],
-        "code": res["Abbreviation"], "team": res["TeamName"],
-        "teamColor": team_color(res), "teamColor2": lighten(team_color(res), 0.45),
-        "driver": ref["driver"], "lap": ref["lap"], "base": ref["duration"],
-        "laps": rounded(ref["duration"] + wear, 4),
-        "lapOptions": options, "defaultLaps": min(25, options[-1]), "gapMax": GAP_MAX,
-        "track": {"t": rounded(np.r_[pts.t / ref["duration"], 1], 5),
-                  "x": rounded(np.r_[xy[:, 0], xy[0, 0]], 1), "y": rounded(np.r_[xy[:, 1], xy[0, 1]], 1),
-                  "speed": rounded(np.r_[speed, speed[0]], 1)},
-    }
-
-
-def tire_tab():
-    st.write("How much slower does a lap get as the tires wear? Lap time against tire age from OpenF1 lap data "
-             "for six 2025 races, with the fuel effect removed.")
-    c1, c2 = st.columns(2)
-    race = c1.selectbox("Race", list(TRACKS), format_func=TRACKS.get)
-    curves = race_curves(race)
-    names = list(curves)
-    compound = c2.selectbox("Compound", names, index=names.index("Medium") if "Medium" in names else 0)
-
-    st.subheader(f"{compound} tires at {TRACKS[race]}")
-    tire_curve_chart(race, compound)
-
-    split = load_split()
-    tire, fuel = split.loc[race, "tire s/lap"], split.loc[race, "fuel s/lap"]
-    st.write(f"Across all compounds at {TRACKS[race]}, a lap gets about {tire:.3f} s slower per lap of tire age "
-             f"once fuel burn (about {-fuel:.3f} s faster per lap) is removed.")
-
-    st.subheader("Speed around the lap, fresh vs worn tires")
-    speed = paired_speed(race, compound)
-    if speed is None:
-        st.write(f"Fewer than {MIN_PAIRS} stints on {compound} tires here have both a fresh lap and a worn lap.")
-    else:
-        st.write(f"Each of the {speed['n']} {compound} stints gives two laps on the same set: its first clean lap "
-                 f"while the tires were at most {corner_speed.FRESH_MAX_AGE} laps old, and its last clean lap at least "
-                 f"{corner_speed.MIN_SPAN} laps later. The lines are the mean speed of those laps (OpenF1 car data).")
-        components.html(page(CORNERS_HTML, speed), height=460)
-        for line in corner_sentences(speed, compound):
-            st.write(line)
-
-    st.subheader("Paired corner losses, seconds")
-    st.write("Worn minus fresh lap, seconds on the clock per corner window, with the 95% stint-bootstrap CI as the "
-             "bar. Colored dots pass Holm.")
-    paired_corner_losses(race, compound)
-
-    st.subheader("Tire wear, driver against driver")
-    wear_panel(race)
-
-    st.subheader("Watch the wear on track")
-    st.write(f"A {compound} car runs a stint on worn tires against the same car on lap-1 tires, with each lap "
-             "slowed by the fitted curve above. Press Play or drag the bar.")
-    components.html(page(STINT_HTML, stint_payload(race, compound)), height=910)
-
-    st.subheader("Tire wear by track")
-    table = pd.DataFrame({
-        "Race": [TRACKS[r] for r in split.index],
-        "Tire s/lap": split["tire s/lap"].values,
-        "Fuel s/lap": split["fuel s/lap"].values,
-        "Baseline MAE (s)": split["baseline MAE"].values,
-        "Linear MAE (s)": split["linear MAE"].values,
-    })
-    bars = alt.Chart(table.assign(selected=table["Race"] == TRACKS[race])).mark_bar().encode(
-        alt.X("Tire s/lap:Q", title="Time lost per lap of tire age (s)", axis=alt.Axis(tickCount=6)),
-        alt.Y("Race:N", sort="-x", title=None, axis=alt.Axis(labelLimit=0, labelFontSize=13)),
-        color=alt.condition("datum.selected", alt.value("#E10600"), alt.value("#C8C8C8")),
-    ).properties(height=240)
-    st.altair_chart(bars, width="stretch")
-    st.dataframe(table, hide_index=True, column_config={
-        c: st.column_config.NumberColumn(format="%.3f") for c in table.columns[1:]})
-    st.subheader("Per-track summary, all race and compound combinations")
-    st.dataframe(combo_table(), hide_index=True)
-    st.info("Keep in mind: this is one season and six dry races, and lap times also move with traffic and the "
-            "track getting faster as rubber goes down. On held-out stints a straight line predicts as well as "
-            "any curve at this data size, so there is no evidence that wear speeds up late in a stint. The "
-            "numbers differ a lot by track, and one model does not transfer from one track to another.")
 
 
 def signed(x, nd=3):
@@ -351,46 +68,6 @@ def tiles(items):
         for title, value, detail, accent in items)
     st.markdown(f'<div style="display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 12px;">{cards}</div>',
                 unsafe_allow_html=True)
-
-
-def lap_line(comp, compound):
-    lo, hi = comp["lap_loss_ci"]
-    inside = "inside" if views.model_in_ci(comp) else "outside"
-    return (f"Whole lap, worn minus fresh: clock {signed(comp['lap_loss_raw'])} s (corner windows "
-            f"{signed(comp['corner_sum_raw'])} s, straights {signed(comp['straight_sum_raw'])} s). Fuel-corrected "
-            f"{signed(comp['lap_loss'])} s, 95% CI {lo:.3f} to {hi:.3f}. The {compound} model predicts "
-            f"{comp['model_pred_compound']:.3f} s over {comp['dage']:.1f} laps of tire age, {inside} the CI. "
-            f"{comp['sig_corners_raw']} of {comp['n_corners']} corner windows pass Holm.")
-
-
-def pole_line(comp, race):
-    q, pole = comp["quali"], views.paired_data()["poles"][race]
-    return (f"Grip ceiling: the pole lap ({pole['code']}, {pole['lap']:.3f} s on new Softs at low fuel) is "
-            f"{q['fresh_gap']:.2f} s quicker than the mean fresh race lap and {q['worn_gap']:.2f} s quicker than "
-            f"the mean worn lap. Fuel ({q['fuel_fresh']:.2f} s) and tire age ({q['tire_fresh']:.2f} s) explain "
-            f"{q['fuel_fresh'] + q['tire_fresh']:.2f} s of the fresh gap. The other {q['rest_fresh']:.2f} s (engine "
-            "mode, new Softs, a different mix of drivers) can't be split with this data.")
-
-
-def tire_curve_chart(race, compound):
-    """The fitted tire curve, with the paired fresh and worn laps' mean tire ages marked when the race has them."""
-    points, curve = race_curves(race)[compound]
-    color = COMPOUND_COLORS[compound]
-    x = alt.X("tyre_age:Q", title="Tire age (laps)")
-    # same y range for every race so a flat Monza and a steep Bahrain look different
-    y = alt.Y("time_s:Q", title="Lap time vs average, fuel removed (s)", scale=alt.Scale(domain=[-3, 3]))
-    chart = alt.Chart(points).mark_circle(size=20, opacity=0.5, clip=True, color=color).encode(x, y) + \
-        alt.Chart(curve).mark_line(strokeWidth=4, clip=True, color=color).encode(x, y)
-    if views.has_combo(race, compound):
-        comp = views.combo(race, compound)
-        ages = pd.DataFrame({"tyre_age": [comp["fresh_age"], comp["worn_age"]],
-                             "car": ["mean fresh lap", "mean worn lap"]})
-        ages["time_s"] = np.interp(ages.tyre_age, curve.tyre_age, curve.time_s)
-        chart += alt.Chart(ages).mark_point(size=160, filled=True, color="#ffffff", stroke=color,
-                                            strokeWidth=2).encode(x, y, tooltip=["car", alt.Tooltip("tyre_age:Q",
-                                                                                                    format=".1f")])
-        chart += alt.Chart(ages).mark_text(dy=-14, color="#d0d4da").encode(x, y, text="car")
-    st.altair_chart(chart.properties(height=300), width="stretch")
 
 
 DUEL_RULES = ("Chosen by rule from 1,029 same-race driver pairs across the six races (939 eligible). Speed: both "
@@ -610,48 +287,6 @@ def duels_tab():
     st.dataframe(duel_table(ds), hide_index=True)
 
 
-def combo_table():
-    rows = []
-    for v in views.paired_data()["combos"].values():
-        lo, hi = v["lap_loss_ci"]
-        rows.append({"Race": views.TRACK_NAMES[v["race"]], "Compound": v["compound"].title(), "Pairs": v["n_pairs"],
-                     "Tire age gap (laps)": v["dage"], "Clock loss s": v["lap_loss_raw"],
-                     "Fuel-corrected s": v["lap_loss"], "95% CI": f"{lo:.2f} to {hi:.2f}",
-                     "Model s": v["model_pred_compound"],
-                     "Model vs CI": "inside" if views.model_in_ci(v) else "outside",
-                     "Corners, Holm": f"{v['sig_corners_raw']} of {v['n_corners']}"})
-    return pd.DataFrame(rows)
-
-
-def paired_corner_losses(race, compound):
-    if not views.has_combo(race, compound):
-        st.write(f"Fewer than {MIN_PAIRS} paired stints on {compound} tires here.")
-        return
-    comp = views.combo(race, compound)
-    st.write(lap_line(comp, compound))
-    tiles([(c["name"], f"{signed(c['s'])} s",
-            f"95% CI {c['lo']:+.2f} to {c['hi']:+.2f} · {'passes Holm' if c['sig'] else 'not significant'}",
-            COMPOUND_COLORS[compound] if c["sig"] and c["s"] > 0 else None) for c in views.corner_tiles(comp)])
-    df = pd.DataFrame(views.corner_tiles(comp)).assign(holm=lambda t: np.where(t.sig, "passes Holm", "not significant"))
-    y = alt.Y("name:N", sort=None, title=None, axis=alt.Axis(labelOverlap=False, labelFontSize=12))
-    bars = alt.Chart(df).mark_rule(strokeWidth=3, color="#9aa0aa").encode(alt.X("lo:Q", title="Worn minus fresh, clock seconds"), alt.X2("hi:Q"), y)
-    dots = alt.Chart(df).mark_point(filled=True, size=70).encode(
-        alt.X("s:Q"), y, alt.Color("holm:N", title=None, scale=alt.Scale(domain=["passes Holm", "not significant"],
-                                                                           range=[COMPOUND_COLORS[compound], "#8c8c8c"])),
-        tooltip=["name", alt.Tooltip("s:Q", format="+.3f"), alt.Tooltip("lo:Q", format="+.3f"),
-                 alt.Tooltip("hi:Q", format="+.3f"), "holm"])
-    zero = alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color="#666").encode(x="x:Q")
-    st.altair_chart((zero + bars + dots).properties(height=30 * len(df) + 50), width="stretch")
-    st.caption("Timestamp method: each window's time comes from each lap's own timestamps, so the windows add up "
-               "exactly to the lap difference. Window: 2% of the lap either side of each corner group. 95% CI from "
-               "4,000 bootstrap resamples of whole stints; p-values Holm-adjusted across corners.")
-    st.write(pole_line(comp, race))
-    st.caption("Definitions. Clock loss: worn minus fresh lap time as recorded, so it still contains the fuel the worn "
-               "lap no longer carries. Fuel-corrected loss: clock loss plus the race model's fuel term (lap-number "
-               "coefficient times laps between the two laps). The pole lap is one driver on new Softs at low fuel; it "
-               "bounds grip, it is not a like-for-like comparison.")
-
-
 def data_tab():
     st.subheader("Data and preparation")
     st.markdown("**Sources**")
@@ -659,9 +294,9 @@ def data_tab():
              "samples a second) and positions. Pole laps come from OpenF1 qualifying sessions, and the session "
              "result names the pole lap. Corner positions come from the MultiViewer circuit API.")
     st.markdown("**One observation**")
-    st.write("For the tire model, one row is one lap by one driver. For the corner view, one row is one stint: its "
-             "first clean lap while the tires are at most 5 laps old, and its last clean lap at least 10 laps of tire "
-             "age later.")
+    st.write("For the tire model, one row is one lap by one driver. For the paired fresh vs worn comparison, one row "
+             "is one stint: its first clean lap while the tires are at most 5 laps old, and its last clean lap at least "
+             "10 laps of tire age later.")
     rows = []
     for race in race_data.RACES:
         laps, stints, pits = race_data.load_raw(race)
@@ -710,8 +345,7 @@ def analysis_tab():
                                "Poly MAE (degree 4)": loro["poly MAE"].round(3)}), hide_index=True)
     st.write(f"Linear MAE on a race the model never saw is {loro['linear MAE'].min():.2f} to "
              f"{loro['linear MAE'].max():.2f} s, against {split['linear MAE'].min():.2f} to "
-             f"{split['linear MAE'].max():.2f} s within a race. Tracks differ in slope, so the tire tab uses "
-             "per-race fits.")
+             f"{split['linear MAE'].max():.2f} s within a race. Tracks differ in slope, so each race gets its own fit.")
     bah = views.combo("bahrain", "Medium")
     dsv = sum(s["dsv_raw"] for s in bah["segments"])
     st.markdown("**Corner losses, Bahrain Medium**")
@@ -766,7 +400,7 @@ def limitations_tab():
              "worse on the sixth: 0.44 to 0.64 s, against 0.33 to 0.45 s within a race.")
 
 
-TABS = {"Duels": duels_tab, "Tire analysis": tire_tab, "Data & preparation": data_tab,
+TABS = {"Duels": duels_tab, "Data & preparation": data_tab,
         "Analysis & modeling": analysis_tab, "Limitations": limitations_tab}
 for tab, render in zip(st.tabs(list(TABS)), TABS.values()):
     with tab:

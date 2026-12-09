@@ -16,7 +16,6 @@ VIEWS_DIR = Path(__file__).resolve().parent / "data" / "views"
 RACE_DATA_DIR = Path(__file__).resolve().parent / "data" / "races"
 TRACK_NAMES = {"monza": "Monza", "bahrain": "Bahrain", "barcelona": "Barcelona", "spielberg": "Spielberg",
                "hungary": "Hungary", "zandvoort": "Zandvoort"}
-COMPOUND_COLORS = {"Soft": "#E10600", "Medium": "#F2C200", "Hard": "#8C8C8C"}
 
 
 def rounded(values, nd):
@@ -115,10 +114,6 @@ def paired_data():
 def combos():
     """(race, compound) pairs with paired stints, compound title-cased, in the order of the paired data."""
     return [(v["race"], v["compound"].title()) for v in paired_data()["combos"].values()]
-
-
-def has_combo(race, compound):
-    return f"{race}_{compound.lower()}" in paired_data()["combos"]
 
 
 def combo(race, compound):

@@ -13,7 +13,7 @@ COMBOS = views.combos()
 def test_every_race_has_paired_stints():
     assert {race for race, _ in COMBOS} == set(views.TRACK_NAMES)
     assert len(COMBOS) == 14
-    assert views.has_combo("bahrain", "Medium") and not views.has_combo("barcelona", "Hard")
+    assert ("bahrain", "Medium") in COMBOS and ("barcelona", "Hard") not in COMBOS
 
 
 def test_pct_spans_join_zones_over_the_line_in_both_formats():

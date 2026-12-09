@@ -2,8 +2,8 @@
 
 Each pair is one driver-stint: its first kept lap while the tires are at most FRESH_MAX_AGE laps old, and its last
 kept lap at least MIN_SPAN laps of tire age later. Run `python corner_speed.py` to download the car data of every
-paired lap (cached in data/raw/, not committed) and write four small files per race that the app reads:
-<race>_corners.csv, <race>_pairs.csv, <race>_corner_min.csv and <race>_speed.csv.
+paired lap (cached in data/raw/, not committed) and write three small files per race that the
+pipeline and the app read: <race>_corners.csv, <race>_pairs.csv and <race>_corner_min.csv.
 """
 import json
 
@@ -146,7 +146,6 @@ def build(race):
 
     on_grid = lambda driver, lap: np.interp(GRID, traces[(driver, lap)]["pct"], traces[(driver, lap)]["speed"])
     fresh = np.array([on_grid(p.driver, p.fresh_lap) for p in ps.itertuples()])
-    worn = np.array([on_grid(p.driver, p.worn_lap) for p in ps.itertuples()])
     corners = group_corners(corner_positions(race), fresh.mean(axis=0))
 
     groups = corners.drop_duplicates("group")
@@ -154,15 +153,10 @@ def build(race):
                           "fresh": corner_speed(traces[(p.driver, p.fresh_lap)], g.apex, g.flat),
                           "worn": corner_speed(traces[(p.driver, p.worn_lap)], g.apex, g.flat)}
                          for p in ps.itertuples() for g in groups.itertuples()])
-    speed = pd.concat([pd.DataFrame({"compound": c, "pct": GRID,
-                                     "fresh": fresh[(ps.compound == c).to_numpy()].mean(axis=0),
-                                     "worn": worn[(ps.compound == c).to_numpy()].mean(axis=0)})
-                       for c in ps.compound.unique()])
 
     corners.round(3).to_csv(race_data.path(race, "corners"), index=False)
     ps.round(3).to_csv(race_data.path(race, "pairs"), index=False)
     mins.round(1).to_csv(race_data.path(race, "corner_min"), index=False)
-    speed.round({"fresh": 1, "worn": 1}).to_csv(race_data.path(race, "speed"), index=False)
     return {"race": race, "pairs": len(ps), "dropped laps": sum(not ok for ok in good.values()),
             "median lap m": round(median_len), "max corner off track m": round(corners.off_track_m.max(), 1)}
 
