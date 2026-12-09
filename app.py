@@ -55,6 +55,10 @@ def load_corners(_session):
         return pd.DataFrame(columns=["X", "Y", "Number", "Letter", "Angle", "Distance"])
 
 
+def team_color(res):
+    return f"#{res['TeamColor']}" if isinstance(res["TeamColor"], str) and res["TeamColor"] else "#888888"
+
+
 def get_fastest(session, laps, driver):
     lap = laps.pick_drivers(driver).pick_fastest()
 
@@ -67,7 +71,7 @@ def get_fastest(session, laps, driver):
 
     # team name + official team color straight from the F1 timing data
     res = session.results.set_index("Abbreviation").loc[driver]
-    color = f"#{res['TeamColor']}" if isinstance(res["TeamColor"], str) and res["TeamColor"] else "#888888"
+    color = team_color(res)
     info = {
         "lap": lap["LapTime"].total_seconds(),
         "s1": lap["Sector1Time"].total_seconds(),
@@ -220,8 +224,12 @@ def stint_payload(race, compound):
 
     pts, ref = race_data.load_track(race)
     xy = make_projector(pts.rename(columns={"x": "X", "y": "Y"}))(pts.x, pts.y)
+    # the modeled car wears its real team livery, looked up the same way as in the qualifying race view
+    res = load_session().results.set_index("DriverNumber").loc[str(ref["driver"])]
     return {
         "race": TRACKS[race], "compound": compound, "color": COMPOUND_COLORS[compound],
+        "code": res["Abbreviation"], "team": res["TeamName"],
+        "teamColor": team_color(res), "teamColor2": lighten(team_color(res), 0.45),
         "driver": ref["driver"], "lap": ref["lap"], "base": ref["duration"],
         "laps": rounded(ref["duration"] + wear, 4),
         "lapOptions": options, "defaultLaps": min(25, options[-1]), "gapMax": GAP_MAX,
@@ -259,7 +267,7 @@ def tire_tab():
     st.write(f"A {compound} car runs a stint on worn tires against the same car on lap-1 tires, with each lap "
              "slowed by the fitted curve above. Press Play or drag the bar.")
     components.html(STINT_HTML.read_text().replace("__DATA__", json.dumps(stint_payload(race, compound))),
-                    height=830)
+                    height=800)
 
     st.subheader("Tire wear by track")
     table = pd.DataFrame({
