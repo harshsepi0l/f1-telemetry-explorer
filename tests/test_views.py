@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import race_data
 import views
 
 COMBOS = views.combos()
@@ -60,3 +61,57 @@ def test_model_misses_the_paired_ci_in_four_combinations():
 def test_corner_tiles_carry_their_interval(race, compound):
     tiles = views.corner_tiles(views.combo(race, compound))
     assert tiles and all(t["lo"] <= t["s"] <= t["hi"] for t in tiles)
+
+
+STATES = [(d, s) for d in views.duels() for s in views.DUEL_STATES]
+
+
+def test_every_duel_has_four_states_ending_on_qualifying_by_default():
+    assert list(views.DUEL_STATES) == ["quali", "early", "mid", "late"]
+    for duel in views.duels():
+        assert list(duel["states"]) == ["early", "mid", "late"]
+        assert views.duel_payload(duel) == views.duel_payload(duel, "quali")
+
+
+@pytest.mark.parametrize("duel", views.duels(), ids=lambda d: d["id"])
+def test_stint_states_put_both_drivers_on_the_same_tire_age(duel):
+    df = race_data.clean(duel["race"]).set_index(["driver", "lap_number"])
+    ages = []
+    for state in ("early", "mid", "late"):
+        s = views.duel_state(duel, state)
+        a, b = s["drivers"]
+        assert a["age"] == b["age"] == s["age"]
+        assert a["compound"] == b["compound"] == s["compound"]
+        lo, hi = s["range"]
+        assert lo <= s["age"] <= hi
+        for lap in (a, b):  # a kept race lap of that tire age, in the stint the state names
+            row = df.loc[(lap["number"], lap["lap"])]
+            assert row.drop_reason == "" and row.tyre_age == lap["age"] and row.stint_number == lap["stint"]
+            assert row.lap_time_s == pytest.approx(lap["lap_time"], abs=0.001)
+        ages.append(s["age"])
+    assert ages[0] < ages[1] < ages[2]
+
+
+@pytest.mark.parametrize("duel,state", STATES, ids=lambda x: x if isinstance(x, str) else x["id"])
+def test_corner_windows_and_straights_add_up_to_the_lap_gap(duel, state):
+    s = views.duel_state(duel, state)
+    a, b = s["drivers"]
+    assert s["gap"] == pytest.approx(b["lap_time"] - a["lap_time"], abs=0.002)
+    assert s["corner_sum"] + s["straight_sum"] == pytest.approx(s["gap"], abs=0.005)
+    assert sum(c["diff"] for c in s["corner_deltas"] if c["kind"] == "corner") == pytest.approx(s["corner_sum"], abs=0.002)
+
+
+@pytest.mark.parametrize("duel,state", STATES, ids=lambda x: x if isinstance(x, str) else x["id"])
+def test_each_state_swaps_only_the_cars(duel, state):
+    quali, data = views.duel_payload(duel), views.duel_payload(duel, state)
+    s = views.duel_state(duel, state)
+    assert {k: v for k, v in data.items() if k not in ("drivers", "title")} == \
+        {k: v for k, v in quali.items() if k not in ("drivers", "title")}
+    assert [d["lap"] for d in data["drivers"]] == [d["lap_time"] for d in s["drivers"]]
+    assert [d["code"] for d in data["drivers"]] == [d["code"] for d in duel["drivers"]]
+    for dr in data["drivers"]:
+        t = dr["pos"]["t"]
+        assert len(dr["pos"]["x"]) == len(t) > 200 and t == sorted(t)
+        assert 0 <= dr["tel"]["pct"][0] and dr["tel"]["pct"][-1] <= 100
+    if state != "quali":
+        assert data["title"].startswith(views.DUEL_STATES[state]) and f"tire age {s['age']}" in data["title"]

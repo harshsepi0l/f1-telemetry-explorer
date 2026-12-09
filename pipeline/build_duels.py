@@ -1,7 +1,8 @@
 """Payload for the 10 selected duels.
 out/duels10.json: per duel, both drivers in race.html's drivers shape (tel t/pct/speed/throttle/gear/drs, pos t/x/y),
 lap times, sectors, DRS zones, numbered corners, per-corner-window time differences, and both drivers' race stints
-(fuel-corrected laps, OLS slope with 95% CI, small-sample flag) plus the race model slope.
+(fuel-corrected laps, OLS slope with 95% CI, small-sample flag) plus the race model slope, and the Early, Mid and
+Late stint race laps for both drivers at the same tire age (rule in duel_states.py) with their corner-window differences.
 out/duels10_compact.json: the same on a 0.5% grid. Car data comes from data/raw, fetched from OpenF1 if missing.
 """
 import sys
@@ -18,6 +19,7 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import core  # noqa: E402
+import duel_states  # noqa: E402
 from candidates import stint_slopes, q_times, MIN_LAPS, SPLIT  # noqa: E402
 
 cs = core.cs
@@ -70,33 +72,38 @@ def lap_files(race, dn, lap, row):
     return files
 
 
-def driver_lap(race, dn, seg_time, drivers):
-    laps = pd.read_csv(QRAW / race / "quali" / "laps.csv")
-    mine = laps[laps.driver_number == dn]
-    row = mine.iloc[(mine.lap_duration - seg_time).abs().argmin()]
-    assert abs(row.lap_duration - seg_time) < 0.002, (race, dn, seg_time, row.lap_duration)
-    lap = int(row.lap_number)
-    f = lap_files(race, dn, lap, row)
-    car = pd.read_csv(f["car_data"])
+def lap_payload(files, row):
+    """One lap's trace (for the corner windows) and its race.html fields, from its car_data and location files."""
+    car = pd.read_csv(files["car_data"])
     tr = core.trace(car, row)
     t = (pd.to_datetime(car.date, format="ISO8601") - pd.Timestamp(row.date_start)).dt.total_seconds().to_numpy()
     o = np.argsort(t, kind="stable")
     sub = car.iloc[o][(t[o] >= 0) & (t[o] <= row.lap_duration)]
-    loc = pd.read_csv(f["location"])
+    loc = pd.read_csv(files["location"])
     lt = (pd.to_datetime(loc.date, format="ISO8601") - pd.Timestamp(row.date_start)).dt.total_seconds()
     keep = (lt >= 0) & (lt <= row.lap_duration) & ((loc.x != 0) | (loc.y != 0))
-    d = drivers.loc[dn]
     return tr, {
-        "code": d.name_acronym, "number": int(dn), "name": d.full_name, "team": d.team_name,
-        "color": f"#{d.team_colour}", "lap": lap, "lap_time": r(row.lap_duration),
+        "lap_time": r(row.lap_duration),
         "sectors": [r(row.duration_sector_1), r(row.duration_sector_2), r(row.duration_sector_3)],
-        "speed_trap": int(row.st_speed) if pd.notna(row.st_speed) else None,
         "tel": {"t": [r(x) for x in tr["t"]], "pct": [r(x) for x in tr["pct"]],
                 "speed": [r(x, 1) for x in tr["speed"]], "throttle": [r(x, 1) for x in tr["throttle"]],
                 "gear": [int(g) for g in sub.n_gear], "drs": [int(x >= 10) for x in sub.drs]},
         "pos": {"t": [r(x) for x in lt[keep]], "x": loc.x[keep].tolist(), "y": loc.y[keep].tolist()},
         "samples": len(tr["pct"]), "max_gap_s": r(np.diff(np.r_[0, tr["t"], row.lap_duration]).max()),
     }
+
+
+def driver_lap(race, dn, seg_time, drivers):
+    laps = pd.read_csv(QRAW / race / "quali" / "laps.csv")
+    mine = laps[laps.driver_number == dn]
+    row = mine.iloc[(mine.lap_duration - seg_time).abs().argmin()]
+    assert abs(row.lap_duration - seg_time) < 0.002, (race, dn, seg_time, row.lap_duration)
+    lap = int(row.lap_number)
+    tr, fields = lap_payload(lap_files(race, dn, lap, row), row)
+    d = drivers.loc[dn]
+    return tr, {"code": d.name_acronym, "number": int(dn), "name": d.full_name, "team": d.team_name,
+                "color": f"#{d.team_colour}", "lap": lap,
+                "speed_trap": int(row.st_speed) if pd.notna(row.st_speed) else None, **fields}
 
 
 def drs_zones(trs):
@@ -121,6 +128,22 @@ def corner_deltas(race, ta, tb):
     for s in core.segments(race):
         a, b = core.seg_time_clock(ta, s["ranges"]), core.seg_time_clock(tb, s["ranges"])
         out.append({"name": s["name"], "kind": s["kind"], "apex": r(s.get("apex"), 2), "a_s": r(a), "b_s": r(b), "diff": r(b - a)})
+    return out
+
+
+def state_payload(race, numbers, ref_len, st, laps):
+    """Early, Mid and Late stint laps for both drivers at the same tire age, with their corner-window differences."""
+    out, traces = duel_states.states(race, numbers, ref_len, st, laps, lap_payload, get, RAW)
+    for key, s in out.items():
+        a, b = s["drivers"]
+        cd = corner_deltas(race, *traces[key])
+        s.update(gap=r(b["lap_time"] - a["lap_time"]), gap_corr=r(b["corr"] - a["corr"]),
+                 corner_sum=r(sum(c["diff"] for c in cd if c["kind"] == "corner")),
+                 straight_sum=r(sum(c["diff"] for c in cd if c["kind"] != "corner")),
+                 sector_gaps=[None if None in (x, y) else r(y - x) for x, y in zip(a["sectors"], b["sectors"])],
+                 corner_deltas=cd)
+        for lap in (a, b):
+            lap["corr"] = r(lap["corr"])
     return out
 
 
@@ -164,13 +187,15 @@ if __name__ == "__main__":
              "fuel_s_per_lap": r(fuel, 4), "model_tire_s_per_lap": r(SPLIT.loc[race, "tire s/lap"], 4),
              "note": note, "drs_pct": drs_zones([da, db]),
              "corners": [{"name": str(c), "pct": r(q, 2)} for c, q in zip(corners.corner, corners.pct)],
-             "corner_deltas": cd, "drivers": [da, db], "wear": [wa, wb]}
+             "corner_deltas": cd, "drivers": [da, db], "wear": [wa, wb],
+             "states": state_payload(race, (int(p["a_no"]), int(p["b_no"])),
+                                     (ta["length_m"] + tb["length_m"]) / 2, st, laps)}
         full.append(d)
         sp = [np.interp(G, np.array(x["tel"]["pct"]), np.array(x["tel"]["speed"])) for x in (da, db)]
         tt = [np.interp(G, np.r_[0, x["tel"]["pct"], 100], np.r_[0, x["tel"]["t"], x["lap_time"]]) for x in (da, db)]
         px, py = np.array(da["pos"]["x"], float), np.array(da["pos"]["y"], float)
         k = np.linspace(0, len(px) - 1, 140).round().astype(int)
-        compact.append({kk: d[kk] for kk in d if kk not in ("drivers", "wear")} | {
+        compact.append({kk: d[kk] for kk in d if kk not in ("drivers", "wear", "states")} | {
             "drivers": [{kk: x[kk] for kk in ("code", "name", "team", "color", "lap", "lap_time", "sectors")} for x in (da, db)],
             "speed": [np.round(s).astype(int).tolist() for s in sp], "delta": np.round(tt[1] - tt[0], 3).tolist(),
             "outline": {"x": px[k].astype(int).tolist(), "y": py[k].astype(int).tolist()},

@@ -147,14 +147,31 @@ def json_driver(d, project, color=None, dashed=False):
             "pos": {"t": d["pos"]["t"], "x": rounded(pts[:, 0], 2), "y": rounded(pts[:, 1], 2)}}
 
 
-def duel_payload(duel):
-    """race.html payload for one curated duel: driver A (faster qualifier) draws the track and the DRS zones."""
-    a, b = duel["drivers"]
-    project, payload = track_parts(duel["race"], {**a, "drs_pct": duel["drs_pct"]})
+DUEL_STATES = {"quali": "Qualifying", "early": "Early stint", "mid": "Mid stint", "late": "Late stint"}
+
+
+def duel_state(duel, state):
+    """One state of a duel in one shape: both laps, the lap gap (B minus A) and its corner windows. Qualifying is the
+    grid-setting laps; Early, Mid and Late stint are race laps at the same tire age (rule in pipeline/duel_states.py)."""
+    if state == "quali":
+        keys = ("corner_sum", "straight_sum", "sector_gaps", "corner_deltas", "drivers")
+        return {"gap": duel["q_gap"], **{k: duel[k] for k in keys}}
+    s = duel["states"][state]
+    return {**s, "drivers": [{**base, **lap} for base, lap in zip(duel["drivers"], s["drivers"])]}
+
+
+def duel_payload(duel, state="quali"):
+    """race.html payload for one curated duel in one state. Driver A's qualifying lap (A is the faster qualifier)
+    draws the track and the DRS zones in every state, so only the cars change."""
+    a, b = duel_state(duel, state)["drivers"]
+    project, payload = track_parts(duel["race"], {**duel["drivers"][0], "drs_pct": duel["drs_pct"]})
     teammates = a["team"] == b["team"]
     payload["drivers"] = [json_driver(a, project),
                           json_driver(b, project, lighten(b["color"], 0.45) if teammates else None, teammates)]
-    payload["title"] = f"{duel['segment']} laps"
+    if state == "quali":
+        payload["title"] = f"{duel['segment']} laps"
+    else:
+        payload["title"] = f"{DUEL_STATES[state]} laps · {a['compound'].title()}, tire age {a['age']}"
     payload["place"] = duel["track"]
     return payload
 
