@@ -6,6 +6,10 @@ f1_cache/*.sqlite-journal
 *.pdf
 *.pptx
 *.docx
+# the final report and slides are submitted with the repo
+!report/
+!report/*.pdf
+!report/*.pptx
 Presentation_Notes.md
 
 __pycache__/

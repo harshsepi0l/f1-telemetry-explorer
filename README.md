@@ -1,12 +1,16 @@
 # F1 Telemetry Explorer: Comparing Driver and Car Performance
 
-A Streamlit app that follows one story through six dry 2025 races: tire age lowers corner speed, lower corner speed costs seconds in each corner, and those seconds add up to the lap time, with the qualifying pole lap as the grip ceiling.
+A Streamlit app that follows one story through six dry 2025 races: tire age lowers corner speed, lower corner speed costs seconds in each corner, and those seconds add up to the lap time.
 
 ## Project Purpose
 
 Formula 1 broadcasts show who was fastest, but rarely where on the lap or why. This project is for F1 fans and students who want to look past lap times but don't know how to work with raw car data.
 
-**Primary question:** Where on the lap does one driver gain time over another in qualifying, and does that gain come from straight-line speed or corner speed?
+**Primary question:** How much time does a driver lose per lap as tires age, how does that differ by compound and track, and does the loss speed up late in a stint?
+
+**Follow-up question (the Duels tab):** For two real drivers, where on the lap does the gap come from in qualifying, and how does it change as both run the same tires through a race stint?
+
+The midterm version of this project compared two drivers' fastest qualifying laps at the 2025 Italian GP. The final version keeps that race view and extends it to race stints and tire wear.
 
 **What the app does:** four tabs. The tire-degradation evidence is in `tire_degradation.ipynb`.
 
@@ -21,6 +25,11 @@ Formula 1 broadcasts show who was fastest, but rarely where on the lap or why. T
 | `race.html` | Two-driver race view and speed chart (Duels tab). `app.py` fills in `__DATA__` before showing it |
 | `track_assets.js`, `speed_chart.js` | Car design, smooth motion, DRS zones, corners and the speed chart, inlined into every view |
 | `views.py` | Builds the view payloads from `data/views/` (no Streamlit), so tests can check them directly |
+| `race_data.py` | Downloads OpenF1 race laps, stints and pit stops for the six races and applies the cleaning rules (drop reason per lap) |
+| `degradation.py` | Tire models (baseline, linear, polynomial, RBF), held-out stint split, leave one race out, seed noise; writes `results/` |
+| `corner_speed.py` | Picks paired fresh and worn laps from the same tire set and fetches their car data |
+| `results/` | Model evaluation tables written by `degradation.py` |
+| `tests/` | pytest suite for the data, models, views and app (`pip install -r requirements-dev.txt`, then `pytest -q`) |
 | `data/races/`, `data/views/` | Small committed race summaries, the paired-stint data and the Duels data |
 | `pipeline/` | Scripts that rebuild `data/views/` from OpenF1 (raw cache in `data/raw/`, not committed) |
 | `f1_cache/2025/` | Parsed 2025 Italian GP qualifying cache, so `analysis.ipynb` does not have to call the F1 API |
@@ -32,17 +41,19 @@ Formula 1 broadcasts show who was fastest, but rarely where on the lap or why. T
 
 ## Data
 
-**Source:** [FastF1](https://docs.fastf1.dev/) 3.8.3, a Python library that wraps Formula 1's official live-timing feed.
+**Sources:**
 
-**Session:** 2025 Italian Grand Prix, Qualifying (`fastf1.get_session(2025, "Italian Grand Prix", "Q")`).
+- [OpenF1](https://openf1.org/) (free, no login): race laps, stints, pit stops, race control, results, car data (speed, throttle, gear, DRS) and positions for six dry 2025 races: Monza, Bahrain, Barcelona, Spielberg, Hungary and Zandvoort, plus their qualifying sessions.
+- Corner numbers and positions from the MultiViewer circuit API, the same source FastF1 uses for circuit info.
+- [FastF1](https://docs.fastf1.dev/) 3.8.3 for the midterm 2025 Italian GP qualifying session used by `analysis.ipynb`.
 
-**Observation unit:** One row is one telemetry sample from a driver's fastest qualifying lap: speed, throttle, brake, gear, DRS, RPM, X/Y position, and distance. Driver, team, lap time, and tire information (compound, tire age, new/used set) come from the laps table and are attached to each sample.
+**Observation units:** for the tire model, one row is one lap of one driver in a race, with lap time, compound, tire age, lap number and a drop reason. For the corner analysis, one observation is a pair of laps from the same tire set, one early and one late in the stint. For the Duels view, one observation is a telemetry sample (about 3.7 per second) from one lap.
 
-**Size:** About 12,000 telemetry rows × 25 columns (20 drivers, roughly 600 samples each), plus a laps table of 315 rows × 31 columns.
+**Cleaning:** laps are dropped for no stint record, lap 1, pit-out, pit-in, no lap time, or being 3% or more slower than the driver's median (safety car, traffic). The Data & preparation tab and `tire_degradation.ipynb` show the counts per race.
 
 ### Data Access
 
-You don't need to download anything by hand, and no API key is required. The parsed qualifying files are already in `f1_cache/2025/`, so a normal run loads from those files.
+You don't need to download anything by hand, and no API key is required. The app and `tire_degradation.ipynb` read only committed files in `data/` and `results/`. `analysis.ipynb` reads the parsed qualifying files in `f1_cache/2025/`.
 
 - The F1 live-timing site often blocks cloud servers. That is why the parsed cache is in the repo.
 - Only the local HTTP cache (`f1_cache/*.sqlite`) is gitignored. FastF1 rebuilds it if it needs to.
@@ -101,14 +112,16 @@ To reproduce the analysis, stay in the same folder and run `jupyter notebook ana
 - **[schilamkur/F1-Tire-Degradation](https://github.com/schilamkur/F1-Tire-Degradation)** uses tree models to predict how many laps a set of tires lasts before it drops off. It predicts stint length, not lap time, and has no fuel term.
 - **[TUMFTM/race-simulation](https://github.com/TUMFTM/race-simulation)** is a lap-by-lap race simulator for planning pit stops. It simulates strategy and does not fit tire wear to real lap data.
 
-**What this project adds:** The app lets someone with no coding background compare any two drivers' qualifying laps corner by corner, with the race view and the speed chart linked together. The final version extends this to race stints. It estimates the fuel effect from the data instead of assuming it, scores linear and nonlinear tire models on whole held-out stints, and compares tire wear across tracks with low and high wear.
+**What this project adds:** It estimates the fuel effect from the data instead of assuming it, scores linear and nonlinear tire models on whole held-out stints and on unseen races, and compares tire wear across six tracks. It measures where on the lap worn tires cost time, in seconds per corner with bootstrap confidence intervals, and checks those seconds against official lap and sector times. The Duels tab replays ten selected driver pairs through qualifying and a full shared race stint on the same tires, with the speed chart and the tire wear chart following the cars.
 
 ## Key Limitations
 
-- **One session, one lap per driver.** The app is only 2025 Italian GP qualifying, and only each driver's fastest lap. Gaps can still come from setup, fuel load, or a tow, not just the car or the driver.
-- **Irregular telemetry sampling.** Car data comes in about every 0.2–0.3 s. Corner minimums are approximate, and integrating speed over distance is a bad way to measure time gaps: integrated lap length differs by about 30 m between drivers. Official sector times are used instead.
-- **Tires and DRS barely change here.** Every fastest lap was on Softs (19 of 20 on a fresh set) and every driver had DRS open for about 1.5 km. This session cannot show how tires or DRS affect performance. That needs race data.
-- **Brake is on/off only.** The channel says whether the driver is braking, not how hard.
-- **Descriptive, not causal.** The analysis cannot split the car from the driver. n = 20 and teammates share cars, so the grid correlations are just associations.
-- **Untimed laps dropped.** Out/in laps have no lap time. I dropped them rather than filling them in.
-- **Corners are on the map.** The next data change is race stints, where tire compound, tire age, and DRS actually change.
+The Limitations tab lists these with the numbers behind them.
+
+- **Four failure cases.** The model's predicted loss falls outside the paired-lap 95% CI for Monza Medium, Spielberg Medium, Hungary Hard and Zandvoort Medium. One linear model per race does not fit every compound.
+- **One model does not transfer across tracks.** Leave-one-race-out error is clearly higher than the within-race error.
+- **No evidence the loss speeds up late in a stint.** Polynomial and RBF models do not beat the linear one beyond the noise across 20 random splits.
+- **Fuel and tire age move together.** Both change every lap. The fuel term is estimated from lap number, so it absorbs anything else that changes over a race (track grip, engine modes).
+- **Duel stint replay positions.** Each lap runs at its official lap time, but within a lap a car follows that driver's nearest recorded lap, not that lap's own GPS. Laps under the safety car, pit laps and laps with broken car data are skipped.
+- **Descriptive, not causal.** Driver, car and tire effects are not separated. Teammate duels share a car, which helps, but traffic and strategy still differ.
+- **Midterm notebook.** `analysis.ipynb` covers one qualifying session (2025 Italian GP) with one lap per driver and its own limitations.

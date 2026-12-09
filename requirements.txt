@@ -6,3 +6,4 @@ numpy
 matplotlib
 jupyter
 scikit-learn
+scipy
