@@ -127,7 +127,7 @@ function drawCars(){
   const g=$("carLayer"); g.innerHTML=""; $("arcLayer").innerHTML="";
   els = cars.map(c=>{
     const e=addCar(g, {code:c.tag, team:DATA.team, color:c.color});
-    if(S.v==="C" && c.fresh) e.wrap.style.opacity=0.5;
+    if(S.v==="C" && c.fresh) e.body.style.opacity=0.8;
     return e;
   });
 }
@@ -164,7 +164,7 @@ function render(){
     $("gp"+i).innerHTML = i===lead?`<b style="color:var(--accent)">LEADS</b>`:`gap <b>+${Math.abs(gap).toFixed(1)} s</b>`; });
   $("gapVal").textContent=gap.toFixed(1)+" s"; $("gapVal").style.color=DATA.color;
   const a=$("arcLayer"); a.innerHTML="";
-  if(S.v==="C") el("polyline",{points:pathBetween(ps[1],ps[0]),fill:"none",stroke:DATA.color,"stroke-width":12,"stroke-linecap":"round","stroke-linejoin":"round",opacity:.5},a);
+  if(S.v==="C") el("polyline",{points:pathBetween(ps[1],ps[0]),fill:"none",stroke:DATA.color,"stroke-width":7,"stroke-linecap":"round","stroke-linejoin":"round",opacity:.3},a);
   const sv=$("spark"), ser=sv._ser, lap=Math.min(S.n,ps[1]), k=Math.floor(lap), pts=[];
   for(let i=0;i<=k;i++) pts.push([sv._X(i),sv._Y(ser[i])]);
   const cur=k<S.n ? ser[k]+(ser[k+1]-ser[k])*(lap-k) : ser[S.n]; pts.push([sv._X(lap),sv._Y(cur)]);
