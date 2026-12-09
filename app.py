@@ -466,8 +466,8 @@ def duel_wear_chart(d, state):
             x, y, color, tooltip=["who", "lap", "tyre_age", alt.Tooltip("time:Q", format=".3f")])
     st.altair_chart(chart.properties(height=320), width="stretch")
     if state == "quali":
-        st.info("Qualifying uses new Softs, no race lap, so it has no point on this chart. Pick a stint state to "
-                "circle both drivers' laps.")
+        st.info("Qualifying uses new Softs, no race lap, so it has no point on this chart. Pick Early, Mid or Late to "
+                "replay the stint and circle that state's two laps.")
     compound = d["states"]["early"]["compound"].title()
     st.caption(f"Each line is one stint's OLS fit, solid for {a['code']} and dashed for {b['code']}. Full color: the "
                f"{compound} stints the tire-age states come from ({a['code']} stint {state_laps[0]['stint']}, "
@@ -514,10 +514,14 @@ def state_rule(d, state):
                 f"({d['segment']}).")
     s = d["states"][state]
     lo, hi = s["range"]
-    return (f"{views.DUEL_STATES[state]}: both drivers' clean race laps at tire age {s['age']} on their "
-            f"{s['compound'].title()} stints (shared tire-age range {lo} to {hi} laps). Early is the lowest shared age "
-            "where both laps have usable car data (no gap of 2 s or more, lap length within 3%), Late the highest, "
-            "Mid the one closest to halfway.")
+    return (f"Stint replay, opened at tire age {s['age']}: both drivers run every clean lap of their "
+            f"{s['compound'].title()} stints at the shared tire ages {lo} to {hi}, back to back at the official lap "
+            "times, with a lap counter and each driver's tire age. Inside a lap the car follows that driver's nearest "
+            "recorded lap (Early, Mid or Late), scaled to the official time; the speed chart shows that recorded lap. "
+            "Ages where either lap is a pit lap or a slow lap (3% over the driver's median: traffic or a safety car) "
+            "are skipped and listed under the track. Early is the lowest shared age where both laps have usable car "
+            "data (no gap of 2 s or more, lap length within 3%), Late the highest, Mid the one closest to halfway; "
+            "the buttons in the replay jump between them.")
 
 
 def state_sentence(d, state, s):
@@ -543,6 +547,20 @@ def state_sentence(d, state, s):
     return f"{head}{fuel} {corners}"
 
 
+def replay_sentence(d):
+    """The evaluator line for the stint replay: clock gap over the shared laps and the gap with fuel removed."""
+    a, b = d["drivers"]
+    steps = d["replay"]["steps"]
+    clock = [sum(s["time"][i] for s in steps) for i in (0, 1)]
+    corr = sum(s["corr"][1] - s["corr"][0] for s in steps)
+    laps = [f"race laps {steps[0]['lap'][i]} to {steps[-1]['lap'][i]}" for i in (0, 1)]
+    ahead = a["code"] if clock[1] > clock[0] else b["code"]
+    return (f"Over the {len(steps)} shared laps, {a['code']} took {clock[0]:.3f} s and {b['code']} {clock[1]:.3f} s, so "
+            f"{ahead} finishes the stint {abs(clock[1] - clock[0]):.3f} s ahead on the clock. {a['code']} ran these "
+            f"tire ages on {laps[0]} and {b['code']} on {laps[1]}, so the clock gap includes the fuel difference. With "
+            f"fuel removed, {a['code'] if corr > 0 else b['code']} is {abs(corr):.3f} s faster over the stint.")
+
+
 def duels_tab():
     st.subheader("Duels: qualifying speed and race tire wear")
     st.write(DUEL_RULES)
@@ -561,12 +579,14 @@ def duels_tab():
                                  format_func=lambda k: state_button(d, k), key="duel_state")
     s = views.duel_state(d, state)
     st.caption(state_rule(d, state))
+    if state != "quali":
+        st.write(replay_sentence(d))
     st.write(state_sentence(d, state, s))
     payload = views.duel_payload(d, state)
-    components.html(page(RACE_HTML, payload), height=890)
+    components.html(page(RACE_HTML, payload), height=890 if state == "quali" else 1290)
 
-    st.markdown("**Race tire wear per stint, fuel removed**")
-    duel_wear_chart(d, state)
+    with st.expander("All race stints of both drivers, fuel removed", expanded=state == "quali"):
+        duel_wear_chart(d, state)
     wa, wb = d["wear"][0], d["wear"][1]
     st.write(f"Driver wear: {a['code']} {wa['wear']:.3f} s/lap (SE {wa['se']:.3f}), {b['code']} {wb['wear']:.3f} "
              f"s/lap (SE {wb['se']:.3f}), difference {signed(d['wear_diff'])} s/lap, z = {d['z_wear']:+.1f}.")

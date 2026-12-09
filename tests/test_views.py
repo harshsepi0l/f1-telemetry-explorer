@@ -104,17 +104,42 @@ def test_corner_windows_and_straights_add_up_to_the_lap_gap(duel, state):
 @pytest.mark.parametrize("duel,state", STATES, ids=lambda x: x if isinstance(x, str) else x["id"])
 def test_each_state_swaps_only_the_cars(duel, state):
     quali, data = views.duel_payload(duel), views.duel_payload(duel, state)
-    s = views.duel_state(duel, state)
-    assert {k: v for k, v in data.items() if k not in ("drivers", "title")} == \
+    assert {k: v for k, v in data.items() if k not in ("drivers", "title", "stint")} == \
         {k: v for k, v in quali.items() if k not in ("drivers", "title")}
-    assert [d["lap"] for d in data["drivers"]] == [d["lap_time"] for d in s["drivers"]]
     assert [d["code"] for d in data["drivers"]] == [d["code"] for d in duel["drivers"]]
-    for dr in data["drivers"]:
-        t = dr["pos"]["t"]
-        assert len(dr["pos"]["x"]) == len(t) > 200 and t == sorted(t)
-        assert 0 <= dr["tel"]["pct"][0] and dr["tel"]["pct"][-1] <= 100
-    if state != "quali":
-        assert data["title"].startswith(views.DUEL_STATES[state]) and f"tire age {s['age']}" in data["title"]
+    assert [d["color"] for d in data["drivers"]] == [d["color"] for d in quali["drivers"]]
+    refs = [dr for dr in data["drivers"]] if state == "quali" else [r for dr in data["drivers"] for r in dr["refs"]]
+    for ref in refs:
+        t = ref["pos"]["t"]
+        assert len(ref["pos"]["x"]) == len(t) > 200 and t == sorted(t)
+        assert 0 <= ref["tel"]["pct"][0] and ref["tel"]["pct"][-1] <= 100
+    if state == "quali":
+        s = views.duel_state(duel, state)
+        assert [d["lap"] for d in data["drivers"]] == [d["lap_time"] for d in s["drivers"]] and "stint" not in data
+
+
+@pytest.mark.parametrize("duel,state", [(d, s) for d, s in STATES if s != "quali"],
+                         ids=lambda x: x if isinstance(x, str) else x["id"])
+def test_stint_replay_payload_runs_the_replay_laps(duel, state):
+    data = views.duel_payload(duel, state)
+    r, st = duel["replay"], data["stint"]
+    lo, hi = r["range"]
+    assert data["title"] == f"Stint replay · {r['compound'].title()}, tire ages {lo} to {hi}"
+    assert st["start"] == duel["states"][state]["age"]
+    assert [age for _, age in st["jumps"]] == [duel["states"][k]["age"] for k in ("early", "mid", "late")]
+    assert [s["age"] for s in st["skipped"]] == [s["age"] for s in r["skipped"]]
+    for i, dr in enumerate(data["drivers"]):
+        assert [L["age"] for L in dr["run"]] == [s["age"] for s in r["steps"]]
+        assert [L["time"] for L in dr["run"]] == [s["time"][i] for s in r["steps"]]
+        # the replay clock for this driver is the sum of its official lap times
+        assert dr["lap"] == pytest.approx(sum(s["time"][i] for s in r["steps"]), abs=0.002)
+        ref_ages = [ref["age"] for ref in dr["refs"]]
+        assert ref_ages == sorted({duel["states"][k]["drivers"][i]["age"] for k in ("early", "mid", "late")})
+        for L in dr["run"]:  # each lap is drawn from the recorded lap nearest in tire age
+            assert abs(ref_ages[L["ref"]] - L["age"]) == min(abs(a - L["age"]) for a in ref_ages)
+        w = st["wear"][i]
+        assert w["fit"]["age"] == w["model"]["age"] == [lo, hi + 1]
+        assert w["fit"]["time"][1] - w["fit"]["time"][0] == pytest.approx(w["slope"] * (hi + 1 - lo), abs=0.01)
 
 
 @pytest.mark.parametrize("duel", views.duels(), ids=lambda d: d["id"])

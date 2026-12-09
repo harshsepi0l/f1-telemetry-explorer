@@ -1,6 +1,6 @@
 """Payloads for race.html, built from plain data with no Streamlit.
 
-race.html takes {view, track, drs, corners, drivers, title?, place?}; each driver is
+race.html takes {view, track, drs, corners, drivers, title?, place?, stint?}; each driver is
 {code, team, color, lap, dashed, tel: {t, pct, speed, throttle, gear, drs}, pos: {t, x, y}} in map coordinates.
 The committed inputs live in data/views/: circuits.csv (corner positions), duels.json and paired.json.
 """
@@ -160,20 +160,66 @@ def duel_state(duel, state):
     return {**s, "drivers": [{**base, **lap} for base, lap in zip(duel["drivers"], s["drivers"])]}
 
 
+DROP_WORDS = {"slow": "slow lap", "pit_in": "pit lap", "pit_out": "out lap", "no_time": "no lap time",
+              "no_lap": "no lap"}
+
+
 def duel_payload(duel, state="quali"):
     """race.html payload for one curated duel in one state. Driver A's qualifying lap (A is the faster qualifier)
-    draws the track and the DRS zones in every state, so only the cars change."""
+    draws the track and the DRS zones in every state, so only the cars change. Qualifying is one lap each; Early, Mid
+    and Late open the stint replay (replay_parts) at that state's tire age."""
     a, b = duel_state(duel, state)["drivers"]
     project, payload = track_parts(duel["race"], {**duel["drivers"][0], "drs_pct": duel["drs_pct"]})
     teammates = a["team"] == b["team"]
-    payload["drivers"] = [json_driver(a, project),
-                          json_driver(b, project, lighten(b["color"], 0.45) if teammates else None, teammates)]
+    colors = [None, lighten(b["color"], 0.45) if teammates else None]
     if state == "quali":
+        payload["drivers"] = [json_driver(a, project), json_driver(b, project, colors[1], teammates)]
         payload["title"] = f"{duel['segment']} laps"
     else:
-        payload["title"] = f"{DUEL_STATES[state]} laps · {a['compound'].title()}, tire age {a['age']}"
+        payload.update(replay_parts(duel, state, project, colors, teammates))
     payload["place"] = duel["track"]
     return payload
+
+
+def replay_parts(duel, state, project, colors, teammates):
+    """Stint replay: both drivers run every lap of duel["replay"] back to back at its official lap time. Inside a lap
+    the car follows that driver's nearest recorded lap (the Early, Mid and Late laps, the lower age on a tie), its GPS
+    path and timing scaled to the official time. Each driver gets refs (recorded laps: age, race_lap, lap time as
+    lap, tel, pos) and run (per lap: age, race lap, official time, fuel-corrected time, ref index); lap is the run's
+    total. stint holds the shared range, the jump ages, the skipped ages and both wear fits for the wear chart."""
+    r = duel["replay"]
+    lo, hi = r["range"]
+    drivers, wear = [], []
+    for i, base in enumerate(duel["drivers"]):
+        recorded = {duel["states"][k]["drivers"][i]["lap"]: duel["states"][k]["drivers"][i] for k in ("early", "mid", "late")}
+        recorded = sorted(recorded.values(), key=lambda lap: lap["age"])
+        refs = []
+        for lap in recorded:
+            d = json_driver({**base, **lap}, project)
+            refs.append({"age": lap["age"], "race_lap": lap["lap"], "lap": d["lap"], "tel": d["tel"], "pos": d["pos"]})
+        run = [{"age": s["age"], "lap": s["lap"][i], "time": s["time"][i], "corr": s["corr"][i],
+                "ref": min(range(len(refs)), key=lambda k: (abs(refs[k]["age"] - s["age"]), refs[k]["age"]))}
+               for s in r["steps"]]
+        first = refs[run[0]["ref"]]
+        drivers.append({"code": base["code"], "team": base["team"], "color": colors[i] or base["color"],
+                        "lap": round(sum(x["time"] for x in run), 3), "dashed": i == 1 and teammates,
+                        "tel": first["tel"], "pos": first["pos"], "refs": refs, "run": run})
+        stint = duel["states"]["early"]["drivers"][i]["stint"]
+        w = next(s for s in duel["wear"][i]["stints"] if s["stint"] == stint)
+        mean_age, mean_t = np.mean(w["age"]), np.mean(w["time"])
+        ends = [lo, hi + 1]
+        wear.append({"stint": stint, "slope": w["slope"],
+                     "fit": {"age": ends, "time": [round(mean_t + w["slope"] * (x - mean_age), 3) for x in ends]},
+                     "model": {"age": ends, "time": [round(mean_t + duel["model_tire_s_per_lap"] * (x - mean_age), 3)
+                                                     for x in ends]}})
+    codes = [d["code"] for d in duel["drivers"]]
+    compound = r["compound"].title()
+    stint = {"compound": compound, "range": [lo, hi], "start": duel["states"][state]["age"],
+             "jumps": [[DUEL_STATES[k].split()[0], duel["states"][k]["age"]] for k in ("early", "mid", "late")],
+             "skipped": [{"age": s["age"], "text": ", ".join(f"{codes[j]} {DROP_WORDS.get(why, why)}" for j, why in s["drops"])}
+                         for s in r["skipped"]],
+             "model": duel["model_tire_s_per_lap"], "wear": wear}
+    return {"drivers": drivers, "title": f"Stint replay · {compound}, tire ages {lo} to {hi}", "stint": stint}
 
 
 def corner_tiles(comp):

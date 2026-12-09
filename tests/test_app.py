@@ -205,19 +205,21 @@ def test_duels_open_on_ver_vs_hul_qualifying():
     assert duels.dataframe[1].value.shape[0] == 10
 
 
-def test_tire_age_states_swap_the_laps_in_the_race_view():
+def test_tire_age_states_open_the_stint_replay_at_their_age():
     at = run_app()
-    expected = {"early": (1, [78.216, 81.463], "Fuel-corrected, VER was 2.265 s faster"),
-                "mid": (8, [79.443, 82.099], "Fuel-corrected, VER was 1.674 s faster"),
-                "late": (16, [80.367, 81.737], "Fuel-corrected, VER was 0.388 s faster")}
-    for state, (age, laps, line) in expected.items():
+    expected = {"early": (1, "Fuel-corrected, VER was 2.265 s faster"),
+                "mid": (8, "Fuel-corrected, VER was 1.674 s faster"),
+                "late": (16, "Fuel-corrected, VER was 0.388 s faster")}
+    for state, (age, line) in expected.items():
         at.segmented_control(key="duel_state").set_value(state).run()
         assert not at.exception
         data = frame_data(at, 'id="winLbl"', DUELS)
-        assert data["title"] == f"{state.title()} stint laps · Medium, tire age {age}"
-        assert [d["lap"] for d in data["drivers"]] == laps
+        assert data["title"] == "Stint replay · Medium, tire ages 1 to 16"
+        assert data["stint"]["start"] == age
+        assert [[L["age"] for L in d["run"]] for d in data["drivers"]] == [list(range(1, 17))] * 2
         text = " ".join(m.value for m in at.tabs[DUELS].markdown)
         assert f"Medium tires at age {age} for both" in text and "VER's lap came 20 laps later" in text and line in text
+        assert "Over the 16 shared laps" in text and "the clock gap includes the fuel difference" in text
         assert not any(i.value.startswith("Qualifying uses new Softs") for i in at.tabs[DUELS].info)
 
 
