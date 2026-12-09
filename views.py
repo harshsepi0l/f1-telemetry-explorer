@@ -1,9 +1,8 @@
-"""Payloads for the browser views (race.html, home.html), built from plain data with no Streamlit.
+"""Payloads for race.html, built from plain data with no Streamlit.
 
 race.html takes {view, track, drs, corners, drivers, title?, place?}; each driver is
 {code, team, color, lap, dashed, tel: {t, pct, speed, throttle, gear, drs}, pos: {t, x, y}} in map coordinates.
-home.html takes the same track, drs and corners plus three cars (pole, fresh, worn) and the cumulative tire loss.
-The committed inputs live in data/views/: circuits.csv (corner positions), duels.json and home.json.
+The committed inputs live in data/views/: circuits.csv (corner positions), duels.json and paired.json.
 """
 import json
 from functools import lru_cache
@@ -18,7 +17,6 @@ RACE_DATA_DIR = Path(__file__).resolve().parent / "data" / "races"
 TRACK_NAMES = {"monza": "Monza", "bahrain": "Bahrain", "barcelona": "Barcelona", "spielberg": "Spielberg",
                "hungary": "Hungary", "zandvoort": "Zandvoort"}
 COMPOUND_COLORS = {"Soft": "#E10600", "Medium": "#F2C200", "Hard": "#8C8C8C"}
-POLE_SIDE, FRESH_SIDE, WORN_SIDE = 0, -1, 1             # lane of each Home car (placeCar side)
 
 
 def rounded(values, nd):
@@ -66,12 +64,6 @@ def corner_payload(corners, project, lap_len):
     return out
 
 
-def open_runs(flags):
-    # (start, end) index pairs of consecutive True values
-    edges = np.flatnonzero(np.diff(np.r_[0, flags.astype(int), 0]))
-    return list(zip(edges[::2], edges[1::2] - 1))
-
-
 def zone_paths(spans, ref_t, ref_pct, pos_t, pos_x, pos_y, project):
     """DRS zones from their lap % spans: each span becomes a stretch of the reference lap's racing line.
     spans is one list of (from %, to %) per zone; a zone over the start/finish line has two."""
@@ -87,24 +79,6 @@ def zone_paths(spans, ref_t, ref_pct, pos_t, pos_x, pos_y, project):
     return zones
 
 
-def drs_zones(tels, tel_ref, pos_ref, project, min_len_s=1.0):
-    # DRS channel values 10/12/14 mean the flap is open. In qualifying drivers open it in
-    # every zone, so the open stretches on a fastest lap trace out where the zones are.
-    best = max(tels, key=lambda t: int((t["DRS"] >= 10).sum()))
-    flags = (best["DRS"] >= 10).to_numpy()
-    ts, pct = best["Time_s"].to_numpy(), best["Lap %"].to_numpy()
-    runs = [(i, j) for i, j in open_runs(flags) if ts[j] - ts[i] >= min_len_s]
-    if not runs:
-        return []
-
-    # a zone over the start/finish line shows up as one run at the start of the lap and one at the end
-    spans = [[(pct[i], pct[j])] for i, j in runs]
-    if len(runs) > 1 and runs[0][0] == 0 and runs[-1][1] == len(flags) - 1:
-        spans = [spans[-1] + spans[0]] + spans[1:-1]
-    return zone_paths(spans, tel_ref["Time_s"].to_numpy(), tel_ref["Lap %"].to_numpy(), pos_ref["Time_s"].to_numpy(),
-                      pos_ref["X"], pos_ref["Y"], project)
-
-
 def pct_spans(drs_pct):
     """Zones from (from %, to %) pairs in lap order. A zone over the start/finish line comes either as one pair
     running past 100 or as a pair ending at 100 plus one starting at 0; it becomes zone 1, as in drs_zones."""
@@ -112,19 +86,6 @@ def pct_spans(drs_pct):
     if len(spans) > 1 and spans[0][0][0] <= 0.5 and spans[-1][-1][1] >= 99.5:
         spans = [spans[-1] + spans[0]] + spans[1:-1]
     return sorted(spans, key=lambda zone: len(zone) == 1)
-
-
-def driver_payload(code, tel, pos, info, project):
-    # everything the browser needs to animate one car, as plain lists
-    pts = project(pos["X"].to_numpy(), pos["Y"].to_numpy())
-    return {
-        "code": code, "team": info["team"], "color": info["color"], "lap": info["lap"],
-        "dashed": info["dashed"],
-        "tel": {"t": rounded(tel["Time_s"], 3), "pct": rounded(tel["Lap %"], 3),
-                "speed": rounded(tel["Speed"], 1), "throttle": rounded(tel["Throttle"], 1),
-                "gear": [int(g) for g in tel["nGear"]], "drs": [int(d >= 10) for d in tel["DRS"]]},
-        "pos": {"t": rounded(pos["Time_s"], 3), "x": rounded(pts[:, 0], 2), "y": rounded(pts[:, 1], 2)},
-    }
 
 
 # ---------- committed view data ----------
@@ -146,17 +107,22 @@ def duels():
 
 
 @lru_cache(maxsize=None)
-def home_data():
-    return json.loads((VIEWS_DIR / "home.json").read_text())
+def paired_data():
+    """Paired fresh vs worn stints per race and compound (corner windows, CI, Holm) and each race's pole lap time."""
+    return json.loads((VIEWS_DIR / "paired.json").read_text())
 
 
 def combos():
-    """(race, compound) pairs with paired stints, compound title-cased, in the order of the home data."""
-    return [(v["race"], v["compound"].title()) for v in home_data()["combos"].values()]
+    """(race, compound) pairs with paired stints, compound title-cased, in the order of the paired data."""
+    return [(v["race"], v["compound"].title()) for v in paired_data()["combos"].values()]
+
+
+def has_combo(race, compound):
+    return f"{race}_{compound.lower()}" in paired_data()["combos"]
 
 
 def combo(race, compound):
-    return home_data()["combos"][f"{race}_{compound.lower()}"]
+    return paired_data()["combos"][f"{race}_{compound.lower()}"]
 
 
 def projector_for(pos):
@@ -190,71 +156,6 @@ def duel_payload(duel):
                           json_driver(b, project, lighten(b["color"], 0.45) if teammates else None, teammates)]
     payload["title"] = f"{duel['segment']} laps"
     payload["place"] = duel["track"]
-    return payload
-
-
-# ---------- Home: pole, fresh and worn laps on one track ----------
-
-def segment_clock(comp, which):
-    """Seconds spent in each window on the pole lap (which='q'), the mean fresh lap or the mean worn lap."""
-    return {s["name"]: s["q_s"] + (s[f"{which}_minus_q"] if which != "q" else 0) for s in comp["segments"]}
-
-
-def lap_clock(comp, which, grid):
-    """Time at each lap % of grid for the mean fresh or worn lap. Each window gets exactly its measured clock time
-    (so the laps close on the recorded lap times); inside a window time follows distance over that lap's speed."""
-    chart = comp["chart"]
-    speed = np.interp((grid[1:] + grid[:-1]) / 2, chart["pct"], chart[which])
-    dt = np.diff(grid) / speed
-    mids = (grid[1:] + grid[:-1]) / 2
-    clock = segment_clock(comp, which)
-    for s in comp["segments"]:
-        inside = np.zeros(len(mids), bool)
-        for a, b in s["ranges"]:
-            inside |= (mids >= a) & (mids < b)
-        dt[inside] *= clock[s["name"]] / dt[inside].sum()
-    return np.r_[0, np.cumsum(dt)]
-
-
-def lap_grid(comp, step=0.25):
-    edges = [x for s in comp["segments"] for r in s["ranges"] for x in r]
-    return np.unique(np.round(np.r_[np.arange(0, 100 + step / 2, step), edges], 3))
-
-
-def home_payload(race, compound, show_speed=True, show_loss=True):
-    """home.html payload: the pole lap as recorded plus the mean fresh and worn race laps on the pole lap's line."""
-    comp, pole = combo(race, compound), home_data()["poles"][race]
-    project, payload = track_parts(race, {**pole, "lap_time": pole["lap"]})
-    grid = lap_grid(comp)
-    # positions along the pole lap's racing line, looked up by lap %
-    pole_pct_at_pos = np.interp(pole["pos"]["t"], pole["tel"]["t"], pole["tel"]["pct"])
-    xy = project(np.interp(grid, pole_pct_at_pos, pole["pos"]["x"]), np.interp(grid, pole_pct_at_pos, pole["pos"]["y"]))
-    color = COMPOUND_COLORS[compound]
-
-    def mean_car(which, code, label, shade, age):
-        t = lap_clock(comp, which, grid)
-        return {"code": code, "label": label, "team": "", "color": shade, "lap": round(float(t[-1]), 3),
-                "dashed": which == "fresh", "side": FRESH_SIDE if which == "fresh" else WORN_SIDE, "age": age,
-                "tel": {"t": rounded(t, 3), "pct": rounded(grid, 3),
-                        "speed": rounded(np.interp(grid, comp["chart"]["pct"], comp["chart"][which]), 1)},
-                "pos": {"t": rounded(t, 3), "x": rounded(xy[:, 0], 2), "y": rounded(xy[:, 1], 2)}}
-
-    pole_car = json_driver({**pole, "lap_time": pole["lap"]}, project)
-    pole_car.update(label=f"Pole lap: {pole['code']}, qualifying, new Softs", side=POLE_SIDE, age=None)
-    fresh = mean_car("fresh", "FRESH", f"Mean fresh race lap: tires {comp['fresh_age']:.1f} laps old",
-                     lighten(color, 0.55), comp["fresh_age"])
-    worn = mean_car("worn", "WORN", f"Mean worn race lap: the same sets {comp['worn_age']:.1f} laps old",
-                    color, comp["worn_age"])
-    cum = np.array(worn["tel"]["t"]) - np.array(fresh["tel"]["t"])
-    payload.update({
-        "title": f"{compound} · {comp['n_pairs']} paired stints", "place": TRACK_NAMES[race],
-        "drivers": [pole_car, fresh, worn], "showSpeed": show_speed, "showLoss": show_loss,
-        "loss": {"color": color, "fuelCorrected": comp["lap_loss"], "ci": comp["lap_loss_ci"],
-                 "series": [{"code": "CLOCK", "color": color, "live": True, "dashed": False,
-                             "tel": {"pct": rounded(grid, 3), "s": rounded(cum, 3)}},
-                            {"code": "FUEL-CORR", "color": "#8b919c", "dashed": True,
-                             "tel": {"pct": [0, 100], "s": [comp["lap_loss"], comp["lap_loss"]]}}]},
-    })
     return payload
 
 

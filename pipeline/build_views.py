@@ -32,7 +32,7 @@ pd.DataFrame(rows).to_csv(OUT / "circuits.csv", index=False)
 
 races = json.loads((HERE / "out" / "races.json").read_text())
 poles = json.loads((HERE / "out" / "duels.json").read_text())
-home = {"combos": {}, "poles": {}}
+paired = {"combos": {}, "poles": {}}
 for key, v in races.items():
     ranges = {s["name"]: [[round(a, 3), round(b, 3)] for a, b in s["ranges"]] for s in core.segments(v["race"])}
     keep = {k: v[k] for k in ("race", "compound", "n_pairs", "fresh_age", "worn_age", "dage", "fresh_lapno",
@@ -46,12 +46,11 @@ for key, v in races.items():
     q = v["quali"]
     keep["quali"] = {k: q[k] for k in ("lap", "fresh_gap", "worn_gap", "fuel_fresh", "fuel_worn", "tire_fresh",
                                        "tire_worn", "rest_fresh", "rest_worn")}
-    home["combos"][key] = rnd(keep)
+    paired["combos"][key] = rnd(keep)
 for race, d in poles.items():
     p = d["drivers"][0]
-    home["poles"][race] = rnd({"code": p["code"], "name": p["name"], "team": p["team"], "color": p["color"],
-                               "lap": p["lap_time"], "tel": p["tel"], "pos": p["pos"], "drs_pct": d["drs_pct"]})
-(OUT / "home.json").write_text(json.dumps(home, separators=(",", ":")))
+    paired["poles"][race] = rnd({"code": p["code"], "name": p["name"], "lap": p["lap_time"]})
+(OUT / "paired.json").write_text(json.dumps(paired, separators=(",", ":")))
 
 duels = json.loads((HERE / "out" / "duels10.json").read_text())
 keepd = []

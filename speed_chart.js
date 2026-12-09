@@ -1,4 +1,4 @@
-// Speed around the lap chart shared by race.html, home.html, corners.html and stint.html. app.py inlines this file into both pages.
+// Speed around the lap chart shared by race.html, corners.html and stint.html. app.py inlines this file into each page.
 // speedChart(wrap, drivers, corners, zones, onJump, opts) fills wrap with the chart and returns update(states).
 // drivers: [{code, color, dashed, live, tel: {t, pct, speed, throttle, gear, drs}}], corners: [{name, pct}],
 // zones: [{n, pct: [[from, to]]}], onJump(pct) runs on a click, states: [{pct, speed}] per driver.

@@ -1,4 +1,4 @@
-// Interpolation, track and car drawing shared by race.html, home.html and stint.html. app.py inlines this file into each page.
+// Interpolation, track and car drawing shared by race.html and stint.html. app.py inlines this file into each page.
 const NS = "http://www.w3.org/2000/svg";
 const CAR_SCALE = 1.15;
 const TRACK_W = 22; // wide enough for two cars side by side

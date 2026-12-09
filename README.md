@@ -8,23 +8,21 @@ Formula 1 broadcasts show who was fastest, but rarely where on the lap or why. T
 
 **Primary question:** Where on the lap does one driver gain time over another in qualifying, and does that gain come from straight-line speed or corner speed?
 
-**What the app does:** six tabs.
+**What the app does:** five tabs.
 
-- **Home**: pick a race and compound. Three cars replay the pole lap, the mean fresh race lap and the mean worn race lap at their recorded lap times on the real track, with DRS zones and numbered corners. Two toggles add the three-line speed chart and the tire degradation chart (cumulative seconds lost to wear; its dot follows the worn car). Below: seconds lost per corner window with 95% CIs and Holm, and the whole-lap loss against the model.
-- **Duels**: ten curated qualifying duels across the six races, each in the two-driver race view, with per-corner time differences and both drivers' race tire wear. The original Monza any-two-drivers view sits at the bottom.
-- **Tire analysis**: tire curve, fresh vs worn speed, paired corner losses, driver wear, the stint replay and the per-track tables.
+- **Duels**: ten curated duels across the six races, each in the two-driver race view, with per-corner time differences and both drivers' race tire wear.
+- **Tire analysis**: tire curve with the paired fresh and worn tire ages, fresh vs worn speed, paired corner losses (seconds per corner window with 95% CIs and Holm, the whole-lap loss against the model, the pole lap as a ceiling), driver wear, the stint replay and the per-track tables.
 - **Data & preparation**, **Analysis & modeling**, **Limitations**: sources, cleaning, model results (held-out stints, leave one race out) and the four failure cases.
 
 ## Repository Contents
 
 | File | Description |
 |---|---|
-| `app.py` | Streamlit app. Loads the session and passes the two laps into `race.html` |
+| `app.py` | Streamlit app: the five tabs |
 | `race.html` | Two-driver race view and speed chart (Duels tab). `app.py` fills in `__DATA__` before showing it |
-| `home.html` | Home viewer: pole, fresh and worn cars on one track |
 | `track_assets.js`, `speed_chart.js` | Car design, smooth motion, DRS zones, corners and the speed chart, inlined into every view |
 | `views.py` | Builds the view payloads from `data/views/` (no Streamlit), so tests can check them directly |
-| `data/races/`, `data/views/` | Small committed race summaries and the Home and Duels data |
+| `data/races/`, `data/views/` | Small committed race summaries, the paired-stint data and the Duels data |
 | `pipeline/` | Scripts that rebuild `data/views/` from OpenF1 (raw cache in `data/raw/`, not committed) |
 | `f1_cache/2025/` | Parsed 2025 Italian GP qualifying cache, so the app does not have to call the F1 API |
 | `analysis.ipynb` | Main analysis notebook: data loading, variable audit, data-quality checks, the two analytical questions, and the lap-alignment check |
@@ -93,7 +91,7 @@ If the terminal says `No cached data found` or `Failed to load`:
 - You started Streamlit from a different folder, or `f1_cache/2025/` did not come down with the clone.
 - Do not replace `f1_cache/` with an empty folder. That makes FastF1 try the F1 website, which often fails.
 
-The page opens on the Home tab. The Monza two-driver view is at the bottom of the Duels tab, under **Race around Monza**, with the lap and sector times under that. Corner numbers come from a small extra lookup. If that lookup fails, the race and the speed chart still run.
+The page opens on the Duels tab.
 
 To reproduce the analysis, stay in the same folder and run `jupyter notebook analysis.ipynb`, then run all cells. The notebook uses the same cache.
 

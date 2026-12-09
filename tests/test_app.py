@@ -12,7 +12,7 @@ import degradation
 import race_data
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
-HOME, DUELS, TIRES, DATA, ANALYSIS, LIMITS = range(6)
+DUELS, TIRES, DATA, ANALYSIS, LIMITS = range(5)
 
 
 def run_app():
@@ -29,10 +29,6 @@ def frame_data(at, marker, tab=TIRES):
     return json.loads(frame(at, marker, tab).split("const DATA = ", 1)[1].split(";\n", 1)[0])
 
 
-def monza_box(at, label):
-    return next(b for b in at.tabs[DUELS].selectbox if b.label == label)
-
-
 def stint_data(at):
     return frame_data(at, 'id="lapBtns"')
 
@@ -45,25 +41,20 @@ def test_app_loads_from_shipped_cache():
     at = run_app()
     assert not at.exception
     assert at.title[0].value == "F1 Telemetry Explorer"
-    assert [t.label for t in at.tabs] == ["Home", "Duels", "Tire analysis", "Data & preparation",
-                                          "Analysis & modeling", "Limitations"]
-    qualifying = at.tabs[DUELS]
-    assert [s.label for s in qualifying.selectbox] == ["Duel", "Driver 1", "Driver 2"]
+    assert [t.label for t in at.tabs] == ["Duels", "Tire analysis", "Data & preparation", "Analysis & modeling",
+                                          "Limitations"]
+    assert [s.label for s in at.tabs[DUELS].selectbox] == ["Duel"]
     assert at.expander[0].label == "New to F1 data? Key terms"
     assert "Lap %" in at.expander[0].markdown[0].value
-    assert any(i.value.startswith("Keep in mind") for i in qualifying.info)
-    assert "Lap and sector times (s)" in [h.value for h in qualifying.subheader]
-    times = qualifying.dataframe[-1].value
-    assert list(times.index) == ["Lap", "Sector 1", "Sector 2", "Sector 3"]
-    assert times.shape[1] == 2
 
 
 def test_same_driver_shows_warning():
     at = run_app()
-    monza_box(at, "Driver 2").set_value(monza_box(at, "Driver 1").value).run()
+    tires = at.tabs[TIRES]
+    assert [s.label for s in tires.selectbox] == ["Race", "Compound", "Driver A", "Driver B"]
+    tires.selectbox[3].set_value(tires.selectbox[2].value).run()
     assert not at.exception
-    assert at.warning[0].value == "Pick two different drivers."
-    assert [s.label for s in at.tabs[TIRES].selectbox] == ["Race", "Compound", "Driver A", "Driver B"]
+    assert at.tabs[TIRES].warning[0].value == "Pick two different drivers to compare tire wear."
 
 
 def test_tire_tab_defaults_to_medium():
@@ -127,8 +118,7 @@ def test_both_views_draw_with_the_shared_assets():
     at = run_app()
     root = Path(APP).parent
     track, chart = (root / "track_assets.js").read_text(), (root / "speed_chart.js").read_text()
-    pages = [frame(at, 'id="winLbl"', DUELS), frame(at, 'id="lossWrap"', HOME), frame(at, 'id="lapBtns"'),
-             frame(at, 'id="strip"')]
+    pages = [frame(at, 'id="winLbl"', DUELS), frame(at, 'id="lapBtns"'), frame(at, 'id="strip"')]
     for html in pages:
         assert track in html and chart in html
         own = html.replace(track, "").replace(chart, "")
@@ -190,36 +180,14 @@ def test_wear_slopes_match_a_direct_fit():
                for m in tires.metric)
 
 
-def test_home_defaults_to_bahrain_medium_with_both_charts():
+def test_tire_tab_shows_paired_corner_losses():
     at = run_app()
-    home = at.tabs[HOME]
-    race, compound = home.selectbox
-    assert (race.value, compound.value) == ("bahrain", "Medium")
-    data = frame_data(at, 'id="lossWrap"', HOME)
-    assert data["showSpeed"] and data["showLoss"]
-    assert [d["code"] for d in data["drivers"]] == ["PIA", "FRESH", "WORN"]
-    text = " ".join(m.value for m in home.markdown)
+    at.tabs[TIRES].selectbox[0].set_value("bahrain").run()
+    assert not at.exception
+    text = " ".join(m.value for m in at.tabs[TIRES].markdown)
     assert "Fuel-corrected +2.118 s, 95% CI 1.672 to 2.540" in text and "inside the CI" in text
-    assert "Grip ceiling" in text
-
-
-def test_home_toggles_hide_the_charts():
-    at = run_app()
-    for toggle in at.tabs[HOME].toggle:
-        toggle.set_value(False).run()
-    assert not at.exception
-    data = frame_data(at, 'id="lossWrap"', HOME)
-    assert not data["showSpeed"] and not data["showLoss"]
-    assert not any(m.value.startswith("**Tire curve") for m in at.tabs[HOME].markdown)
-
-
-def test_home_offers_only_compounds_with_paired_stints():
-    at = run_app()
-    at.tabs[HOME].selectbox[0].set_value("monza").run()
-    assert not at.exception
-    assert at.tabs[HOME].selectbox[1].options == ["Hard", "Medium"]
-    data = frame_data(at, 'id="lossWrap"', HOME)
-    assert data["place"] == "Monza"
+    assert "Grip ceiling: the pole lap (PIA" in text
+    assert "T13" in text and "passes Holm" in text
 
 
 def test_duels_render_each_pick_with_race_html():
@@ -236,13 +204,6 @@ def test_duels_render_each_pick_with_race_html():
     text = " ".join(m.value for m in at.tabs[DUELS].markdown)
     assert "Race wear (fuel-corrected OLS slope" in text and "Corner windows" in text
     assert at.tabs[DUELS].dataframe[1].value.shape[0] == 10
-
-
-def test_monza_view_stays_in_duels_without_a_title():
-    at = run_app()
-    monza = [json.loads(f.proto.srcdoc.split("const DATA = ", 1)[1].split(";\n", 1)[0])
-             for f in at.tabs[DUELS].get("iframe")]
-    assert [("title" in d) for d in monza] == [True, False]
 
 
 def test_evaluator_tabs_show_their_tables():

@@ -49,7 +49,7 @@ def r(x, n=3):
 
 
 def compact(o, race, compound):
-    """The numbers the home artboard shows, for one race and compound."""
+    """The paired-stint numbers, for one race and compound."""
     c, q = o["closure"], o["quali"]
     seg = pd.DataFrame(o["segments"])
     qs = pd.DataFrame(q["segments"])
