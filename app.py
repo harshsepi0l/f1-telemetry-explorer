@@ -220,6 +220,9 @@ def lap_clock(seconds):
     return f"{int(seconds // 60)}:{seconds % 60:06.3f}"
 
 
+FRESH_COLOR = "#cfd5dc"
+
+
 def laps_old(age):
     return f"{age} lap{'s' if age != 1 else ''} old"
 
@@ -273,7 +276,8 @@ def stint_payload(race, compound):
     lap_len = dist[-1] + np.hypot(pts.x.iloc[0] - pts.x.iloc[-1], pts.y.iloc[0] - pts.y.iloc[-1]) / 10
     # the modeled car wears its real team livery, looked up the same way as in the qualifying race view
     res = load_session().results.set_index("DriverNumber").loc[str(ref["driver"])]
-    colors = [lighten(team_color(res), 0.45), team_color(res)]
+    # fresh tires are drawn in a neutral light grey so they stand apart from the worn car's team colour
+    colors = [FRESH_COLOR, team_color(res)]
     return {
         "race": TRACKS[race], "compound": compound, "color": COMPOUND_COLORS[compound],
         "code": res["Abbreviation"], "team": res["TeamName"],

@@ -100,7 +100,7 @@ function setup(){
     ? [mkCar("Fresh","FRESH",DATA.teamColor2,fresh,true), mkCar("Worn","WORN",DATA.teamColor,worn,false)]
     : [mkCar("Lap-1 ghost","GHOST",DATA.teamColor2,fresh,true), mkCar(DATA.compound+" car",DATA.code,DATA.teamColor,worn,false)];
   $("desc").textContent = S.v==="A"
-    ? `Two ${DATA.compound} cars. The lighter one gets brand-new tires every lap, the other one's tires age one lap per lap over ${S.n} laps.`
+    ? `Two ${DATA.compound} cars. The grey one gets brand-new tires every lap, the other one's tires age one lap per lap over ${S.n} laps.`
     : `One ${DATA.compound} car chases a ghost of itself on lap-1 tires. The colored stretch of track is the time lost to wear.`;
   $("lapBtns").innerHTML = DATA.lapOptions.map(n=>`<button class="nl${n===S.n?" on":""}" data-n="${n}">${n} laps</button>`).join(" ");
   document.querySelectorAll(".nl").forEach(b=>b.onclick=()=>{S.n=+b.dataset.n; reset();});
