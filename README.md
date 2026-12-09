@@ -8,25 +8,25 @@ Formula 1 broadcasts show who was fastest, but rarely where on the lap or why. T
 
 **Primary question:** Where on the lap does one driver gain time over another in qualifying, and does that gain come from straight-line speed or corner speed?
 
-**What the app does:** five tabs.
+**What the app does:** four tabs. The tire-degradation evidence is in `tire_degradation.ipynb`.
 
 - **Duels** (opens first): ten curated duels across the six races in the two-driver race view. A tire-age control swaps the cars' laps: Qualifying (the grid-setting laps), or Early, Mid and Late stint race laps with both drivers on the same compound at the same tire age. Each state gives the clock gap, the fuel-corrected gap, seconds per corner window (they add up to the lap gap) and a wear chart with both laps circled on each driver's per-stint fits.
-- **Tire analysis**: tire curve with the paired fresh and worn tire ages, fresh vs worn speed, paired corner losses (seconds per corner window with 95% CIs and Holm, the whole-lap loss against the model, the pole lap as a ceiling), driver wear, the stint replay and the per-track tables.
 - **Data & preparation**, **Analysis & modeling**, **Limitations**: sources, cleaning, model results (held-out stints, leave one race out) and the four failure cases.
 
 ## Repository Contents
 
 | File | Description |
 |---|---|
-| `app.py` | Streamlit app: the five tabs |
+| `app.py` | Streamlit app: the four tabs |
 | `race.html` | Two-driver race view and speed chart (Duels tab). `app.py` fills in `__DATA__` before showing it |
 | `track_assets.js`, `speed_chart.js` | Car design, smooth motion, DRS zones, corners and the speed chart, inlined into every view |
 | `views.py` | Builds the view payloads from `data/views/` (no Streamlit), so tests can check them directly |
 | `data/races/`, `data/views/` | Small committed race summaries, the paired-stint data and the Duels data |
 | `pipeline/` | Scripts that rebuild `data/views/` from OpenF1 (raw cache in `data/raw/`, not committed) |
-| `f1_cache/2025/` | Parsed 2025 Italian GP qualifying cache, so the app does not have to call the F1 API |
+| `f1_cache/2025/` | Parsed 2025 Italian GP qualifying cache, so `analysis.ipynb` does not have to call the F1 API |
 | `analysis.ipynb` | Main analysis notebook: data loading, variable audit, data-quality checks, the two analytical questions, and the lap-alignment check |
 | `f1_analysis.py` | Helper functions used by the analysis notebook |
+| `tire_degradation.ipynb` | Tire-degradation notebook: cleaning counts, tire curves, per-track tire and fuel terms, model comparison, paired fresh vs worn corner losses with the closure check and the 14 combinations against the model, and the duel selection. Runs offline from the committed data |
 | `requirements.txt` | Python dependencies. FastF1 is pinned to 3.8.3 so it matches that cache |
 | `AI_USE_DISCLOSURE.md` | AI-use disclosure |
 
@@ -82,18 +82,16 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-The app opens at `http://localhost:8501`. Run the commands above from inside `f1-telemetry-explorer`. The cache and `race.html` sit next to `app.py`.
-
-In the terminal you should see `Using cached data` and then `Finished loading data for 20 drivers`. That means it used the files in the repo and did not download the session. The first load still takes a few seconds because the telemetry files are large.
-
-If the terminal says `No cached data found` or `Failed to load`:
-
-- You started Streamlit from a different folder, or `f1_cache/2025/` did not come down with the clone.
-- Do not replace `f1_cache/` with an empty folder. That makes FastF1 try the F1 website, which often fails.
+The app opens at `http://localhost:8501`. Run the commands above from inside `f1-telemetry-explorer`. `race.html` and `data/` sit next to `app.py`.
 
 The page opens on the Duels tab.
 
-To reproduce the analysis, stay in the same folder and run `jupyter notebook analysis.ipynb`, then run all cells. The notebook uses the same cache.
+To reproduce the analysis, stay in the same folder and run `jupyter notebook analysis.ipynb`, then run all cells. It loads the qualifying session from `f1_cache/2025/`. If it says `No cached data found` or `Failed to load`:
+
+- You started Jupyter from a different folder, or `f1_cache/2025/` did not come down with the clone.
+- Do not replace `f1_cache/` with an empty folder. That makes FastF1 try the F1 website, which often fails.
+
+`tire_degradation.ipynb` runs the same way and needs no network: it reads `data/races/`, `data/views/` and `results/`.
 
 ## Related Work
 
