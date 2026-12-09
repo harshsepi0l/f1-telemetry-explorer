@@ -1,0 +1,190 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  :root { --bg:#101216; --line:#23262c; --muted:#8b919c; --accent:#ffb44a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:transparent; color:#eee; font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; }
+  .card { background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .mono { font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; letter-spacing:2px; text-transform:uppercase; }
+  .top { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--accent); flex-wrap:wrap; gap:6px; }
+  .controls { display:flex; gap:8px; align-items:center; margin:10px 0 6px; flex-wrap:wrap; }
+  button { background:#17191e; color:#eee; border:1px solid #33363d; border-radius:8px; padding:7px 14px;
+           font:600 12px ui-monospace,Menlo,Consolas,monospace; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  button.primary { background:var(--accent); color:#111; border-color:var(--accent); }
+  button.on { border-color:var(--accent); color:var(--accent); }
+  input[type=range] { flex:1; min-width:120px; accent-color:var(--accent); }
+  .map { width:100%; height:400px; display:block; overflow:visible; }
+  .mapwrap { position:relative; }
+  .readouts { display:flex; gap:16px; font-size:14px; margin-top:4px; flex-wrap:wrap; }
+  .ro { flex:1; min-width:200px; padding-left:10px; border-left:4px solid; }
+  .ro .stats { display:flex; gap:16px; margin-top:4px; font-variant-numeric:tabular-nums; flex-wrap:wrap; }
+  .tiny { font-size:11px; color:var(--muted); margin-top:2px; }
+  .status { font-size:13px; color:var(--muted); margin-top:10px; min-height:18px; font-variant-numeric:tabular-nums; }
+  .note { font-size:12px; color:var(--muted); margin-top:6px; }
+</style></head>
+<body>
+<div class="card">
+  <div class="top mono"><span id="title"></span><span><span id="place"></span> · <b id="clock">0.0 s</b></span></div>
+
+  <div class="controls">
+    <button id="play" class="primary">Play</button>
+    <button id="reset">Reset</button>
+    <span class="tiny mono" style="margin:0 2px 0 8px;">Speed</span>
+    <button class="rate" data-r="1">1x</button>
+    <button class="rate on" data-r="2">2x</button>
+    <button class="rate" data-r="4">4x</button>
+    <input id="scrub" type="range" min="0" step="0.01" value="0">
+  </div>
+
+  <div class="mapwrap">
+    <svg id="map" class="map" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+      <g id="trackLayer"></g><g id="cornerLayer"></g><g id="carLayer"></g>
+    </svg>
+  </div>
+
+  <div class="readouts" id="readouts"></div>
+  <div class="status" id="status"></div>
+
+  <div class="chartwrap" id="speedWrap"></div>
+  <div class="chartwrap" id="lossWrap"></div>
+  <div class="note" id="lossNote"></div>
+</div>
+
+<script>
+__ASSETS__
+</script>
+<script>
+const DATA = __DATA__;
+const drivers = DATA.drivers;                 // pole lap, mean fresh lap, mean worn lap
+const [POLE, FRESH, WORN] = [0, 1, 2];
+const maxT = Math.max(...drivers.map(d => d.lap));
+document.getElementById("title").textContent = DATA.title;
+document.getElementById("place").textContent = DATA.place;
+
+// ---------- track, corners, DRS (shared drawing code) ----------
+const map = document.getElementById("map");
+const trackLayer = document.getElementById("trackLayer");
+drawTrack(map, trackLayer, DATA.track);
+drawCorners(document.getElementById("cornerLayer"), DATA.corners);
+drawDrsZones(trackLayer, DATA.track, DATA.drs);
+{
+  const P0 = drivers[POLE].pos;
+  drawStartLine(trackLayer, posAt(P0, P0.t[0]), headingAt(P0, P0.t[0]) + 90);
+}
+
+// ---------- cars ----------
+const carLayer = document.getElementById("carLayer");
+const readouts = document.getElementById("readouts");
+const fmtLap = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, "0")}`;
+const cars = drivers.map(dr => {
+  const car = addCar(carLayer, dr);
+  const ro = document.createElement("div");
+  ro.className = "ro";
+  ro.style.borderColor = dr.color;
+  ro.innerHTML = `
+    <div><b style="color:${dr.color};font-size:16px">${dr.code}</b> · ${fmtLap(dr.lap)}</div>
+    <div class="tiny">${dr.label}</div>
+    <div class="stats"><span><b class="spd">0</b> km/h</span><span class="pc">0.0% of lap</span></div>`;
+  readouts.appendChild(ro);
+  return { dr, ...car, ang: null, spd: ro.querySelector(".spd"), pc: ro.querySelector(".pc") };
+});
+
+// the pole car drives the racing line, so its name tag goes on the outside of its heading instead of beside a lane
+function placeTag(c, x, y, ang) {
+  const r = ang * Math.PI / 180;
+  c.label.setAttribute("transform", `translate(${(x + Math.sin(r) * 24).toFixed(2)} ${(y - Math.cos(r) * 24 + 2).toFixed(2)})`);
+}
+
+// ---------- charts (shared speed chart; dots follow the cars) ----------
+const jumpTo = (k, p) => { t = lerp(drivers[k].tel.pct, drivers[k].tel.t, p); snapHeadings(); };
+const speedWrap = document.getElementById("speedWrap"), lossWrap = document.getElementById("lossWrap");
+const updateSpeed = DATA.showSpeed
+  ? speedChart(speedWrap, drivers, DATA.corners, DATA.drs, p => jumpTo(POLE, p), {
+      title: "Speed around the lap: pole, fresh, worn",
+      tipRow: (T, p, k, v) => `<b style="color:#eee">${v.toFixed(0)}</b> km/h`,
+    })
+  : null;
+const loss = DATA.loss;
+const updateLoss = DATA.showLoss
+  ? speedChart(lossWrap, loss.series, DATA.corners, DATA.drs, p => jumpTo(WORN, p), {
+      title: "Seconds lost to tire wear so far (worn minus fresh, on the clock)", x: "pct", y: "s", unit: " s",
+      yPad: 0.1, yMinSpan: 0.5,
+      tipRow: (T, p, k, v) => `<b style="color:#eee">${v >= 0 ? "+" : ""}${v.toFixed(3)}</b> s`,
+    })
+  : null;
+if (DATA.showLoss) {
+  document.getElementById("lossNote").textContent =
+    `Solid line: the worn lap's time minus the fresh lap's time at each point of the lap; its dot follows the worn car. ` +
+    `Dashed line: the whole-lap loss after adding back the fuel the worn lap no longer carries, ` +
+    `${loss.fuelCorrected >= 0 ? "+" : ""}${loss.fuelCorrected.toFixed(2)} s (95% CI ${loss.ci[0].toFixed(2)} to ${loss.ci[1].toFixed(2)}). ` +
+    `Fuel is a lap-level term, so it is not spread over the corners.`;
+}
+
+// ---------- clock + controls ----------
+let t = 0, playing = false, rate = 2, last = null, scrubbing = false;
+const playBtn = document.getElementById("play");
+const scrub = document.getElementById("scrub");
+scrub.max = maxT.toFixed(2);
+
+function snapHeadings() { cars.forEach(c => c.ang = null); }
+playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? "Pause" : "Play"; };
+document.getElementById("reset").onclick = () => { t = 0; snapHeadings(); };
+document.querySelectorAll(".rate").forEach(b => b.onclick = () => {
+  rate = +b.dataset.r;
+  document.querySelectorAll(".rate").forEach(x => x.classList.toggle("on", x === b));
+});
+scrub.addEventListener("input", () => { scrubbing = true; t = +scrub.value; snapHeadings(); });
+scrub.addEventListener("change", () => { scrubbing = false; });
+
+// ---------- render ----------
+function render(dt) {
+  const states = cars.map(c => {
+    const dr = c.dr, T = dr.tel;
+    const tc = Math.min(t, dr.lap);
+    const moving = t > 0 && t < dr.lap;
+    const [x, y] = posAt(dr.pos, tc);
+    easeHeading(c, headingAt(dr.pos, tc), dt);
+    const pct = lerp(T.t, T.pct, tc);
+    const speed = lerp(T.t, T.speed, tc);
+    placeCar(c, x, y, c.ang, dr.side, speed, moving);
+    if (dr.side === 0) placeTag(c, x, y, c.ang);
+    const drsOpen = moving && T.drs && T.drs[Math.min(seg(T.t, tc) + 1, T.drs.length - 1)] === 1;
+    c.drsfx.style.display = drsOpen ? "" : "none";
+    c.spd.textContent = speed.toFixed(0);
+    c.pc.textContent = pct.toFixed(1) + "% of lap";
+    return { pct, speed };
+  });
+
+  // the car furthest round the lap is drawn on top
+  const order = cars.map((c, i) => i).sort((a, b) => states[a].pct - states[b].pct);
+  if (carLayer.lastChild !== cars[order[order.length - 1]].wrap) order.forEach(i => carLayer.appendChild(cars[i].wrap));
+
+  if (updateSpeed) updateSpeed(states);
+  const p = states[WORN].pct;
+  const lossNow = lerp(loss.series[0].tel.pct, loss.series[0].tel.s, p);
+  if (updateLoss) updateLoss([{ pct: p, s: lossNow }, { pct: p, s: loss.fuelCorrected }]);
+
+  document.getElementById("clock").textContent = Math.min(t, maxT).toFixed(1) + " s";
+  if (!scrubbing) scrub.value = Math.min(t, maxT).toFixed(2);
+  const W = drivers[WORN], F = drivers[FRESH], P = drivers[POLE];
+  let msg;
+  if (t >= W.lap) msg = `Worn lap ${fmtLap(W.lap)}, fresh lap ${fmtLap(F.lap)}: worn minus fresh ${(W.lap - F.lap) >= 0 ? "+" : ""}${(W.lap - F.lap).toFixed(3)} s on the clock. Pole ${fmtLap(P.lap)}.`;
+  else msg = `At ${p.toFixed(1)}% of the lap the worn car is ${lossNow >= 0 ? "+" : ""}${lossNow.toFixed(3)} s against the fresh car (clock).`;
+  document.getElementById("status").textContent = msg;
+}
+
+function frame(now) {
+  if (last === null) last = now;
+  const dt = Math.min((now - last) / 1000, 0.1);
+  last = now;
+  if (playing) {
+    t += dt * rate;
+    if (t > maxT + 3.0 * rate) { t = 0; snapHeadings(); }  // hold ~3s on the result, then replay
+  }
+  render(dt);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body></html>
