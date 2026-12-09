@@ -1,6 +1,7 @@
 """Download raw OpenF1 laps, stints, pit stops and one reference lap of car positions for the six 2025 races."""
 import os
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -11,19 +12,30 @@ RACES = {"monza": 9912, "bahrain": 10014, "barcelona": 9971,
 ENDPOINTS = {"laps": "laps", "stints": "stints", "pit": "pits"}
 TRACK_DRIVER = 81
 DATA_DIR = Path(__file__).resolve().parent / "data" / "races"
+HEADERS = {"User-Agent": "f1-telemetry-explorer"}
 
 
 def path(race, name):
     return DATA_DIR / f"{race}_{name}.csv"
 
 
-def download(url, out):
+def download(url, out, tries=5):
+    """Save url to out unless out already exists; waits out HTTP 429 (Retry-After, else 10 s) up to tries times."""
     if out.exists() and out.stat().st_size > 0:
         return
-    with urllib.request.urlopen(url, timeout=60) as resp:
-        body = resp.read()
-        if resp.status != 200 or not body:
-            raise RuntimeError(f"{url} returned status {resp.status} with {len(body)} bytes")
+    for _ in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=60) as resp:
+                body = resp.read()
+                if resp.status != 200 or not body:
+                    raise RuntimeError(f"{url} returned status {resp.status} with {len(body)} bytes")
+            break
+        except urllib.error.HTTPError as err:
+            if err.code != 429:
+                raise
+            time.sleep(float(err.headers.get("Retry-After") or 10))
+    else:
+        raise RuntimeError(f"{url} still rate limited after {tries} tries")
     tmp = out.with_suffix(".tmp")
     tmp.write_bytes(body)
     os.replace(tmp, out)
