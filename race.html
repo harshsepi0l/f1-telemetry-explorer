@@ -37,11 +37,19 @@
   .drs.on { background:#22c55e; border-color:#22c55e; color:#06210f; box-shadow:0 0 8px #22c55e; }
   .tiny { font-size:11px; color:var(--muted); margin-top:2px; }
   .status { font-size:13px; color:var(--muted); margin-top:10px; min-height:18px; }
+  /* simulation left, its charts stacked right; one column when the frame is narrow */
+  .cols { display:grid; grid-template-columns:minmax(0,57fr) minmax(0,43fr); gap:20px; align-items:start; }
+  @media (max-width:1000px) { .cols { grid-template-columns:minmax(0,1fr); } }
+  .charts .top { flex-wrap:wrap; gap:2px 12px; }
+  .charts .top span + span { font-size:10px; letter-spacing:1px; }
+  .charts .chartwrap:only-child .chart { height:380px; }  /* Qualifying: the one chart fills the column */
 </style></head>
 <body>
 <div class="card">
   <div class="top mono"><span>Fastest lap</span><span>Monza · <b id="clock">0.0 s</b></span></div>
 
+  <div class="cols">
+  <div class="sim">
   <div class="controls">
     <button id="play" class="primary">Play</button>
     <button id="reset">Reset</button>
@@ -67,8 +75,10 @@
 
   <div class="readouts" id="readouts"></div>
   <div class="status" id="status"></div>
+  </div>
 
-  <div class="chartwrap"></div>
+  <div class="charts"><div class="chartwrap"></div></div>
+  </div>
 </div>
 
 <script>
@@ -157,11 +167,12 @@ if (STINT) {
   document.getElementById("status").insertAdjacentHTML("afterend",
     `<div class="tiny">Each lap runs at its official lap time. Inside a lap the car follows that driver's nearest recorded ` +
     `lap (GPS path and timing, scaled to the official time), so the lap times and order are real and the path within a lap ` +
-    `is the recorded one.${skipped}</div><div class="tiny" id="speedNote"></div>`);
+    `is the recorded one.${skipped}</div>`);
+  document.querySelector(".chartwrap").insertAdjacentHTML("beforeend", `<div class="tiny" id="speedNote"></div>`);
   speedNote = document.getElementById("speedNote");
   const wrap = document.createElement("div");
   wrap.className = "chartwrap";
-  document.querySelector(".card").appendChild(wrap);
+  document.querySelector(".charts").appendChild(wrap);
   const [lo, hi] = STINT.range;
   const series = drivers.map(dr => ({ code: dr.code, color: dr.color, dashed: dr.dashed, live: true, points: true,
     tel: { age: dr.run.map(L => L.age), time: dr.run.map(L => L.corr) } }));
@@ -208,6 +219,8 @@ const playBtn = document.getElementById("play");
 const scrub = document.getElementById("scrub");
 scrub.max = maxT.toFixed(2);
 
+// the charts size their SVG from the column width, so redraw them when the frame (and the column) resizes
+addEventListener("resize", () => { updateChart.redraw(); if (updateWear) updateWear.redraw(); });
 function snapHeadings() { cars.forEach(c => c.ang = null); }
 playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? "Pause" : "Play"; };
 document.getElementById("reset").onclick = () => { t = 0; snapHeadings(); };

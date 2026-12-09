@@ -211,7 +211,9 @@ def duels_tab():
     state = st.segmented_control("Tire age", list(views.DUEL_STATES), default="quali", required=True,
                                  format_func=lambda k: state_button(d, k), key="duel_state")
     st.write(quali_sentence(d) if state == "quali" else replay_sentence(d))
-    components.html(page(RACE_HTML, views.duel_payload(d, state)), height=890 if state == "quali" else 1240)
+    # two columns fit these heights; a frame under 1000 px stacks them and scrolls inside
+    components.html(page(RACE_HTML, views.duel_payload(d, state)), height=620 if state == "quali" else 770,
+                    scrolling=True)
     st.caption("How the ten duels and the tire-age laps were chosen: Data & preparation. Each pair's race wear: "
                "Analysis & modeling, Tire degradation. Any two drivers' qualifying laps, corner by corner: Analysis & "
                "modeling, Speed analysis.")
