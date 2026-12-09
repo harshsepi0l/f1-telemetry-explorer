@@ -153,7 +153,7 @@ def duel(race):
 
 if __name__ == "__main__":
     pd.set_option("display.width", 250)
-    allc, rows, clos = {}, [], []
+    allc, rows, clos, throttle = {}, [], [], []
     for race in race_data.RACES:
         ps = cs.load(race, "pairs")
         for compound, n in ps.compound.value_counts().items():
@@ -162,6 +162,7 @@ if __name__ == "__main__":
             o = core.analyse(race, compound, quali=True, verbose=False)
             c = compact(o, race, compound)
             allc[f"{race}_{compound.lower()}"] = c
+            throttle += [{"race": race, "compound": compound, **t} for t in o["throttle"]]
             cl = o["closure"]
             clos.append({"race": race, "cmp": compound[0], "n": c["n_pairs"], "dage": c["dage"],
                          "official raw": cl["official_raw_lap_loss"], "clock seg sum": cl["clock_segments_sum_raw"],
@@ -172,6 +173,7 @@ if __name__ == "__main__":
                          "corners": cl["corner_sum_adj"], "straights": cl["straight_sum_adj"],
                          "slope_cmp x dage": cl["compound_fit_pred"], "slope_race x dage": cl["model_pooled_pred"]})
     (OUT / "races.json").write_text(json.dumps(allc, default=float))
+    pd.DataFrame(throttle).to_csv(OUT / "throttle.csv", index=False)
     clos = pd.DataFrame(clos)
     clos["cmp slope in CI"] = (clos["slope_cmp x dage"] >= clos.lo) & (clos["slope_cmp x dage"] <= clos.hi)
     summary = []
@@ -202,3 +204,13 @@ if __name__ == "__main__":
         print(race, a["code"], a["lap_time"], a["sectors"], b["code"], b["lap_time"], b["sectors"], "gap", d["gap_s"],
               "samples", a["samples"], b["samples"], "max gap", a["max_gap_s"], b["max_gap_s"],
               "pos pts", len(a["pos"]["x"]), len(b["pos"]["x"]), "drs zones", d["drs_pct"])
+
+    windows = []
+    for win in (1.0, 2.0, 3.0):
+        core.WIN = win
+        cl = core.analyse("bahrain", "MEDIUM", verbose=False)["closure"]
+        windows.append({"race": "bahrain", "compound": "MEDIUM", "window_pct": win,
+                        "corner_sum_raw": cl["corner_sum_raw"], "straight_sum_raw": cl["straight_sum_raw"],
+                        "lap_loss_raw": cl["official_raw_lap_loss"]})
+    core.WIN = 2.0
+    pd.DataFrame(windows).to_csv(OUT / "windows.csv", index=False)

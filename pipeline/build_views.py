@@ -69,5 +69,9 @@ for d in duels:
     x["replay"] = d["replay"]
     keepd.append(rnd(x, 4))
 (OUT / "duels.json").write_text(json.dumps(keepd, separators=(",", ":")))
+throttle = pd.read_csv(HERE / "out" / "throttle.csv").rename(columns={"worn_minus_fresh_m": "shift_m"})
+throttle.round({"min_kmh": 1, "shift_m": 2, "lo": 2, "hi": 2, "p": 5, "p_holm": 5}).to_csv(OUT / "throttle_on.csv",
+                                                                                         index=False)
+pd.read_csv(HERE / "out" / "windows.csv").round(3).to_csv(OUT / "window_sensitivity.csv", index=False)
 for f in OUT.iterdir():
     print(f.name, f.stat().st_size)
