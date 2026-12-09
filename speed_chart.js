@@ -1,4 +1,4 @@
-// Speed around the lap chart shared by race.html and stint.html. app.py inlines this file into both pages.
+// Speed around the lap chart shared by race.html, home.html, corners.html and stint.html. app.py inlines this file into both pages.
 // speedChart(wrap, drivers, corners, zones, onJump, opts) fills wrap with the chart and returns update(states).
 // drivers: [{code, color, dashed, live, tel: {t, pct, speed, throttle, gear, drs}}], corners: [{name, pct}],
 // zones: [{n, pct: [[from, to]]}], onJump(pct) runs on a click, states: [{pct, speed}] per driver.
@@ -34,9 +34,12 @@ function speedChart(wrap, drivers, corners, zones, onJump, opts) {
   if (!speedChart.styled) document.head.insertAdjacentHTML("beforeend", `<style>${SPEED_CHART_CSS}</style>`);
   speedChart.styled = true;
   wrap.innerHTML = SPEED_CHART_HTML(o.title);
+  // element lookups stay inside wrap, and each chart after the first gets its own clip id, so a page can hold two
+  const clipId = "plotClip" + (speedChart.count || "");
+  speedChart.count = (speedChart.count || 0) + 1;
   // Zoom: scroll to zoom the lap axis around the cursor, drag to pan, double-click (or Reset zoom) to see the whole lap.
   // While zoomed, the speed axis fits whatever stretch of the lap is on screen.
-  const chart = document.getElementById("chart");
+  const chart = wrap.querySelector("#chart");
   const M = { l: 40, r: 12, t: 10, b: 24 };
   let CW = 800, CH = 230, chartDots = [], hoverLine, hoverDots = [], lastStates = null;
   let vx0 = 0, vx1 = o.xMax, yLo = 0, yHi = 400;
@@ -66,7 +69,7 @@ function speedChart(wrap, drivers, corners, zones, onJump, opts) {
     chart.innerHTML = "";
     const ystep = fitY();
     const axis = { fill: "#8b919c", "font-size": 10, "font-family": "ui-monospace,Menlo,Consolas,monospace" };
-    const defs = el("defs", {}, chart), clip = el("clipPath", { id: "plotClip" }, defs);
+    const defs = el("defs", {}, chart), clip = el("clipPath", { id: clipId }, defs);
     el("rect", { x: M.l, y: M.t, width: CW - M.l - M.r, height: CH - M.t - M.b }, clip);
 
     for (let v = yLo; v <= yHi + 1e-9; v += ystep) {
@@ -79,7 +82,7 @@ function speedChart(wrap, drivers, corners, zones, onJump, opts) {
     }
     el("text", { ...axis, x: M.l, y: M.t + 2, "text-anchor": "start", "dominant-baseline": "hanging", fill: "#5d636d" }, chart).textContent = o.unit;
 
-    const plot = el("g", { "clip-path": "url(#plotClip)" }, chart);
+    const plot = el("g", { "clip-path": `url(#${clipId})` }, chart);
     corners.forEach(c => {
       el("line", { x1: cx(c.pct), x2: cx(c.pct), y1: M.t, y2: CH - M.b, stroke: "#5d636d", "stroke-opacity": 0.35, "stroke-dasharray": "1 3" }, plot);
       el("text", { ...axis, x: cx(c.pct), y: CH - M.b - 4, "text-anchor": "middle", fill: "#6b717b", "font-size": 9 }, plot).textContent = "T" + c.name;
@@ -110,7 +113,7 @@ function speedChart(wrap, drivers, corners, zones, onJump, opts) {
     });
     hoverLine = el("line", { y1: M.t, y2: CH - M.b, stroke: "#c9ccd2", "stroke-width": 1, opacity: 0.6, style: "display:none" }, chart);
     hoverDots = drivers.map(dr => el("circle", { r: 4, fill: "#101216", stroke: dr.color, "stroke-width": 2, style: "display:none" }, plot));
-    document.getElementById("zoomReset").style.visibility = vx0 > 0 || vx1 < o.xMax ? "visible" : "hidden";
+    wrap.querySelector("#zoomReset").style.visibility = vx0 > 0 || vx1 < o.xMax ? "visible" : "hidden";
     if (lastStates) update(lastStates);
   }
 
@@ -124,7 +127,7 @@ function speedChart(wrap, drivers, corners, zones, onJump, opts) {
   new ResizeObserver(drawChart).observe(chart);
 
   // hover: crosshair + tooltip with both drivers' telemetry at that point of the lap
-  const tip = document.getElementById("tip");
+  const tip = wrap.querySelector("#tip");
   const pctFromEvent = e => {
     const r = chart.getBoundingClientRect();
     const u = ((e.clientX - r.left) / r.width * CW - M.l) / (CW - M.l - M.r);
@@ -180,7 +183,7 @@ function speedChart(wrap, drivers, corners, zones, onJump, opts) {
     showHover(e);
   }, { passive: false });
   chart.addEventListener("dblclick", () => setView(0, o.xMax));
-  document.getElementById("zoomReset").onclick = () => setView(0, o.xMax);
+  wrap.querySelector("#zoomReset").onclick = () => setView(0, o.xMax);
   chart.addEventListener("click", e => {
     // jump to that point of the lap (not after a drag)
     if (drag && drag.moved) { drag = null; return; }

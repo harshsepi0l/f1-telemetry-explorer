@@ -79,55 +79,20 @@ const DATA = __DATA__;
 const [VW, VH] = DATA.view;
 const drivers = DATA.drivers;
 const maxT = Math.max(...drivers.map(d => d.lap));
-
-// ---------- heading ----------
-function headingAt(P, t) {
-  const ts = P.t, end = ts[ts.length - 1];
-  let a = t - 0.06, b = t + 0.06;
-  if (b > end) { b = end; a = end - 0.12; }
-  if (a < ts[0]) { a = ts[0]; b = ts[0] + 0.12; }
-  const p = posAt(P, a), q = posAt(P, b);
-  return Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI;
+// optional header for views other than the Monza qualifying lap
+if (DATA.title) {
+  const [what, where] = document.querySelectorAll(".top span");
+  what.textContent = DATA.title;
+  where.firstChild.textContent = DATA.place + " · ";
 }
 
 // ---------- track ----------
 const map = document.getElementById("map");
 const trackLayer = document.getElementById("trackLayer");
 drawTrack(map, trackLayer, DATA.track);
-// corner numbers from FastF1's circuit info, labeled just off the track
-{
-  const layer = document.getElementById("cornerLayer");
-  (DATA.corners || []).forEach(c => {
-    el("line", { x1: c.on[0], y1: c.on[1], x2: c.label[0], y2: c.label[1], stroke: "#5d636d", "stroke-width": 0.6 }, layer);
-    el("circle", { cx: c.label[0], cy: c.label[1], r: 6.5, fill: "#17191e", stroke: "#8b919c", "stroke-width": 0.7 }, layer);
-    el("text", { x: c.label[0], y: c.label[1] + 2.4, "text-anchor": "middle", "font-size": c.name.length > 2 ? 5.5 : 6.8,
-                 "font-weight": 700, "font-family": "Arial, sans-serif", fill: "#d6d9de" }, layer).textContent = c.name;
-  });
-}
-
-// DRS zones: green tint over the track, an activation line, and a label on the outside
+drawCorners(document.getElementById("cornerLayer"), DATA.corners || []);
 const zones = DATA.drs || [];
-{
-  const xs = DATA.track.map(p => p[0]), ys = DATA.track.map(p => p[1]);
-  const mid = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
-  zones.forEach(z => {
-    z.paths.forEach(pts => {
-      const dz = "M " + pts.map(p => p[0] + " " + p[1]).join(" L ");
-      el("path", { d: dz, fill: "none", stroke: DRS_GREEN, "stroke-opacity": 0.18, "stroke-width": TRACK_W, "stroke-linejoin": "round" }, trackLayer);
-      el("path", { d: dz, fill: "none", stroke: DRS_GREEN, "stroke-width": 1.1, "stroke-dasharray": "2 3", opacity: 0.85 }, trackLayer);
-    });
-    const pts = z.paths[0], a = pts[0], b = pts[Math.min(4, pts.length - 1)];
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    let n = [-(b[1] - a[1]) / len, (b[0] - a[0]) / len];
-    if ((a[0] - mid[0]) * n[0] + (a[1] - mid[1]) * n[1] < 0) n = [-n[0], -n[1]];  // point away from the middle
-    el("line", { x1: a[0] - n[0] * 11, y1: a[1] - n[1] * 11, x2: a[0] + n[0] * 11, y2: a[1] + n[1] * 11,
-                 stroke: DRS_GREEN, "stroke-width": 1.6 }, trackLayer);
-    const g = el("g", { transform: `translate(${a[0] + n[0] * 26} ${a[1] + n[1] * 26})` }, trackLayer);
-    el("rect", { x: -18, y: -7, width: 36, height: 13, rx: 3, fill: "#0a0a0a", stroke: DRS_GREEN, "stroke-width": 0.8 }, g);
-    el("text", { x: 0, y: 2.6, "text-anchor": "middle", "font-size": 8, "font-weight": 700,
-                 "font-family": "ui-monospace,Menlo,Consolas,monospace", fill: DRS_GREEN }, g).textContent = "DRS " + z.n;
-  });
-}
+drawDrsZones(trackLayer, DATA.track, zones);
 {
   const P0 = drivers[0].pos, s = posAt(P0, P0.t[0]), ang = headingAt(P0, P0.t[0]) + 90;
   drawStartLine(trackLayer, s, ang);
@@ -204,13 +169,7 @@ function render(dt) {
     const moving = t > 0 && t < dr.lap;
     const [x, y] = posAt(dr.pos, tc);
 
-    // ease the heading toward its target so corners look smooth, not twitchy
-    const target = headingAt(dr.pos, tc);
-    if (c.ang === null) c.ang = target;
-    else {
-      const diff = ((target - c.ang + 540) % 360) - 180;
-      c.ang += diff * Math.min(1, dt * 14);
-    }
+    easeHeading(c, headingAt(dr.pos, tc), dt);
 
     const pct = lerp(T.t, T.pct, tc);
     const speed = lerp(T.t, T.speed, tc);

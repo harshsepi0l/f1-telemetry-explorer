@@ -1,4 +1,4 @@
-// Interpolation, track and car drawing shared by race.html and stint.html. app.py inlines this file into both pages.
+// Interpolation, track and car drawing shared by race.html, home.html and stint.html. app.py inlines this file into each page.
 const NS = "http://www.w3.org/2000/svg";
 const CAR_SCALE = 1.15;
 const TRACK_W = 22; // wide enough for two cars side by side
@@ -36,6 +36,20 @@ function posAt(P, t) {
   const a = Math.max(i - 1, 0), d = Math.min(i + 2, n - 1);
   return [cr(P.x[a], P.x[i], P.x[i + 1], P.x[d], u), cr(P.y[a], P.y[i], P.y[i + 1], P.y[d], u)];
 }
+function headingAt(P, t) {  // direction of travel in degrees, from the positions 0.06 s either side of t
+  const ts = P.t, end = ts[ts.length - 1];
+  let a = t - 0.06, b = t + 0.06;
+  if (b > end) { b = end; a = end - 0.12; }
+  if (a < ts[0]) { a = ts[0]; b = ts[0] + 0.12; }
+  const p = posAt(P, a), q = posAt(P, b);
+  return Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI;
+}
+// ease a car's heading (c.ang, null to snap) toward the target so corners look smooth, not twitchy
+function easeHeading(c, target, dt) {
+  if (c.ang === null) c.ang = target;
+  else c.ang += (((target - c.ang + 540) % 360) - 180) * Math.min(1, dt * 14);
+  return c.ang;
+}
 
 // ---------- track ----------
 function drawTrack(map, layer, pts) {
@@ -47,6 +61,39 @@ function drawTrack(map, layer, pts) {
   el("path", { d, fill: "none", stroke: "#f5f5f0", "stroke-opacity": 0.12, "stroke-width": TRACK_W + 4, "stroke-linejoin": "round" }, layer);
   el("path", { d, fill: "none", stroke: "#24272d", "stroke-width": TRACK_W, "stroke-linejoin": "round" }, layer);
   el("path", { d, fill: "none", stroke: "#3a3f48", "stroke-width": 0.8, "stroke-dasharray": "5 7", "stroke-linejoin": "round" }, layer);
+}
+
+// corner numbers from the circuit info, labeled just off the track
+function drawCorners(layer, corners) {
+  corners.forEach(c => {
+    el("line", { x1: c.on[0], y1: c.on[1], x2: c.label[0], y2: c.label[1], stroke: "#5d636d", "stroke-width": 0.6 }, layer);
+    el("circle", { cx: c.label[0], cy: c.label[1], r: 6.5, fill: "#17191e", stroke: "#8b919c", "stroke-width": 0.7 }, layer);
+    el("text", { x: c.label[0], y: c.label[1] + 2.4, "text-anchor": "middle", "font-size": c.name.length > 2 ? 5.5 : 6.8,
+                 "font-weight": 700, "font-family": "Arial, sans-serif", fill: "#d6d9de" }, layer).textContent = c.name;
+  });
+}
+
+// DRS zones: green tint over the track, an activation line, and a label on the outside
+function drawDrsZones(layer, track, zones) {
+  const xs = track.map(p => p[0]), ys = track.map(p => p[1]);
+  const mid = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+  zones.forEach(z => {
+    z.paths.forEach(pts => {
+      const dz = "M " + pts.map(p => p[0] + " " + p[1]).join(" L ");
+      el("path", { d: dz, fill: "none", stroke: DRS_GREEN, "stroke-opacity": 0.18, "stroke-width": TRACK_W, "stroke-linejoin": "round" }, layer);
+      el("path", { d: dz, fill: "none", stroke: DRS_GREEN, "stroke-width": 1.1, "stroke-dasharray": "2 3", opacity: 0.85 }, layer);
+    });
+    const pts = z.paths[0], a = pts[0], b = pts[Math.min(4, pts.length - 1)];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    let n = [-(b[1] - a[1]) / len, (b[0] - a[0]) / len];
+    if ((a[0] - mid[0]) * n[0] + (a[1] - mid[1]) * n[1] < 0) n = [-n[0], -n[1]];  // point away from the middle
+    el("line", { x1: a[0] - n[0] * 11, y1: a[1] - n[1] * 11, x2: a[0] + n[0] * 11, y2: a[1] + n[1] * 11,
+                 stroke: DRS_GREEN, "stroke-width": 1.6 }, layer);
+    const g = el("g", { transform: `translate(${a[0] + n[0] * 26} ${a[1] + n[1] * 26})` }, layer);
+    el("rect", { x: -18, y: -7, width: 36, height: 13, rx: 3, fill: "#0a0a0a", stroke: DRS_GREEN, "stroke-width": 0.8 }, g);
+    el("text", { x: 0, y: 2.6, "text-anchor": "middle", "font-size": 8, "font-weight": 700,
+                 "font-family": "ui-monospace,Menlo,Consolas,monospace", fill: DRS_GREEN }, g).textContent = "DRS " + z.n;
+  });
 }
 
 function drawStartLine(layer, s, ang) {

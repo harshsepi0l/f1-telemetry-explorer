@@ -72,7 +72,7 @@ const $ = id => document.getElementById(id);
 
 // ---------- track position (same smoothing as the qualifying race view) ----------
 function xyAt(f){ return posAt(DATA.track, ((f%1)+1)%1); }
-function headingAt(f){ const p=xyAt(f-0.004), q=xyAt(f+0.004); return Math.atan2(q[1]-p[1], q[0]-p[0])*180/Math.PI; }
+function lapHeading(f){ const p=xyAt(f-0.004), q=xyAt(f+0.004); return Math.atan2(q[1]-p[1], q[0]-p[0])*180/Math.PI; }
 function speedAt(f){ const t=DATA.track, g=((f%1)+1)%1, i=seg(t.t,g), u=(g-t.t[i])/((t.t[i+1]-t.t[i])||1); return t.speed[i]+(t.speed[i+1]-t.speed[i])*u; }
 
 // ---------- stint model ----------
@@ -134,7 +134,7 @@ function drawGapChart(){
 }
 function render(){
   const T=S.T, ps=cars.map(c=>prog(c,T)), p=Math.min(...ps);
-  cars.forEach((c,i)=>{ const [x,y]=xyAt(ps[i]); placeCar(els[i], x, y, headingAt(ps[i]), i===1?1:-1, speedAt(ps[i]), T>0 && ps[i]<S.n); });
+  cars.forEach((c,i)=>{ const [x,y]=xyAt(ps[i]); placeCar(els[i], x, y, lapHeading(ps[i]), i===1?1:-1, speedAt(ps[i]), T>0 && ps[i]<S.n); });
   const gap=timeAt(cars[1],p)-timeAt(cars[0],p), lead=gap>=0?0:1;
   $("lapNo").textContent=Math.min(S.n,Math.floor(Math.max(...ps))+1); $("lapOf").textContent="/ "+S.n;
   cars.forEach((c,i)=>{ const k=Math.min(S.n-1,Math.floor(ps[i])), age=c.fresh?1:k+1;
@@ -160,7 +160,7 @@ document.querySelectorAll(".rate").forEach(b=>b.onclick=()=>{S.rate=+b.dataset.r
 $("title").textContent = `Stint replay · ${DATA.race} · ${DATA.compound}`;
 $("baseLap").textContent = `Base lap ${DATA.base.toFixed(3)} s (car ${DATA.driver} ${DATA.code}, ${DATA.team}, lap ${DATA.lap})`;
 drawTrack($("map"), $("trackLayer"), DATA.track.x.map((x,i)=>[x, DATA.track.y[i]]));
-drawStartLine($("trackLayer"), xyAt(0), headingAt(0)+90);
+drawStartLine($("trackLayer"), xyAt(0), lapHeading(0)+90);
 setup();
 </script>
 </body></html>
