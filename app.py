@@ -6,13 +6,13 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 import fastf1
+import altair as alt
+
+import degradation
+import race_data
 
 st.set_page_config(page_title="F1 Telemetry Explorer", layout="wide")
 st.title("F1 Telemetry Explorer")
-st.write("Where on the lap does one driver gain time over another in qualifying, and does it come from "
-         "straight-line speed or corner speed? Pick two drivers to compare their fastest laps.")
-st.caption("Data: official F1 timing and car telemetry through FastF1, 2025 Italian Grand Prix qualifying at "
-           "Monza, one fastest lap for each of the 20 drivers.")
 with st.expander("New to F1 data? Key terms"):
     st.markdown(
         "- **Lap %**: how far around the lap the car is, from 0 at the start line to 100 back at the line. "
@@ -20,10 +20,15 @@ with st.expander("New to F1 data? Key terms"):
         "- **Sector**: the lap is split into three timed parts. Sector times show where the gap was made.\n"
         "- **DRS**: a flap in the rear wing that drivers can open on marked straights to cut drag and gain "
         "top speed. The green stretches on the map are the DRS zones.\n"
-        "- **Compound**: the type of tire (Soft, Medium or Hard). Every fastest lap here was on Softs, so tires "
-        "don't explain the gaps.\n"
+        "- **Compound**: the type of tire (Soft, Medium or Hard). Every qualifying fastest lap here was on Softs, "
+        "so tires don't explain those gaps.\n"
         "- **Corner minimum speed**: the slowest point through a corner. A higher minimum means the driver "
-        "carried more speed through it."
+        "carried more speed through it.\n"
+        "- **Tire age**: how many laps a set of tires has done, including laps from earlier in the weekend if the "
+        "set was used before.\n"
+        "- **Stint**: the run of laps a driver does on one set of tires, between pit stops.\n"
+        "- **Fuel correction**: cars burn fuel and get lighter, so laps get faster as the race goes on. The tire "
+        "tab removes that trend so what is left is the effect of the tires."
     )
 
 VIEW_W, VIEW_H, PAD = 800, 440, 40                      # track map coordinate space
@@ -178,55 +183,136 @@ def driver_card(code, info):
     )
 
 
-session = load_session()
-laps = session.laps
-drivers = list(session.results["Abbreviation"])
+TRACKS = {"monza": "Monza (Italy)", "bahrain": "Bahrain (Sakhir)", "barcelona": "Barcelona (Spain)",
+          "spielberg": "Spielberg (Austria)", "hungary": "Hungary (Budapest)", "zandvoort": "Zandvoort (Netherlands)"}
+COMPOUND_COLORS = {"Soft": "#E10600", "Medium": "#F2C200", "Hard": "#8C8C8C"}
 
-c1, c2 = st.columns(2)
-driver1 = c1.selectbox("Driver 1", drivers, index=0)
-driver2 = c2.selectbox("Driver 2", drivers, index=1)
-if driver1 == driver2:
-    st.warning("Pick two different drivers.")
-    st.stop()
 
-tel1, pos1, info1 = get_fastest(session, laps, driver1)
-tel2, pos2, info2 = get_fastest(session, laps, driver2)
+@st.cache_data
+def load_split():
+    return pd.read_csv(ROOT / "results" / "stint_split.csv").set_index("race").round(3)
 
-# teammates share a team color, so driver 2 gets a lighter shade and a dashed chart line
-if info1["team"] == info2["team"]:
-    info2["color"] = lighten(info2["color"], 0.45)
-    info2["dashed"] = True
 
-left, right = st.columns(2)
-with left:
-    driver_card(driver1, info1)
-with right:
-    driver_card(driver2, info2)
+@st.cache_data
+def race_curves(race):
+    df = race_data.clean(race)
+    curves = {}
+    for name in COMPOUND_COLORS:
+        result = degradation.tire_curve(df, name.upper())
+        if result is not None:
+            curves[name] = result
+    return curves
 
-# ---- race view + speed chart, animated in the browser (see race.html) ----
-st.subheader("Race around Monza")
-st.write("Both fastest laps on the real circuit layout, looping. Green stretches are DRS zones (worked out from "
-         "where the drivers opened DRS), corners are numbered, and the dots on the speed chart follow the cars. "
-         "Hover the chart for both drivers' telemetry at any point, or click it to jump there.")
 
-project = make_projector(pos1)  # driver 1's racing line draws the track; both cars share it
-track_pts = project(pos1["X"].to_numpy(), pos1["Y"].to_numpy())
-payload = {
-    "view": [VIEW_W, VIEW_H],
-    "track": [rounded(p, 1) for p in track_pts],
-    "drs": drs_zones([tel1, tel2], tel1, pos1, project),
-    "corners": corner_payload(load_corners(session), project, tel1["Distance"].max()),
-    "drivers": [driver_payload(driver1, tel1, pos1, info1, project),
-                driver_payload(driver2, tel2, pos2, info2, project)],
-}
-components.html(RACE_HTML.read_text().replace("__DATA__", json.dumps(payload)), height=890)
-st.info("Keep in mind: this is one fastest qualifying lap per driver, so a gap can come from setup, fuel load or "
-        "a tow, not just the driver. Car data arrives about every 0.2 to 0.3 seconds, so corner minimum speeds "
-        "are approximate. The app shows where time was gained, not why.")
+def tire_tab():
+    st.write("How much slower does a lap get as the tires wear? Lap time against tire age from OpenF1 lap data "
+             "for six 2025 races, with the fuel effect removed.")
+    c1, c2 = st.columns(2)
+    race = c1.selectbox("Race", list(TRACKS), format_func=TRACKS.get)
+    curves = race_curves(race)
+    names = list(curves)
+    compound = c2.selectbox("Compound", names, index=names.index("Medium") if "Medium" in names else 0)
 
-# ---- times ----
-st.subheader("Lap and sector times (s)")
-st.dataframe(pd.DataFrame(
-    {d: [i["lap"], i["s1"], i["s2"], i["s3"]] for d, i in [(driver1, info1), (driver2, info2)]},
-    index=["Lap", "Sector 1", "Sector 2", "Sector 3"],
-))
+    points, curve = curves[compound]
+    color = alt.Color("compound:N", scale=alt.Scale(domain=list(COMPOUND_COLORS),
+                                                    range=list(COMPOUND_COLORS.values())), legend=None)
+    x = alt.X("tyre_age:Q", title="Tire age (laps)")
+    # same y range for every race so a flat Monza and a steep Bahrain look different
+    y = alt.Y("time_s:Q", title="Lap time vs average (s)", scale=alt.Scale(domain=[-3, 3]))
+    dots = alt.Chart(points.assign(compound=compound)).mark_circle(size=20, opacity=0.5, clip=True).encode(x, y, color)
+    line = alt.Chart(curve.assign(compound=compound)).mark_line(strokeWidth=4, clip=True).encode(x, y, color)
+    st.subheader(f"{compound} tires at {TRACKS[race]}")
+    st.altair_chart(dots + line, width="stretch")
+
+    split = load_split()
+    tire, fuel = split.loc[race, "tire s/lap"], split.loc[race, "fuel s/lap"]
+    st.write(f"Across all compounds at {TRACKS[race]}, a lap gets about {tire:.3f} s slower per lap of tire age "
+             f"once fuel burn (about {-fuel:.3f} s faster per lap) is removed.")
+
+    st.subheader("Tire wear by track")
+    table = pd.DataFrame({
+        "Race": [TRACKS[r] for r in split.index],
+        "Tire s/lap": split["tire s/lap"].values,
+        "Fuel s/lap": split["fuel s/lap"].values,
+        "Baseline MAE (s)": split["baseline MAE"].values,
+        "Linear MAE (s)": split["linear MAE"].values,
+    })
+    bars = alt.Chart(table.assign(selected=table["Race"] == TRACKS[race])).mark_bar().encode(
+        alt.X("Tire s/lap:Q", title="Time lost per lap of tire age (s)", axis=alt.Axis(tickCount=6)),
+        alt.Y("Race:N", sort="-x", title=None, axis=alt.Axis(labelLimit=0, labelFontSize=13)),
+        color=alt.condition("datum.selected", alt.value("#E10600"), alt.value("#C8C8C8")),
+    ).properties(height=240)
+    st.altair_chart(bars, width="stretch")
+    st.dataframe(table, hide_index=True, column_config={
+        c: st.column_config.NumberColumn(format="%.3f") for c in table.columns[1:]})
+    st.info("Keep in mind: this is one season and six dry races, and lap times also move with traffic and the "
+            "track getting faster as rubber goes down. On held-out stints a straight line predicts as well as "
+            "any curve at this data size, so there is no evidence that wear speeds up late in a stint. The "
+            "numbers differ a lot by track, and one model does not transfer from one track to another.")
+
+
+def qualifying_tab():
+    st.write("Where on the lap does one driver gain time over another in qualifying, and does it come from "
+             "straight-line speed or corner speed? Pick two drivers to compare their fastest laps.")
+    st.caption("Data: official F1 timing and car telemetry through FastF1, 2025 Italian Grand Prix qualifying at "
+               "Monza, one fastest lap for each of the 20 drivers.")
+
+    session = load_session()
+    laps = session.laps
+    drivers = list(session.results["Abbreviation"])
+
+    c1, c2 = st.columns(2)
+    driver1 = c1.selectbox("Driver 1", drivers, index=0)
+    driver2 = c2.selectbox("Driver 2", drivers, index=1)
+    if driver1 == driver2:
+        st.warning("Pick two different drivers.")
+        return
+
+    tel1, pos1, info1 = get_fastest(session, laps, driver1)
+    tel2, pos2, info2 = get_fastest(session, laps, driver2)
+
+    # teammates share a team color, so driver 2 gets a lighter shade and a dashed chart line
+    if info1["team"] == info2["team"]:
+        info2["color"] = lighten(info2["color"], 0.45)
+        info2["dashed"] = True
+
+    left, right = st.columns(2)
+    with left:
+        driver_card(driver1, info1)
+    with right:
+        driver_card(driver2, info2)
+
+    # ---- race view + speed chart, animated in the browser (see race.html) ----
+    st.subheader("Race around Monza")
+    st.write("Both fastest laps on the real circuit layout, looping. Green stretches are DRS zones (worked out from "
+             "where the drivers opened DRS), corners are numbered, and the dots on the speed chart follow the cars. "
+             "Hover the chart for both drivers' telemetry at any point, or click it to jump there.")
+
+    project = make_projector(pos1)  # driver 1's racing line draws the track; both cars share it
+    track_pts = project(pos1["X"].to_numpy(), pos1["Y"].to_numpy())
+    payload = {
+        "view": [VIEW_W, VIEW_H],
+        "track": [rounded(p, 1) for p in track_pts],
+        "drs": drs_zones([tel1, tel2], tel1, pos1, project),
+        "corners": corner_payload(load_corners(session), project, tel1["Distance"].max()),
+        "drivers": [driver_payload(driver1, tel1, pos1, info1, project),
+                    driver_payload(driver2, tel2, pos2, info2, project)],
+    }
+    components.html(RACE_HTML.read_text().replace("__DATA__", json.dumps(payload)), height=890)
+    st.info("Keep in mind: this is one fastest qualifying lap per driver, so a gap can come from setup, fuel load or "
+            "a tow, not just the driver. Car data arrives about every 0.2 to 0.3 seconds, so corner minimum speeds "
+            "are approximate. The app shows where time was gained, not why.")
+
+    # ---- times ----
+    st.subheader("Lap and sector times (s)")
+    st.dataframe(pd.DataFrame(
+        {d: [i["lap"], i["s1"], i["s2"], i["s3"]] for d, i in [(driver1, info1), (driver2, info2)]},
+        index=["Lap", "Sector 1", "Sector 2", "Sector 3"],
+    ))
+
+
+qualifying, tires = st.tabs(["Qualifying lap", "Tire degradation"])
+with qualifying:
+    qualifying_tab()
+with tires:
+    tire_tab()
