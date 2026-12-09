@@ -513,7 +513,7 @@ def home_tab():
 
     st.write(lap_line(comp, compound))
     st.markdown("**Seconds lost per corner window, worn minus fresh (clock)**")
-    tiles([(f"T{c['name'][1:]}" if c["name"].startswith("T") else c["name"], f"{signed(c['s'])} s",
+    tiles([(c["name"], f"{signed(c['s'])} s",
             f"95% CI {c['lo']:+.2f} to {c['hi']:+.2f} · {'passes Holm' if c['sig'] else 'not significant'}",
             COMPOUND_COLORS[compound] if c["sig"] and c["s"] > 0 else None) for c in views.corner_tiles(comp)])
     st.caption("Timestamp method: each window's time comes from each lap's own timestamps, so the windows add up "
@@ -642,16 +642,18 @@ def duels_tab():
     a, b = d["drivers"]
     st.write(duel_sentence(d))
     st.caption(f"Picked for: {d['why']}." + (f" {d['note']}" if d["note"] else ""))
-    components.html(page(RACE_HTML, views.duel_payload(d)), height=890)
+    payload = views.duel_payload(d)
+    components.html(page(RACE_HTML, payload), height=890)
 
     st.markdown(f"**Time difference per corner window, {b['code']} minus {a['code']} (s)**")
+    color_a, color_b = [dr["color"] for dr in payload["drivers"]]
     tiles([(c["name"], f"{signed(c['diff'])} s", f"{a['code'] if c['diff'] > 0 else b['code']} faster",
-            a["color"] if c["diff"] > 0 else b["color"])
+            color_a if c["diff"] > 0 else color_b)
            for c in d["corner_deltas"] if c["kind"] == "corner"])
     sectors = ", ".join(f"S{k} {signed(g)} s" for k, g in enumerate(d["sector_gaps"], start=1))
     st.write(f"Clock time through each corner window (2% of the lap either side) on each driver's own timestamps. "
-             f"Corner windows {signed(d['corner_sum'])} s + straights {signed(d['straight_sum'])} s = lap gap "
-             f"{signed(d['corner_sum'] + d['straight_sum'])} s. Official sectors, {b['code']} minus {a['code']}: "
+             f"Corner windows {signed(d['corner_sum'])} s and straights {signed(d['straight_sum'])} s make up the "
+             f"official lap gap of {d['q_gap']:.3f} s (within rounding). Official sectors, {b['code']} minus {a['code']}: "
              f"{sectors}. Positive means {a['code']} was faster.")
 
     st.markdown("**Race tire wear per stint, fuel removed**")
@@ -687,7 +689,7 @@ def paired_corner_losses(race, compound):
         return
     comp = views.combo(race, compound)
     df = pd.DataFrame(views.corner_tiles(comp)).assign(holm=lambda t: np.where(t.sig, "passes Holm", "not significant"))
-    y = alt.Y("name:N", sort=None, title=None)
+    y = alt.Y("name:N", sort=None, title=None, axis=alt.Axis(labelOverlap=False, labelFontSize=12))
     bars = alt.Chart(df).mark_rule(strokeWidth=3).encode(alt.X("lo:Q", title="Worn minus fresh, clock seconds"), alt.X2("hi:Q"), y)
     dots = alt.Chart(df).mark_point(filled=True, size=70).encode(
         alt.X("s:Q"), y, alt.Color("holm:N", title=None, scale=alt.Scale(domain=["passes Holm", "not significant"],
@@ -695,7 +697,7 @@ def paired_corner_losses(race, compound):
         tooltip=["name", alt.Tooltip("s:Q", format="+.3f"), alt.Tooltip("lo:Q", format="+.3f"),
                  alt.Tooltip("hi:Q", format="+.3f"), "holm"])
     zero = alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color="#666").encode(x="x:Q")
-    st.altair_chart((zero + bars + dots).properties(height=22 * len(df) + 40), width="stretch")
+    st.altair_chart((zero + bars + dots).properties(height=30 * len(df) + 50), width="stretch")
     st.write(lap_line(comp, compound))
 
 
