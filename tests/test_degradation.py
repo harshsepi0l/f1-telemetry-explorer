@@ -36,7 +36,7 @@ def test_results_have_one_row_per_race_in_order():
 
 def test_rerun_writes_identical_results(tmp_path):
     degradation.write(tmp_path)
-    for name in ["stint_split.csv", "leave_one_race_out.csv"]:
+    for name in ["stint_split.csv", "leave_one_race_out.csv", "seed_noise.csv"]:
         assert (tmp_path / name).read_bytes() == (degradation.RESULTS_DIR / name).read_bytes()
 
 

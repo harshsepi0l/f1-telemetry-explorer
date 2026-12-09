@@ -121,6 +121,13 @@ def stint_split_table(dfs):
                   "RBF M", "RBF MAE", "tire s/lap", "fuel s/lap", "corr(tyre_age, lap_number)"]]
 
 
+def seed_noise(dfs, seeds=range(SEED, SEED + 20)):
+    """Held-out stint MAE of every model for each race under 20 split seeds."""
+    rows = [{"seed": seed, **stint_split(df, seed)} for seed in seeds for df in dfs]
+    table = pd.DataFrame(rows).rename(columns={"rbf MAE": "RBF MAE"})
+    return table[["race", "seed", "baseline MAE", "linear MAE", "poly MAE", "RBF MAE"]]
+
+
 def leave_one_race_out(dfs):
     rows = []
     for i, test in enumerate(dfs):
@@ -156,15 +163,16 @@ def tire_curve(race_df, compound, degree=None):
 
 def tables():
     dfs = [prepare(race_data.clean(race)) for race in race_data.RACES]
-    return stint_split_table(dfs), leave_one_race_out(dfs)
+    return stint_split_table(dfs), leave_one_race_out(dfs), seed_noise(dfs)
 
 
 def write(out_dir=RESULTS_DIR):
     out_dir.mkdir(exist_ok=True)
-    split_table, loro_table = tables()
+    split_table, loro_table, noise_table = tables()
     split_table.round(4).to_csv(out_dir / "stint_split.csv", index=False)
     loro_table.round(4).to_csv(out_dir / "leave_one_race_out.csv", index=False)
-    return split_table, loro_table
+    noise_table.round(4).to_csv(out_dir / "seed_noise.csv", index=False)
+    return split_table, loro_table, noise_table
 
 
 if __name__ == "__main__":
