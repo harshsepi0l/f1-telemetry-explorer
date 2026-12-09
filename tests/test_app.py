@@ -57,18 +57,22 @@ def test_duels_open_on_ver_vs_hul_qualifying():
     assert tire_age.formatted_values == ["Qualifying · Q1, new Softs"]
     data = frame_data(at, 'id="winLbl"', DUELS)
     assert data["title"] == "Q1 laps" and [d["lap"] for d in data["drivers"]] == [72.798, 73.19]
-    assert any(i.value.startswith("Qualifying uses new Softs, no race lap") for i in duels.info)
     text = " ".join(m.value for m in duels.markdown)
-    assert "Race wear (fuel-corrected OLS slope" in text and "Corner windows +0.427 s + straights -0.035 s" in text
-    assert duels.dataframe[1].value.shape[0] == 10
+    assert "The corner windows (+0.427 s) and straights (-0.035 s) add up to that gap" in text
+
+
+def test_duels_hold_only_the_simulation():
+    # wear chart, tiles, rules and the selection table moved to Analysis & modeling and Data & preparation
+    duels = run_app().tabs[DUELS]
+    assert len(duels.get("vega_lite_chart")) == 0 and len(duels.dataframe) == 0 and len(duels.expander) == 0
+    assert [len(duels.markdown), len(duels.caption)] == [1, 1]
+    text = duels.markdown[0].value
+    assert "Picked for" not in text and "border-radius:8px" not in text and "Driver wear" not in text
 
 
 def test_tire_age_states_open_the_stint_replay_at_their_age():
     at = run_app()
-    expected = {"early": (1, "Fuel-corrected, VER was 2.265 s faster"),
-                "mid": (8, "Fuel-corrected, VER was 1.674 s faster"),
-                "late": (16, "Fuel-corrected, VER was 0.388 s faster")}
-    for state, (age, line) in expected.items():
+    for state, age in {"early": 1, "mid": 8, "late": 16}.items():
         at.segmented_control(key="duel_state").set_value(state).run()
         assert not at.exception
         data = frame_data(at, 'id="winLbl"', DUELS)
@@ -76,9 +80,8 @@ def test_tire_age_states_open_the_stint_replay_at_their_age():
         assert data["stint"]["start"] == age
         assert [[L["age"] for L in d["run"]] for d in data["drivers"]] == [list(range(1, 17))] * 2
         text = " ".join(m.value for m in at.tabs[DUELS].markdown)
-        assert f"Medium tires at age {age} for both" in text and "VER's lap came 20 laps later" in text and line in text
-        assert "Over the 16 shared laps" in text and "the clock gap includes the fuel difference" in text
-        assert not any(i.value.startswith("Qualifying uses new Softs") for i in at.tabs[DUELS].info)
+        assert text.startswith("Over the 16 shared laps") and "VER finishes the stint 41.978 s ahead" in text
+        assert "With fuel removed, VER is 26.266 s faster over the stint." in text
 
 
 def test_every_duel_renders_in_every_state():
@@ -96,8 +99,9 @@ def test_evaluator_tabs_show_their_tables():
     at = run_app()
     data = at.tabs[DATA].dataframe[0].value.set_index("Race")
     assert data.loc["Monza", "Raw laps"] == 976 and data.loc["Zandvoort", "Slow laps dropped"] == 218
-    analysis = at.tabs[ANALYSIS]
-    assert [d.value.shape[0] for d in analysis.dataframe] == [6, 6]
+    data_text = tab_text(at, DATA)
+    assert "Chosen by rule from 1,029 same-race driver pairs" in data_text and "Early is the lowest shared age" in data_text
+    assert data_text.count("picked for") == 10
     limits = [m.value for m in at.tabs[LIMITS].markdown]
     assert any(m.startswith("In 4 of 14 race and compound combinations") for m in limits)
     for case in ("Monza Medium", "Spielberg Medium", "Hungary Hard", "Zandvoort Medium"):
@@ -130,8 +134,15 @@ def test_limitations_numbers_come_from_the_committed_data():
     assert "tire_degradation.ipynb" in text
 
 
-def test_analysis_seed_noise_comes_from_the_seed_table():
+def tire_section():
     at = run_app()
+    at.segmented_control(key="analysis_section").set_value("tire").run()
+    assert not at.exception
+    return at
+
+
+def test_analysis_seed_noise_comes_from_the_seed_table():
+    at = tire_section()
     noise = pd.read_csv(ROOT / "results" / "seed_noise.csv")
     assert noise.groupby("race").seed.nunique().eq(20).all()
     text = tab_text(at, ANALYSIS)
@@ -145,4 +156,44 @@ def test_missing_distance_count_matches_the_fastf1_cache():
     tel = f1a.build_telemetry(f1a.get_laps(f1a.load_session(2025, "Italian Grand Prix", "Q")))
     gap = tel.DistanceToDriverAhead.isna()
     assert (gap.sum(), sorted(tel[gap].Driver.unique())) == (1198, ["ANT", "SAI"])
-    assert f"empty for {gap.sum():,} rows" in tab_text(run_app(), DATA)
+    text = tab_text(run_app(), DATA)
+    assert f"empty for {gap.sum():,} rows" in text and "speed_analysis.ipynb counts them" in text
+
+
+def test_analysis_opens_on_speed_with_numbers_from_the_speed_tables():
+    import views
+    at = run_app()
+    assert at.segmented_control(key="analysis_section").value == "speed"
+    analysis = at.tabs[ANALYSIS]
+    assert len(analysis.get("vega_lite_chart")) == 3
+    t = views.speed_tracks()
+    text = tab_text(at, ANALYSIS)
+    assert f"(r from {t.r_corner.max():+.2f} to {t.r_corner.min():+.2f})" in text
+    assert "At all 6 tracks the drivers who carry more speed through the corners" in text
+    assert "(r from -0.64 to -0.95)" in text and "r runs from -0.43 to +0.60" in text
+    assert "speed_analysis.ipynb" in text and "Zandvoort keeps 15 of 19 laps" in " ".join(c.value for c in analysis.caption)
+    assert "Corner windows +0.457 s + straights -0.289 s = lap gap +0.168 s (RUS minus PIA" in text
+
+
+def test_any_two_drivers_tiles_follow_the_pick():
+    at = run_app()
+    at.selectbox(key="pair_track").set_value("monza").run()
+    at.selectbox(key="pair_b_monza").set_value("LEC").run()
+    text = tab_text(at, ANALYSIS)
+    assert "Time difference per corner window and straight in lap order, LEC minus VER (s)" in text
+    assert text.count("border-radius:8px") == len(__import__("views").segment_deltas("monza", "VER", "LEC"))
+
+
+def test_tire_section_draws_the_charts_and_the_moved_wear_chart():
+    at = tire_section()
+    analysis = at.tabs[ANALYSIS]
+    assert len(analysis.get("vega_lite_chart")) == 6
+    text = tab_text(at, ANALYSIS)
+    assert "from 0.010 s per lap of tire age at Monza to 0.105 s at Bahrain" in text
+    assert "8 of 10 corner windows pass Holm" in text
+    assert "inside the paired interval in 10 of 14" in text
+    assert "Misses: Monza Medium, Spielberg Medium, Hungary Hard, Zandvoort Medium." in text
+    assert "Driver wear: VER 0.166 s/lap" in text and analysis.dataframe[0].value.shape[0] > 0
+    for race in ("bahrain", "monza"):
+        at.selectbox(key="tire_race").set_value(race).run()
+        assert not at.exception

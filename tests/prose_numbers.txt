@@ -19,8 +19,12 @@
 1% | 1 | window sensitivity label | none | pending (Harsha)
 3.7 | 2 | OpenF1 car-data rate, documented by OpenF1 | none | pending (Harsha)
 0.27 | 1 | car-data sample interval, documented by OpenF1 | none | pending (Harsha)
+# Speed analysis method text (2026-12-09): lap-quality rule and Fisher interval level.
+2 s | 1 | speed laps: car-data gap rule | none | pending (Harsha)
+3% | 1 | speed laps: lap-length rule | none | pending (Harsha)
+95% | 2 | Fisher interval and wear-table CI level | none | pending (Harsha)
 # Measured results still typed in (audit 2026-12-09 left these). Compute them or remove them.
-1,198 | 1 | checked by test_app against analysis.ipynb's FastF1 count | none | pending (Harsha)
+1,198 | 1 | checked by test_app against speed_analysis.ipynb's FastF1 count | none | pending (Harsha)
 0.1 | 1 | pole lap aligns within 0.1% (not recomputed) | 2026-12-16 | pending (Harsha)
 2 laps | 1 | "that removed 2 laps" (not recomputed) | 2026-12-16 | pending (Harsha)
 1.7 | 1 | "worth 1.0 to 1.7 s" fuel range (not recomputed) | 2026-12-16 | pending (Harsha)
