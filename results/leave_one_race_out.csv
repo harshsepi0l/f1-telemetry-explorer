@@ -1,0 +1,7 @@
+race,test laps,baseline MAE,linear MAE,poly degree,poly MAE
+monza,910,0.6686,0.6439,4,0.628
+bahrain,970,0.6982,0.5015,4,0.4844
+barcelona,997,0.935,0.5648,4,0.5512
+spielberg,999,0.5927,0.459,4,0.4438
+hungary,1280,0.8363,0.5329,4,0.5302
+zandvoort,1045,0.6571,0.4398,4,0.437
