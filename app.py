@@ -508,7 +508,7 @@ def home_tab():
     show_speed = t1.toggle("Speed chart: pole, fresh, worn", value=True, key="home_speed")
     show_loss = t2.toggle("Tire degradation chart", value=True, key="home_loss")
     comp = views.combo(race, compound)
-    height = 640 + 268 * show_speed + 300 * show_loss
+    height = 600 + 268 * show_speed + 300 * show_loss
     components.html(page(HOME_HTML, views.home_payload(race, compound, show_speed, show_loss)), height=height)
 
     st.write(lap_line(comp, compound))
@@ -690,7 +690,7 @@ def paired_corner_losses(race, compound):
     comp = views.combo(race, compound)
     df = pd.DataFrame(views.corner_tiles(comp)).assign(holm=lambda t: np.where(t.sig, "passes Holm", "not significant"))
     y = alt.Y("name:N", sort=None, title=None, axis=alt.Axis(labelOverlap=False, labelFontSize=12))
-    bars = alt.Chart(df).mark_rule(strokeWidth=3).encode(alt.X("lo:Q", title="Worn minus fresh, clock seconds"), alt.X2("hi:Q"), y)
+    bars = alt.Chart(df).mark_rule(strokeWidth=3, color="#9aa0aa").encode(alt.X("lo:Q", title="Worn minus fresh, clock seconds"), alt.X2("hi:Q"), y)
     dots = alt.Chart(df).mark_point(filled=True, size=70).encode(
         alt.X("s:Q"), y, alt.Color("holm:N", title=None, scale=alt.Scale(domain=["passes Holm", "not significant"],
                                                                            range=[COMPOUND_COLORS[compound], "#8c8c8c"])),
