@@ -267,7 +267,7 @@ SECTIONS = {"speed": "Speed analysis", "tire": "Tire degradation"}
 
 
 def part_color():
-    return alt.Color("part:N", title=None, sort=list(SPEED_PARTS.values()), legend=alt.Legend(orient="top"),
+    return alt.Color("part:N", title=None, sort=list(SPEED_PARTS.values()), legend=alt.Legend(orient="top", labelLimit=0),
                      scale=alt.Scale(domain=list(SPEED_PARTS.values()), range=[CORNER_BLUE, STRAIGHT_ORANGE]))
 
 
@@ -282,7 +282,7 @@ def forest_chart(t):
                        for label, r in zip(tracks, t.itertuples()) for k, name in SPEED_MEASURES.items()])
     y = alt.Y("track:N", sort=tracks, title=None)
     off = alt.YOffset("measure:N", sort=list(SPEED_MEASURES.values()))
-    color = alt.Color("measure:N", title=None, legend=alt.Legend(orient="top"),
+    color = alt.Color("measure:N", title=None, legend=alt.Legend(orient="top", labelLimit=0),
                       scale=alt.Scale(domain=list(SPEED_MEASURES.values()), range=[STRAIGHT_ORANGE, CORNER_BLUE]))
     x = alt.X("r:Q", scale=alt.Scale(domain=[-1, 1]),
               title="Correlation with qualifying lap time (negative: faster laps go with higher speed)")
@@ -316,7 +316,9 @@ def tracks_chart(t):
                          "text": [f"corners {r.share:.0%} of grid spread [{r.share_lo:.0%}, {r.share_hi:.0%}], "
                                   f"{r.corner_frac:.0%} of lap time" for r in t.itertuples()]})
     y = alt.Y("track:N", sort=list(t.track), title=None)
-    bars = alt.Chart(long).mark_bar().encode(alt.X("s:Q", title="Mean gap to pole, P2 to the back (s)"), y,
+    x_max = 2.2 * t[["grid_gap", "grid_corner"]].max(axis=1).max()
+    bars = alt.Chart(long).mark_bar().encode(
+        alt.X("s:Q", title="Mean gap to pole, P2 to the back (s)", scale=alt.Scale(domainMax=x_max)), y,
                                              part_color(), tooltip=["track", "part", alt.Tooltip("s:Q", format=".3f")])
     text = alt.Chart(note).mark_text(align="left", dx=6, fontSize=11).encode(alt.X("end:Q"), y, text="text:N")
     st.altair_chart((zero_rule("s") + bars + text).properties(height=260), width="stretch")
@@ -425,7 +427,7 @@ def tire_curves(race):
 def tire_curve_chart(race):
     points, curves = tire_curves(race)
     names = [c.title() for c in COMPOUND_COLORS]
-    color = alt.Color("compound:N", title=None, legend=alt.Legend(orient="top"),
+    color = alt.Color("compound:N", title=None, legend=alt.Legend(orient="top", labelLimit=0),
                       scale=alt.Scale(domain=names, range=list(COMPOUND_COLORS.values())))
     x = alt.X("tyre_age:Q", title="Tire age (laps)")
     y = alt.Y("time_s:Q", title="Lap time vs compound mean, fuel removed (s)", scale=alt.Scale(domain=[-3, 3]))
@@ -442,7 +444,7 @@ def per_track_chart(split):
     y = alt.Y("track:N", sort=order, title=None)
     bars = alt.Chart(long).mark_bar().encode(
         alt.X("s:Q", title="Seconds per lap"), y, alt.YOffset("term:N"),
-        alt.Color("term:N", title=None, legend=alt.Legend(orient="top"),
+        alt.Color("term:N", title=None, legend=alt.Legend(orient="top", labelLimit=0),
                   scale=alt.Scale(domain=list(terms.values()), range=["#E10600", "#4A7BD0"])),
         tooltip=["track", "term", alt.Tooltip("s:Q", format="+.3f")])
     st.altair_chart((zero_rule("s") + bars).properties(height=300), width="stretch")
@@ -455,7 +457,7 @@ def mae_chart(split):
     chart = alt.Chart(long).mark_bar().encode(
         alt.X("track:N", title=None, sort=list(split.race.map(views.TRACK_NAMES))),
         alt.XOffset("model:N", sort=list(models.values())), alt.Y("mae:Q", title="MAE on held-out stints (s)"),
-        alt.Color("model:N", title=None, sort=list(models.values()), legend=alt.Legend(orient="top"),
+        alt.Color("model:N", title=None, sort=list(models.values()), legend=alt.Legend(orient="top", labelLimit=0),
                   scale=alt.Scale(domain=list(models.values()), range=["#BBBBBB", "#E10600", "#4A7BD0", "#2E9E5B"])),
         tooltip=["track", "model", alt.Tooltip("mae:Q", format=".3f")])
     st.altair_chart(chart.properties(height=300), width="stretch")
@@ -475,10 +477,10 @@ def interval_chart(df, label, value, title, color):
 def corner_loss_chart(comp):
     df = pd.DataFrame(views.corner_tiles(comp)).rename(columns={"name": "corner"})
     df["Holm"] = np.where(df.sig, "passes Holm", "not significant")
-    color = alt.Color("Holm:N", title=None, legend=alt.Legend(orient="top"),
+    color = alt.Color("Holm:N", title=None, legend=alt.Legend(orient="top", labelLimit=0),
                       scale=alt.Scale(domain=["passes Holm", "not significant"], range=["#E10600", "#666666"]))
     chart = interval_chart(df.drop(columns="sig"), "corner", "s", "Worn minus fresh, clock seconds", color)
-    st.altair_chart(chart.properties(height=24 * len(df) + 60), width="stretch")
+    st.altair_chart(chart.properties(height=34 * len(df) + 90), width="stretch")
     return df
 
 
@@ -495,10 +497,10 @@ def model_ci_chart():
                            "Worn minus fresh lap time, fuel-corrected (s)", alt.value(INK))
     model = alt.Chart(df).mark_point(shape="diamond", filled=True, size=90, opacity=1).encode(
         alt.X("model:Q"), alt.Y("combo:N", sort=list(df.combo)),
-        alt.Color("Model:N", title=None, legend=alt.Legend(orient="top"),
+        alt.Color("Model:N", title=None, legend=alt.Legend(orient="top", labelLimit=0),
                   scale=alt.Scale(domain=["model inside the CI", "model outside the CI"], range=["#2E9E5B", "#E10600"])),
         tooltip=["combo", alt.Tooltip("model:Q", format="+.3f"), "Model"])
-    st.altair_chart((chart + model).properties(height=24 * len(df) + 60), width="stretch")
+    st.altair_chart((chart + model).properties(height=34 * len(df) + 90), width="stretch")
     return df
 
 
