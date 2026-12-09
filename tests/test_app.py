@@ -1,9 +1,13 @@
 import json
 from pathlib import Path
 
+import pandas as pd
+import pytest
 from streamlit.testing.v1 import AppTest
 
-APP = str(Path(__file__).resolve().parent.parent / "app.py")
+ROOT = Path(__file__).resolve().parent.parent
+VIEWS = ROOT / "data" / "views"
+APP = str(ROOT / "app.py")
 DUELS, DATA, ANALYSIS, LIMITS = range(4)
 
 
@@ -98,3 +102,47 @@ def test_evaluator_tabs_show_their_tables():
     assert any(m.startswith("In 4 of 14 race and compound combinations") for m in limits)
     for case in ("Monza Medium", "Spielberg Medium", "Hungary Hard", "Zandvoort Medium"):
         assert any(m.startswith(case + ": model") for m in limits)
+
+
+def tab_text(at, tab):
+    return " ".join(m.value for m in at.tabs[tab].markdown) + " " + " ".join(m.value for m in at.tabs[tab].info)
+
+
+def test_throttle_csv_holds_the_bahrain_medium_shift():
+    t = pd.read_csv(VIEWS / "throttle_on.csv")
+    assert list(t.columns) == ["race", "compound", "corner", "min_kmh", "n", "shift_m", "lo", "hi", "p", "p_holm"]
+    assert ((t.lo <= t.shift_m) & (t.shift_m <= t.hi) & (t.p <= t.p_holm + 1e-5)).all()
+    bah = t[(t.race == "bahrain") & (t.compound == "MEDIUM") & (t.p_holm < 0.05)]
+    assert list(bah.corner) == ["T1-2", "T8", "T9-10", "T11", "T14-15"]
+    assert (bah.shift_m.min(), bah.shift_m.max()) == (11.79, 16.81)
+
+
+def test_limitations_numbers_come_from_the_committed_data():
+    text = tab_text(run_app(), LIMITS)
+    assert ("On Bahrain Mediums, worn laps reach full throttle 11.8 to 16.8 m later after 5 slow corners "
+            "(T1-2, T8, T9-10, T11, T14-15; Holm-adjusted p below 0.05).") in text
+    w = pd.read_csv(VIEWS / "window_sensitivity.csv").set_index("window_pct")
+    assert (w.corner_sum_raw[1.0], w.corner_sum_raw[3.0], w.lap_loss_raw[2.0]) == (0.885, 1.12, 1.112)
+    assert "At 1% or 3%, corners carry 0.89 or 1.12 of Bahrain's 1.11 s Medium clock loss." in text
+    assert w.corner_sum_raw[2.0] + w.straight_sum_raw[2.0] == pytest.approx(w.lap_loss_raw[2.0], abs=0.001)
+    assert "correlated 0.72 to 0.80 at Bahrain" in text
+    assert "worse on the sixth: 0.44 to 0.64 s, against 0.33 to 0.45 s within a race." in text
+    assert "tire_degradation.ipynb" in text
+
+
+def test_analysis_seed_noise_comes_from_the_seed_table():
+    at = run_app()
+    noise = pd.read_csv(ROOT / "results" / "seed_noise.csv")
+    assert noise.groupby("race").seed.nunique().eq(20).all()
+    text = tab_text(at, ANALYSIS)
+    assert "standard deviation of 0.023 to 0.059 s" in text
+    assert "tire_degradation.ipynb" in text
+    assert "GPS" not in tab_text(at, DATA)
+
+
+def test_missing_distance_count_matches_the_fastf1_cache():
+    import f1_analysis as f1a
+    tel = f1a.build_telemetry(f1a.get_laps(f1a.load_session(2025, "Italian Grand Prix", "Q")))
+    gap = tel.DistanceToDriverAhead.isna()
+    assert (gap.sum(), sorted(tel[gap].Driver.unique())) == (1198, ["ANT", "SAI"])
+    assert f"empty for {gap.sum():,} rows" in tab_text(run_app(), DATA)

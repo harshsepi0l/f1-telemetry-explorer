@@ -313,16 +313,17 @@ def data_tab():
              "and Spielberg replaced it.")
     st.markdown("**Speed traces**")
     st.write("Lap distance comes from integrating speed over time between the timing lines, so every lap runs from "
-             "0 to 100%. It agrees with the GPS positions within 0.5%. A lap is dropped if its length is more than "
+             "0 to 100%. A lap is dropped if its length is more than "
              "3% off the median or its data has a 2 s gap. That removed 2 laps. The pole lap sits on the same axis: "
              "its slowest points match the race laps within 0.1% of the lap on average.")
     st.markdown("**Missing values**")
     st.write("DistanceToDriverAhead is empty for 1,198 rows of the Monza qualifying data. They are all SAI and ANT, "
-             "on whole laps, and the column is not used.")
+             "on whole laps, and the column is not used. analysis.ipynb counts them from the FastF1 cache.")
 
 
 def analysis_tab():
     st.subheader("Analysis and modeling")
+    st.info(NOTEBOOK_POINTER)
     st.write("Lap time relative to the driver's average is modeled from compound, tire age and lap number. Lap number "
              "stands in for fuel burn. Splits hold out whole stints and never single laps. The polynomial degree and "
              "RBF size are chosen on a validation set, and the test set is used once (seed 735).")
@@ -334,8 +335,10 @@ def analysis_tab():
         "Poly (degree)": [f"{m:.3f} ({d})" for m, d in zip(split["poly MAE"], split["poly degree"])],
         "RBF (M)": [f"{m:.3f} ({k})" for m, k in zip(split["RBF MAE"], split["RBF M"])],
         "Tire s/lap": split["tire s/lap"].round(3), "Fuel s/lap": split["fuel s/lap"].round(3)}), hide_index=True)
+    sd = pd.read_csv(ROOT / "results" / "seed_noise.csv").groupby("race")["linear MAE"].std()
     st.write("Linear beats the compound-average baseline at every track. Polynomial and RBF gaps to linear are within "
-             "seed noise over 20 seeds, where linear MAE alone varies by 0.023 to 0.059 s. So there is no evidence "
+             f"seed noise over 20 seeds, where linear MAE alone has a standard deviation of {sd.min():.3f} to "
+             f"{sd.max():.3f} s. So there is no evidence "
              "that wear speeds up late in a stint. Dropping lap number shrinks Bahrain's tire slope from 0.105 to "
              "0.001 s/lap, so the fuel term is essential.")
     loro = pd.read_csv(ROOT / "results" / "leave_one_race_out.csv")
@@ -356,6 +359,23 @@ def analysis_tab():
              "Holm-corrected across corners.")
 
 
+NOTEBOOK_POINTER = ("Full analysis, figures and code: tire_degradation.ipynb in the repository "
+                    "(https://github.com/harshsepi0l/f1-telemetry-explorer).")
+
+
+def bahrain_age_lap_corr():
+    df = race_data.clean("bahrain")
+    df = df[race_data.kept(df)]
+    return df.groupby("compound").apply(lambda g: g.tyre_age.corr(g.lap_number), include_groups=False)
+
+
+def throttle_sentence():
+    t = pd.read_csv(views.VIEWS_DIR / "throttle_on.csv")
+    t = t[(t.race == "bahrain") & (t.compound == "MEDIUM") & (t.p_holm < 0.05)]
+    return (f"On Bahrain Mediums, worn laps reach full throttle {t.shift_m.min():.1f} to {t.shift_m.max():.1f} m later "
+            f"after {len(t)} slow corners ({', '.join(t.corner)}; Holm-adjusted p below 0.05).")
+
+
 def failure_cases():
     out = []
     for v in views.paired_data()["combos"].values():
@@ -369,6 +389,7 @@ def failure_cases():
 
 def limitations_tab():
     st.subheader("Limitations")
+    st.info(NOTEBOOK_POINTER)
     cases = failure_cases()
     st.markdown("**Failure cases: the model falls outside the paired CI**")
     st.write(f"In {len(cases)} of {len(views.combos())} race and compound combinations the compound model's predicted "
@@ -376,7 +397,9 @@ def limitations_tab():
     for line in cases:
         st.write(line)
     st.markdown("**Fuel and tires move together**")
-    st.write("Tire age and lap number are correlated 0.72 to 0.80 at Bahrain. The worn lap of a pair comes 14 to 29 "
+    r = bahrain_age_lap_corr()
+    st.write(f"Tire age and lap number are correlated {r.min():.2f} to {r.max():.2f} at Bahrain (per compound, kept "
+             "laps). The worn lap of a pair comes 14 to 29 "
              "laps later, worth 1.0 to 1.7 s of fuel. Per-corner seconds are on the clock, so they understate the "
              "tire loss. Fuel is added back once for the whole lap, because spreading it by time share puts it in "
              "the wrong place.")
@@ -389,15 +412,19 @@ def limitations_tab():
     st.write("One season, six dry races, 7 to 25 paired stints per race and compound. Zandvoort's Medium paired laps "
              "show no tire loss, against 0.50 s from the model, likely because of its safety cars.")
     st.markdown("**Sampling and windows**")
+    w = pd.read_csv(views.VIEWS_DIR / "window_sensitivity.csv").set_index("window_pct")
     st.write("Car data arrives about every 0.27 s, so a corner minimum speed can miss the true minimum. The corner "
-             "window is 2% of the lap either side of each corner. At 1% or 3%, corners carry 0.89 or 1.12 of "
-             "Bahrain's 1.11 s.")
+             f"window is 2% of the lap either side of each corner. At 1% or 3%, corners carry "
+             f"{w.corner_sum_raw[1.0]:.2f} or {w.corner_sum_raw[3.0]:.2f} of Bahrain's {w.lap_loss_raw[2.0]:.2f} s "
+             "Medium clock loss.")
     st.markdown("**What drivers choose**")
-    st.write("Worn laps reach full throttle 12 to 17 m later after five slow Bahrain corners. That can be lost grip or a "
-             "driver saving the tires, and the data can't tell them apart. Traffic and a tow also move single laps.")
+    st.write(throttle_sentence() + " That can be lost grip or a driver saving the tires, and the data can't tell them apart. Traffic and a tow also move single laps.")
     st.markdown("**Models don't transfer**")
+    loro = pd.read_csv(ROOT / "results" / "leave_one_race_out.csv")["linear MAE"]
+    split = pd.read_csv(ROOT / "results" / "stint_split.csv")["linear MAE"]
     st.write("A straight line predicts as well as any curve at this data size. A model trained on five tracks does "
-             "worse on the sixth: 0.44 to 0.64 s, against 0.33 to 0.45 s within a race.")
+             f"worse on the sixth: {loro.min():.2f} to {loro.max():.2f} s, against {split.min():.2f} to "
+             f"{split.max():.2f} s within a race.")
 
 
 TABS = {"Duels": duels_tab, "Data & preparation": data_tab,
