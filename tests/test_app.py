@@ -103,3 +103,12 @@ def test_stint_options_stay_inside_the_curve():
             assert len(data["laps"]) == max(data["lapOptions"])
             assert data["defaultLaps"] in data["lapOptions"]
             assert data["lapOptions"] == sorted(set(data["lapOptions"]))
+
+
+def test_both_views_draw_with_the_shared_assets():
+    at = run_app()
+    assets = (Path(APP).parent / "track_assets.js").read_text()
+    for tab in at.tabs:
+        html = tab.get("iframe")[0].proto.srcdoc
+        assert assets in html
+        assert "__ASSETS__" not in html and "const LIVERIES" not in html.replace(assets, "")

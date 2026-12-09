@@ -35,6 +35,7 @@ VIEW_W, VIEW_H, PAD = 800, 440, 40                      # track map coordinate s
 ROOT = Path(__file__).parent
 RACE_HTML = ROOT / "race.html"                          # animated race view + speed chart (HTML/JS)
 STINT_HTML = ROOT / "stint.html"                        # modeled stint replay on the race track
+ASSETS_JS = ROOT / "track_assets.js"                    # track and car drawing shared by both pages
 CACHE_DIR = ROOT / "f1_cache"                           # parsed qualifying files shipped with the repo
 
 
@@ -53,6 +54,11 @@ def load_corners(_session):
         return _session.get_circuit_info().corners
     except Exception:
         return pd.DataFrame(columns=["X", "Y", "Number", "Letter", "Angle", "Distance"])
+
+
+def page(html, payload):
+    # fill a page template with the shared drawing code and its data
+    return html.read_text().replace("__ASSETS__", ASSETS_JS.read_text()).replace("__DATA__", json.dumps(payload))
 
 
 def team_color(res):
@@ -224,6 +230,11 @@ def stint_payload(race, compound):
 
     pts, ref = race_data.load_track(race)
     xy = make_projector(pts.rename(columns={"x": "X", "y": "Y"}))(pts.x, pts.y)
+    # speed in km/h over +-3 samples (OpenF1 x and y are in tenths of a meter), spaces the race view's trail dots
+    dist = np.r_[0, np.cumsum(np.hypot(np.diff(pts.x), np.diff(pts.y)))] / 10
+    i = np.arange(len(dist))
+    lo, hi = np.clip(i - 3, 0, len(i) - 1), np.clip(i + 3, 0, len(i) - 1)
+    speed = (dist[hi] - dist[lo]) / (pts.t.to_numpy()[hi] - pts.t.to_numpy()[lo]) * 3.6
     # the modeled car wears its real team livery, looked up the same way as in the qualifying race view
     res = load_session().results.set_index("DriverNumber").loc[str(ref["driver"])]
     return {
@@ -234,7 +245,8 @@ def stint_payload(race, compound):
         "laps": rounded(ref["duration"] + wear, 4),
         "lapOptions": options, "defaultLaps": min(25, options[-1]), "gapMax": GAP_MAX,
         "track": {"t": rounded(np.r_[pts.t / ref["duration"], 1], 5),
-                  "x": rounded(np.r_[xy[:, 0], xy[0, 0]], 1), "y": rounded(np.r_[xy[:, 1], xy[0, 1]], 1)},
+                  "x": rounded(np.r_[xy[:, 0], xy[0, 0]], 1), "y": rounded(np.r_[xy[:, 1], xy[0, 1]], 1),
+                  "speed": rounded(np.r_[speed, speed[0]], 1)},
     }
 
 
@@ -266,8 +278,7 @@ def tire_tab():
     st.subheader("Watch the wear on track")
     st.write(f"A {compound} car runs a stint on worn tires against the same car on lap-1 tires, with each lap "
              "slowed by the fitted curve above. Press Play or drag the bar.")
-    components.html(STINT_HTML.read_text().replace("__DATA__", json.dumps(stint_payload(race, compound))),
-                    height=800)
+    components.html(page(STINT_HTML, stint_payload(race, compound)), height=800)
 
     st.subheader("Tire wear by track")
     table = pd.DataFrame({
@@ -338,7 +349,7 @@ def qualifying_tab():
         "drivers": [driver_payload(driver1, tel1, pos1, info1, project),
                     driver_payload(driver2, tel2, pos2, info2, project)],
     }
-    components.html(RACE_HTML.read_text().replace("__DATA__", json.dumps(payload)), height=890)
+    components.html(page(RACE_HTML, payload), height=890)
     st.info("Keep in mind: this is one fastest qualifying lap per driver, so a gap can come from setup, fuel load or "
             "a tow, not just the driver. Car data arrives about every 0.2 to 0.3 seconds, so corner minimum speeds "
             "are approximate. The app shows where time was gained, not why.")
