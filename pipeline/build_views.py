@@ -66,6 +66,7 @@ for d in duels:
                        "drivers": [{f: lap[f] for f in ("lap", "lap_time", "sectors", "age", "compound", "stint", "corr",
                                                         "tel", "pos")} for lap in v["drivers"]]}
                    for k, v in d["states"].items()}
+    x["replay"] = d["replay"]
     keepd.append(rnd(x, 4))
 (OUT / "duels.json").write_text(json.dumps(keepd, separators=(",", ":")))
 for f in OUT.iterdir():

@@ -2,7 +2,8 @@
 out/duels10.json: per duel, both drivers in race.html's drivers shape (tel t/pct/speed/throttle/gear/drs, pos t/x/y),
 lap times, sectors, DRS zones, numbered corners, per-corner-window time differences, and both drivers' race stints
 (fuel-corrected laps, OLS slope with 95% CI, small-sample flag) plus the race model slope, and the Early, Mid and
-Late stint race laps for both drivers at the same tire age (rule in duel_states.py) with their corner-window differences.
+Late stint race laps for both drivers at the same tire age (rule in duel_states.py) with their corner-window differences,
+and the laps the stint replay runs (duel_states.replay).
 out/duels10_compact.json: the same on a 0.5% grid. Car data comes from data/raw, fetched from OpenF1 if missing.
 """
 import sys
@@ -189,13 +190,14 @@ if __name__ == "__main__":
              "corners": [{"name": str(c), "pct": r(q, 2)} for c, q in zip(corners.corner, corners.pct)],
              "corner_deltas": cd, "drivers": [da, db], "wear": [wa, wb],
              "states": state_payload(race, (int(p["a_no"]), int(p["b_no"])),
-                                     (ta["length_m"] + tb["length_m"]) / 2, st, laps)}
+                                     (ta["length_m"] + tb["length_m"]) / 2, st, laps),
+             "replay": duel_states.replay(race, (int(p["a_no"]), int(p["b_no"])), st, laps)}
         full.append(d)
         sp = [np.interp(G, np.array(x["tel"]["pct"]), np.array(x["tel"]["speed"])) for x in (da, db)]
         tt = [np.interp(G, np.r_[0, x["tel"]["pct"], 100], np.r_[0, x["tel"]["t"], x["lap_time"]]) for x in (da, db)]
         px, py = np.array(da["pos"]["x"], float), np.array(da["pos"]["y"], float)
         k = np.linspace(0, len(px) - 1, 140).round().astype(int)
-        compact.append({kk: d[kk] for kk in d if kk not in ("drivers", "wear", "states")} | {
+        compact.append({kk: d[kk] for kk in d if kk not in ("drivers", "wear", "states", "replay")} | {
             "drivers": [{kk: x[kk] for kk in ("code", "name", "team", "color", "lap", "lap_time", "sectors")} for x in (da, db)],
             "speed": [np.round(s).astype(int).tolist() for s in sp], "delta": np.round(tt[1] - tt[0], 3).tolist(),
             "outline": {"x": px[k].astype(int).tolist(), "y": py[k].astype(int).tolist()},

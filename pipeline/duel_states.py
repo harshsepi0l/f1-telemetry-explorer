@@ -7,6 +7,9 @@ corner-speed view's lap rule). Early is the lowest shared age with a usable lap 
 the usable age closest to halfway between them (a tie goes to the lower age). Two stretches of OpenF1 car data are
 broken and get skipped this way: Monza car 23 reads 0 km/h until lap 11, Bahrain car 63 tops out at 151 km/h from lap 45.
 OpenF1 car_data and location for every lap tried are cached in data/raw/<race>/race/.
+
+replay() lists the laps the stint replay runs: every age of the shared range where both laps are kept laps, with their
+official lap times. Ages where either lap was dropped (pit, slow lap from traffic or a safety car) are skipped and listed.
 """
 import race_data
 import pandas as pd
@@ -82,3 +85,26 @@ def states(race, numbers, ref_len, st, laps, lap_payload, get, raw):
         out[key] = {"age": int(age), "range": [lo, hi], "compound": compound, "drivers": [d for _, d in pair]}
         traces[key] = [tr for tr, _ in pair]
     return out, traces
+
+
+def replay(race, numbers, st, laps):
+    """{compound, range, steps: [{age, lap: [a, b], time: [a, b], corr: [a, b]}], skipped: [{age, drops: [[driver
+    index, drop reason]]}]}: one step per shared tire age where both drivers' laps are kept, in age order."""
+    compound, sa, sb, lo, hi = shared_stints(st, *numbers)
+    clean = race_data.clean(race)
+    steps, skipped = [], []
+    for age in range(lo, hi + 1):
+        rows = [laps[(laps.driver == dn) & (laps.stint_number == s) & (laps.tyre_age == age)]
+                for dn, s in zip(numbers, (sa, sb))]
+        if all(len(r) == 1 for r in rows):
+            steps.append({"age": age, "lap": [int(r.lap_number.iloc[0]) for r in rows],
+                          "time": [float(r.lap_time_s.iloc[0]) for r in rows],
+                          "corr": [float(r["corr"].iloc[0]) for r in rows]})
+            continue
+        drops = []
+        for i, (dn, s, r) in enumerate(zip(numbers, (sa, sb), rows)):
+            if len(r) == 0:
+                c = clean[(clean.driver == dn) & (clean.stint_number == s) & (clean.tyre_age == age)]
+                drops.append([i, c.drop_reason.iloc[0] if len(c) else "no_lap"])
+        skipped.append({"age": age, "drops": drops})
+    return {"compound": compound, "range": [lo, hi], "steps": steps, "skipped": skipped}

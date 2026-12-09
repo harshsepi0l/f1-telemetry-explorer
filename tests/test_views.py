@@ -115,3 +115,32 @@ def test_each_state_swaps_only_the_cars(duel, state):
         assert 0 <= dr["tel"]["pct"][0] and dr["tel"]["pct"][-1] <= 100
     if state != "quali":
         assert data["title"].startswith(views.DUEL_STATES[state]) and f"tire age {s['age']}" in data["title"]
+
+
+@pytest.mark.parametrize("duel", views.duels(), ids=lambda d: d["id"])
+def test_stint_replay_runs_kept_laps_of_the_shared_stint(duel):
+    r = duel["replay"]
+    df = race_data.clean(duel["race"]).set_index(["driver", "lap_number"])
+    lo, hi = r["range"]
+    ages = [s["age"] for s in r["steps"]]
+    assert ages == sorted(set(ages)) and len(ages) >= 15
+    # every age of the shared range is either run or skipped with a drop reason
+    assert sorted(ages + [s["age"] for s in r["skipped"]]) == list(range(lo, hi + 1))
+    for sk in r["skipped"]:
+        assert sk["drops"] and all(why for _, why in sk["drops"])
+    early = views.duel_state(duel, "early")
+    for i, dr in enumerate(duel["drivers"]):
+        stint = early["drivers"][i]["stint"]
+        wear = next(s for s in duel["wear"][i]["stints"] if s["stint"] == stint)
+        corr = dict(zip(wear["age"], wear["time"]))
+        for s in r["steps"]:
+            row = df.loc[(dr["number"], s["lap"][i])]
+            assert row.drop_reason == "" and row.tyre_age == s["age"] and row.stint_number == stint
+            assert row.compound == r["compound"] == early["compound"]
+            assert row.lap_time_s == pytest.approx(s["time"][i], abs=0.001)
+            assert corr[s["age"]] == pytest.approx(s["corr"][i], abs=0.001)
+    # the Early, Mid and Late recorded laps are laps of the replay
+    for state in ("early", "mid", "late"):
+        st = views.duel_state(duel, state)
+        step = next(s for s in r["steps"] if s["age"] == st["age"])
+        assert step["lap"] == [d["lap"] for d in st["drivers"]]
