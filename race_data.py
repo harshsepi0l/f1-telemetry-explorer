@@ -1,4 +1,4 @@
-"""Download raw OpenF1 laps, stints and pit stops for the six 2025 races in RACES."""
+"""Download raw OpenF1 laps, stints, pit stops and one reference lap of car positions for the six 2025 races."""
 import os
 import time
 import urllib.request
@@ -9,6 +9,7 @@ import pandas as pd
 RACES = {"monza": 9912, "bahrain": 10014, "barcelona": 9971,
          "spielberg": 9955, "hungary": 9928, "zandvoort": 9920}
 ENDPOINTS = {"laps": "laps", "stints": "stints", "pit": "pits"}
+TRACK_DRIVER = 81
 DATA_DIR = Path(__file__).resolve().parent / "data" / "races"
 
 
@@ -16,21 +17,52 @@ def path(race, name):
     return DATA_DIR / f"{race}_{name}.csv"
 
 
+def download(url, out):
+    if out.exists() and out.stat().st_size > 0:
+        return
+    with urllib.request.urlopen(url, timeout=60) as resp:
+        body = resp.read()
+        if resp.status != 200 or not body:
+            raise RuntimeError(f"{url} returned status {resp.status} with {len(body)} bytes")
+    tmp = out.with_suffix(".tmp")
+    tmp.write_bytes(body)
+    os.replace(tmp, out)
+    time.sleep(0.4)
+
+
 def fetch(race):
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     for endpoint, name in ENDPOINTS.items():
-        out = path(race, name)
-        if out.exists() and out.stat().st_size > 0:
-            continue
-        url = f"https://api.openf1.org/v1/{endpoint}?session_key={RACES[race]}&csv=true"
-        with urllib.request.urlopen(url, timeout=60) as resp:
-            body = resp.read()
-            if resp.status != 200 or not body:
-                raise RuntimeError(f"{url} returned status {resp.status} with {len(body)} bytes")
-        tmp = out.with_suffix(".tmp")
-        tmp.write_bytes(body)
-        os.replace(tmp, out)
-        time.sleep(0.4)
+        download(f"https://api.openf1.org/v1/{endpoint}?session_key={RACES[race]}&csv=true", path(race, name))
+    fetch_track(race)
+
+
+def reference_lap(race):
+    """TRACK_DRIVER's kept lap closest to that driver's median kept lap time, as a row of the raw laps file."""
+    df = clean(race)
+    laps = df[kept(df) & (df.driver == TRACK_DRIVER)]
+    lap_number = laps.lap_number[(laps.lap_time_s - laps.lap_time_s.median()).abs().idxmin()]
+    raw = load_raw(race)[0]
+    return raw[(raw.driver_number == TRACK_DRIVER) & (raw.lap_number == lap_number)].iloc[0]
+
+
+def fetch_track(race):
+    lap = reference_lap(race)
+    start = pd.Timestamp(lap.date_start).tz_localize(None)
+    end = start + pd.Timedelta(seconds=lap.lap_duration)
+    url = (f"https://api.openf1.org/v1/location?session_key={RACES[race]}&driver_number={TRACK_DRIVER}"
+           f"&date>={start.isoformat()}&date<={end.isoformat()}&csv=true")
+    download(url, path(race, "track"))
+
+
+def load_track(race):
+    """Positions of the reference lap with t in seconds from the lap start, plus driver, lap and duration."""
+    lap = reference_lap(race)
+    pts = pd.read_csv(path(race, "track"))
+    t = (pd.to_datetime(pts.date, format="ISO8601") - pd.Timestamp(lap.date_start)).dt.total_seconds()
+    pts = pts.assign(t=t)[(t >= 0) & (t <= lap.lap_duration)].drop_duplicates("t")
+    ref = {"driver": TRACK_DRIVER, "lap": int(lap.lap_number), "duration": float(lap.lap_duration)}
+    return pts[["t", "x", "y"]].reset_index(drop=True), ref
 
 
 def load_raw(race):
