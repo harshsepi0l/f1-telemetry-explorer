@@ -1,6 +1,13 @@
+import json
+import sys
 from pathlib import Path
 
+import numpy as np
 from streamlit.testing.v1 import AppTest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import degradation
+import race_data
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
 
@@ -9,6 +16,11 @@ def run_app():
     at = AppTest.from_file(APP, default_timeout=180)
     at.run()
     return at
+
+
+def stint_data(at):
+    html = at.tabs[1].get("iframe")[0].proto.srcdoc
+    return json.loads(html.split("const DATA = ", 1)[1].split(";\n", 1)[0])
 
 
 def test_app_loads_from_shipped_cache():
@@ -63,3 +75,31 @@ def test_switching_race_updates_sentence():
     at.tabs[1].selectbox[1].set_value("Hard").run()
     assert not at.exception
     assert "Hard tires at Bahrain (Sakhir)" in [h.value for h in at.tabs[1].subheader]
+
+
+def test_stint_gap_is_the_sum_of_curve_differences():
+    at = run_app()
+    for race, expected in [("monza", 4.8), ("bahrain", 30.8)]:
+        at.tabs[1].selectbox[0].set_value(race).run()
+        assert not at.exception
+        data = stint_data(at)
+        _, curve = degradation.tire_curve(race_data.clean(race), "MEDIUM")
+        wear = np.interp(np.arange(1, 26), curve.tyre_age, curve.time_s) - np.interp(1, curve.tyre_age, curve.time_s)
+        gap = sum(data["laps"][:25]) - 25 * data["base"]
+        assert abs(gap - wear.sum()) < 0.01
+        assert abs(gap - expected) < 0.05
+
+
+def test_stint_options_stay_inside_the_curve():
+    at = run_app()
+    for race in race_data.RACES:
+        at.tabs[1].selectbox[0].set_value(race).run()
+        for compound in at.tabs[1].selectbox[1].options:
+            at.tabs[1].selectbox[1].set_value(compound).run()
+            assert not at.exception
+            data = stint_data(at)
+            _, curve = degradation.tire_curve(race_data.clean(race), compound.upper())
+            assert max(data["lapOptions"]) <= curve.tyre_age.max()
+            assert len(data["laps"]) == max(data["lapOptions"])
+            assert data["defaultLaps"] in data["lapOptions"]
+            assert data["lapOptions"] == sorted(set(data["lapOptions"]))

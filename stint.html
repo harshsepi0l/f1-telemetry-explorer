@@ -1,0 +1,177 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  :root { --bg:#101216; --line:#23262c; --muted:#8b919c; --accent:#ffb44a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:transparent; color:#eee; font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; }
+  .card { background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .mono { font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; letter-spacing:2px; text-transform:uppercase; }
+  .top { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--accent); flex-wrap:wrap; gap:6px; }
+  .controls { display:flex; gap:8px; align-items:center; margin:10px 0 6px; flex-wrap:wrap; }
+  .grp { display:flex; gap:4px; align-items:center; margin-right:8px; }
+  button { background:#17191e; color:#eee; border:1px solid #33363d; border-radius:8px; padding:7px 12px;
+           font:600 12px ui-monospace,Menlo,Consolas,monospace; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  button.primary { background:var(--accent); color:#111; border-color:var(--accent); }
+  button.on { border-color:var(--accent); color:var(--accent); }
+  .lbl { font-size:11px; color:var(--muted); margin-right:2px; }
+  input[type=range] { flex:1; min-width:120px; accent-color:var(--accent); }
+  .map { width:100%; height:400px; display:block; overflow:visible; }
+  .mapwrap { position:relative; }
+  .hud { position:absolute; left:10px; top:6px; font-size:12px; color:var(--muted); }
+  .hud b { color:#fff; font-size:22px; font-variant-numeric:tabular-nums; letter-spacing:1px; }
+  .gapbig { position:absolute; right:10px; top:6px; text-align:right; font-size:12px; color:var(--muted); }
+  .gapbig b { display:block; font-size:34px; font-variant-numeric:tabular-nums; letter-spacing:0; }
+  .readouts { display:flex; gap:16px; font-size:14px; margin-top:4px; flex-wrap:wrap; }
+  .ro { flex:1; min-width:180px; padding-left:10px; border-left:4px solid; }
+  .ro .name { font-weight:700; font-size:16px; }
+  .ro .stats { display:flex; gap:16px; margin-top:4px; font-variant-numeric:tabular-nums; flex-wrap:wrap; }
+  .badge { display:inline-flex; align-items:center; gap:6px; font:700 12px ui-monospace,Menlo,monospace; }
+  .tyre { width:22px; height:22px; border-radius:50%; border:4px solid; background:#111; display:inline-flex;
+          align-items:center; justify-content:center; font-size:9px; color:#fff; }
+  .note { margin-top:12px; font-size:13px; color:var(--accent); border-top:1px solid var(--line); padding-top:8px; }
+  .desc { font-size:13px; color:#cfd3da; margin:6px 0 2px; min-height:18px; }
+  .spark { width:100%; height:150px; display:block; margin-top:10px; }
+</style></head>
+<body>
+<div class="card">
+  <div class="top mono"><span id="title"></span><span id="baseLap"></span></div>
+  <div class="controls">
+    <div class="grp"><span class="lbl mono">View</span>
+      <button class="view" data-v="C">Ghost + gap</button>
+      <button class="view" data-v="A">Fresh vs worn</button></div>
+    <div class="grp"><span class="lbl mono">Stint</span><span id="lapBtns"></span></div>
+  </div>
+  <div class="controls">
+    <button id="play" class="primary">Play</button>
+    <button id="reset">Reset</button>
+    <span class="lbl mono" style="margin-left:6px">Speed</span>
+    <button class="rate" data-r="30">30x</button><button class="rate" data-r="60">60x</button><button class="rate" data-r="120">120x</button>
+    <input id="scrub" type="range" min="0" max="1" step="0.0005" value="0">
+  </div>
+  <div class="desc" id="desc"></div>
+
+  <div class="mapwrap">
+    <svg id="map" class="map" viewBox="0 0 800 440" preserveAspectRatio="xMidYMid meet">
+      <g id="trackLayer"></g><g id="arcLayer"></g><g id="carLayer"></g>
+    </svg>
+    <div class="hud mono">Lap <b id="lapNo">1</b> <span id="lapOf"></span></div>
+    <div class="gapbig mono"><span>Time lost to wear</span><b id="gapVal">0.0 s</b></div>
+  </div>
+  <div class="readouts" id="readouts"></div>
+  <svg id="spark" class="spark" viewBox="0 0 900 150" preserveAspectRatio="none"></svg>
+  <div class="note mono">Modeled from the fitted tire curve, not a recorded race.</div>
+</div>
+
+<script>
+const DATA = __DATA__;
+const S = {v:"C", n:DATA.defaultLaps, rate:60, T:0, playing:false};
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+
+function mkCar(name, color, laps, fresh){
+  const cum=[0]; laps.forEach(l=>cum.push(cum[cum.length-1]+l));
+  return {name, color, laps, cum, fresh};
+}
+function prog(car,T){ const N=car.laps.length; if(T>=car.cum[N]) return N; let k=0; while(car.cum[k+1]<=T) k++; return k+(T-car.cum[k])/car.laps[k]; }
+function timeAt(car,p){ const N=car.laps.length; if(p>=N) return car.cum[N]; const k=Math.floor(p); return car.cum[k]+(p-k)*car.laps[k]; }
+function xyAt(f){ const t=DATA.track; f=((f%1)+1)%1; let i=1; while(t.t[i]<f) i++; const a=(f-t.t[i-1])/(t.t[i]-t.t[i-1]||1);
+  return [t.x[i-1]+a*(t.x[i]-t.x[i-1]), t.y[i-1]+a*(t.y[i]-t.y[i-1])]; }
+function pathBetween(p0,p1){
+  const t=DATA.track; if(p1-p0>=1) return t.x.map((x,i)=>x+","+t.y[i]).join(" ");
+  const pts=[xyAt(p0)], f0=p0-Math.floor(p0), span=p1-p0;
+  for(let w=0; w<2; w++) for(let i=0;i<t.t.length;i++){ const d=(t.t[i]+w)-f0; if(d>0 && d<span) pts.push([t.x[i],t.y[i]]); }
+  pts.push(xyAt(p1)); return pts.map(p=>p[0]+","+p[1]).join(" ");
+}
+
+let cars=[], els=[];
+function setup(){
+  const worn=DATA.laps.slice(0,S.n), fresh=worn.map(()=>DATA.base);
+  cars = S.v==="A"
+    ? [mkCar("Fresh","#3fd0ff",fresh,true), mkCar("Worn",DATA.color,worn,false)]
+    : [mkCar("Lap-1 ghost","#ffffff",fresh,true), mkCar(DATA.compound+" car",DATA.color,worn,false)];
+  $("desc").textContent = S.v==="A"
+    ? `Two ${DATA.compound} cars. Blue gets brand-new tires every lap, the other one's tires age one lap per lap over ${S.n} laps.`
+    : `One ${DATA.compound} car chases a ghost of itself on lap-1 tires. The colored stretch of track is the time lost to wear.`;
+  $("lapBtns").innerHTML = DATA.lapOptions.map(n=>`<button class="nl${n===S.n?" on":""}" data-n="${n}">${n} laps</button>`).join(" ");
+  document.querySelectorAll(".nl").forEach(b=>b.onclick=()=>{S.n=+b.dataset.n; reset();});
+  document.querySelectorAll(".view").forEach(b=>b.classList.toggle("on",b.dataset.v===S.v));
+  document.querySelectorAll(".rate").forEach(b=>b.classList.toggle("on",+b.dataset.r===S.rate));
+  drawTrack(); drawCars(); drawReadouts(); drawSpark(); render();
+}
+function endT(){ return Math.max(...cars.map(c=>c.cum[c.cum.length-1])); }
+function drawTrack(){
+  const g=$("trackLayer"); g.innerHTML=""; const t=DATA.track;
+  const pts=t.x.map((x,i)=>x+","+t.y[i]).join(" ");
+  el("polyline",{points:pts,fill:"none",stroke:"#2a2d33","stroke-width":16,"stroke-linejoin":"round","stroke-linecap":"round"},g);
+  el("polyline",{points:pts,fill:"none",stroke:"#5a5f69","stroke-width":2,"stroke-linejoin":"round"},g);
+  const a=xyAt(0), b=xyAt(0.004), dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy)||1, nx=-dy/L*12, ny=dx/L*12;
+  el("line",{x1:a[0]-nx,y1:a[1]-ny,x2:a[0]+nx,y2:a[1]+ny,stroke:"#fff","stroke-width":3},g);
+}
+function drawCars(){
+  const g=$("carLayer"); g.innerHTML=""; $("arcLayer").innerHTML=""; els=[];
+  cars.forEach((c,i)=>{
+    const grp=el("g",{},g), ghost=S.v==="C" && c.fresh;
+    if(ghost) el("circle",{r:10,fill:"none",stroke:"#fff","stroke-width":2,"stroke-dasharray":"3 3",opacity:.8},grp);
+    else { el("circle",{r:13,fill:c.color,opacity:.25},grp); el("circle",{r:8,fill:c.color,stroke:"#111","stroke-width":2},grp); }
+    const tx=el("text",{x:0,y:i?27:-15,"text-anchor":"middle",fill:c.color,"font-size":13,"font-weight":700,"font-family":"ui-monospace,Menlo,monospace"},grp);
+    tx.textContent = ghost?"GHOST":c.name.toUpperCase();
+    els.push(grp);
+  });
+}
+function drawReadouts(){
+  $("readouts").innerHTML = cars.map((c,i)=>`<div class="ro" style="border-color:${c.color}">
+    <div class="name" style="color:${c.color}">${c.name}</div>
+    <div class="stats"><span class="badge"><span class="tyre" style="border-color:${DATA.color}" id="age${i}">1</span><span id="agetx${i}">new</span></span>
+    <span>last lap <b id="ll${i}">-</b></span><span id="gp${i}"></span></div></div>`).join("");
+}
+function gapSeries(){ return cars[1].cum.map((t,k)=>t-cars[0].cum[k]); }
+function drawSpark(){
+  const sv=$("spark"); sv.innerHTML=""; sv.style.display = S.v==="A"?"none":"block"; if(S.v==="A") return;
+  const W=900,H=150,L=40,R=26,T=14,B=22, max=DATA.gapMax;
+  const X=i=>L+(W-L-R)*i/S.n, Y=v=>T+(H-T-B)*(1-Math.max(0,Math.min(max,v))/max);
+  for(let v=0; v<=max; v+=10){ el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"#23262c"},sv);
+    const t=el("text",{x:L-6,y:Y(v)+4,"text-anchor":"end",fill:"#8b919c","font-size":11},sv); t.textContent=v+"s"; }
+  const t=el("text",{x:L+4,y:T-2,fill:"#8b919c","font-size":11},sv);
+  t.textContent=`GAP TO THE LAP-1 GHOST AT THE END OF EACH LAP (same 0 to ${max} s scale for every race)`;
+  const ser=gapSeries();
+  el("polyline",{points:ser.map((v,i)=>X(i)+","+Y(v)).join(" "),fill:"none",stroke:DATA.color,opacity:.3,"stroke-width":1.5,"stroke-dasharray":"4 4"},sv);
+  el("polyline",{id:"sparkLive",points:"",fill:"none",stroke:DATA.color,"stroke-width":3},sv);
+  el("circle",{id:"sparkDot",r:5,fill:DATA.color},sv);
+  for(let i=0;i<=S.n;i+=5){ const tt=el("text",{x:X(i),y:H-6,"text-anchor":"middle",fill:"#8b919c","font-size":11},sv); tt.textContent="lap "+i; }
+  sv._X=X; sv._Y=Y; sv._ser=ser;
+}
+function render(){
+  const T=S.T, ps=cars.map(c=>prog(c,T)), p=Math.min(...ps);
+  cars.forEach((c,i)=>{ const [x,y]=xyAt(ps[i]); els[i].setAttribute("transform",`translate(${x},${y})`); });
+  const gap=timeAt(cars[1],p)-timeAt(cars[0],p), lead=gap>=0?0:1;
+  $("lapNo").textContent=Math.min(S.n,Math.floor(Math.max(...ps))+1); $("lapOf").textContent="/ "+S.n;
+  cars.forEach((c,i)=>{ const k=Math.min(S.n-1,Math.floor(ps[i])), age=c.fresh?1:k+1;
+    $("age"+i).textContent=age; $("agetx"+i).textContent=c.fresh?"always new":`${age} lap${age>1?"s":""} old`;
+    $("ll"+i).textContent = ps[i]>=1 ? c.laps[Math.min(S.n,Math.floor(ps[i]))-1].toFixed(3)+" s" : "-";
+    $("gp"+i).innerHTML = i===lead?`<b style="color:var(--accent)">LEADS</b>`:`gap <b>+${Math.abs(gap).toFixed(1)} s</b>`; });
+  $("gapVal").textContent=gap.toFixed(1)+" s"; $("gapVal").style.color=DATA.color;
+  if(S.v==="C"){ const a=$("arcLayer"); a.innerHTML="";
+    el("polyline",{points:pathBetween(ps[1],ps[0]),fill:"none",stroke:DATA.color,"stroke-width":10,"stroke-linecap":"round","stroke-linejoin":"round",opacity:.55},a);
+    const sv=$("spark"), ser=sv._ser, lap=Math.min(S.n,ps[1]), k=Math.floor(lap), pts=[];
+    for(let i=0;i<=k;i++) pts.push([sv._X(i),sv._Y(ser[i])]);
+    const cur=k<S.n ? ser[k]+(ser[k+1]-ser[k])*(lap-k) : ser[S.n]; pts.push([sv._X(lap),sv._Y(cur)]);
+    $("sparkLive").setAttribute("points",pts.map(q=>q.join(",")).join(" "));
+    $("sparkDot").setAttribute("cx",sv._X(lap)); $("sparkDot").setAttribute("cy",sv._Y(cur)); }
+  $("scrub").value = T/endT();
+}
+let last=null;
+function tick(ts){ if(!S.playing){last=null;return;} if(last!==null) S.T=Math.min(endT(),S.T+(ts-last)/1000*S.rate); last=ts;
+  render(); if(S.T>=endT()){ S.playing=false; $("play").textContent="Play"; return; } requestAnimationFrame(tick); }
+function reset(){ S.T=0; S.playing=false; $("play").textContent="Play"; setup(); }
+$("play").onclick=()=>{ if(S.T>=endT()) S.T=0; S.playing=!S.playing; $("play").textContent=S.playing?"Pause":"Play"; if(S.playing) requestAnimationFrame(tick); };
+$("reset").onclick=reset;
+$("scrub").oninput=e=>{ S.T=+e.target.value*endT(); render(); };
+document.querySelectorAll(".view").forEach(b=>b.onclick=()=>{S.v=b.dataset.v; reset();});
+document.querySelectorAll(".rate").forEach(b=>b.onclick=()=>{S.rate=+b.dataset.r; document.querySelectorAll(".rate").forEach(x=>x.classList.toggle("on",x===b));});
+$("title").textContent = `Stint replay · ${DATA.race} · ${DATA.compound}`;
+$("baseLap").textContent = `Base lap ${DATA.base.toFixed(3)} s (car ${DATA.driver}, lap ${DATA.lap})`;
+setup();
+</script>
+</body></html>

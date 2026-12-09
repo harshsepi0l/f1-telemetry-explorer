@@ -34,6 +34,7 @@ with st.expander("New to F1 data? Key terms"):
 VIEW_W, VIEW_H, PAD = 800, 440, 40                      # track map coordinate space
 ROOT = Path(__file__).parent
 RACE_HTML = ROOT / "race.html"                          # animated race view + speed chart (HTML/JS)
+STINT_HTML = ROOT / "stint.html"                        # modeled stint replay on the race track
 CACHE_DIR = ROOT / "f1_cache"                           # parsed qualifying files shipped with the repo
 
 
@@ -204,6 +205,31 @@ def race_curves(race):
     return curves
 
 
+STINT_LAPS = [15, 25, 35]
+GAP_MAX = 45  # sparkline top in seconds, above the largest modeled gap in any race
+
+
+@st.cache_data
+def stint_payload(race, compound):
+    # lap k of a stint = base lap + wear at tire age k, with wear measured from age 1 on the fitted curve
+    _, curve = race_curves(race)[compound]
+    max_age = int(curve.tyre_age.max())
+    options = sorted({min(n, max_age) for n in STINT_LAPS})
+    ages = np.arange(1, options[-1] + 1)
+    wear = np.interp(ages, curve.tyre_age, curve.time_s) - np.interp(1, curve.tyre_age, curve.time_s)
+
+    pts, ref = race_data.load_track(race)
+    xy = make_projector(pts.rename(columns={"x": "X", "y": "Y"}))(pts.x, pts.y)
+    return {
+        "race": TRACKS[race], "compound": compound, "color": COMPOUND_COLORS[compound],
+        "driver": ref["driver"], "lap": ref["lap"], "base": ref["duration"],
+        "laps": rounded(ref["duration"] + wear, 4),
+        "lapOptions": options, "defaultLaps": min(25, options[-1]), "gapMax": GAP_MAX,
+        "track": {"t": rounded(np.r_[pts.t / ref["duration"], 1], 5),
+                  "x": rounded(np.r_[xy[:, 0], xy[0, 0]], 1), "y": rounded(np.r_[xy[:, 1], xy[0, 1]], 1)},
+    }
+
+
 def tire_tab():
     st.write("How much slower does a lap get as the tires wear? Lap time against tire age from OpenF1 lap data "
              "for six 2025 races, with the fuel effect removed.")
@@ -228,6 +254,12 @@ def tire_tab():
     tire, fuel = split.loc[race, "tire s/lap"], split.loc[race, "fuel s/lap"]
     st.write(f"Across all compounds at {TRACKS[race]}, a lap gets about {tire:.3f} s slower per lap of tire age "
              f"once fuel burn (about {-fuel:.3f} s faster per lap) is removed.")
+
+    st.subheader("Watch the wear on track")
+    st.write(f"A {compound} car runs a stint on worn tires against the same car on lap-1 tires, with each lap "
+             "slowed by the fitted curve above. Press Play or drag the bar.")
+    components.html(STINT_HTML.read_text().replace("__DATA__", json.dumps(stint_payload(race, compound))),
+                    height=830)
 
     st.subheader("Tire wear by track")
     table = pd.DataFrame({
