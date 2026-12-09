@@ -35,7 +35,7 @@ VIEW_W, VIEW_H, PAD = 800, 440, 40                      # track map coordinate s
 ROOT = Path(__file__).parent
 RACE_HTML = ROOT / "race.html"                          # animated race view + speed chart (HTML/JS)
 STINT_HTML = ROOT / "stint.html"                        # modeled stint replay on the race track
-ASSETS_JS = ROOT / "track_assets.js"                    # track and car drawing shared by both pages
+ASSETS_JS = [ROOT / "track_assets.js", ROOT / "speed_chart.js"]  # drawing code shared by both pages
 CACHE_DIR = ROOT / "f1_cache"                           # parsed qualifying files shipped with the repo
 
 
@@ -58,7 +58,8 @@ def load_corners(_session):
 
 def page(html, payload):
     # fill a page template with the shared drawing code and its data
-    return html.read_text().replace("__ASSETS__", ASSETS_JS.read_text()).replace("__DATA__", json.dumps(payload))
+    assets = "\n".join(js.read_text() for js in ASSETS_JS)
+    return html.read_text().replace("__ASSETS__", assets).replace("__DATA__", json.dumps(payload))
 
 
 def team_color(res):
@@ -215,6 +216,40 @@ def race_curves(race):
     return curves
 
 
+def lap_clock(seconds):
+    return f"{int(seconds // 60)}:{seconds % 60:06.3f}"
+
+
+def laps_old(age):
+    return f"{age} lap{'s' if age != 1 else ''} old"
+
+
+def speed_traces(race, compound, colors):
+    # the stint's freshest and most worn recorded laps, shaped like race.html's drivers for the shared speed chart
+    results = load_session().results.set_index("DriverNumber")
+    traces, laps = [], []
+    for (lap, tel), color, dashed in zip(race_data.load_speed(race, compound.upper()), colors, [True, False]):
+        traces.append({"code": f"AGE {lap.tyre_age}", "color": color, "dashed": dashed,
+                       "tel": {"t": rounded(tel.t, 3), "pct": rounded(tel.pct, 3), "speed": rounded(tel.speed, 1),
+                               "throttle": rounded(tel.throttle, 1), "gear": [int(g) for g in tel.n_gear],
+                               "drs": [int(d >= 10) for d in tel.drs]}})
+        laps.append(lap)
+    fresh, worn = laps
+    driver = int(fresh.driver_number)
+    who = f"car {driver} {results.loc[str(driver), 'Abbreviation']}"
+    burned = int(worn.lap_number - fresh.lap_number)
+    fuel = -load_split().loc[race, "fuel s/lap"] * burned
+    label = (f"Two recorded laps from one {compound} stint of {who}. Dashed is lap {fresh.lap_number} on tires "
+             f"{laps_old(fresh.tyre_age)} ({lap_clock(fresh.lap_duration)}), solid is lap {worn.lap_number} on tires "
+             f"{laps_old(worn.tyre_age)} ({lap_clock(worn.lap_duration)}). By lap {worn.lap_number} the car has burned "
+             f"{burned} more laps of fuel, worth about {fuel:.1f} s of lap time by the fitted fuel effect, so the gap "
+             "between the lines is tire wear and fuel burn together, and a single lap can also carry traffic or a "
+             "tow. The dots follow the two cars above.")
+    if driver != race_data.TRACK_DRIVER:
+        label = f"Car {race_data.TRACK_DRIVER} ran no {compound} stint here, so these are {who}'s laps. " + label
+    return {"drivers": traces, "label": label}
+
+
 STINT_LAPS = [15, 25, 35]
 GAP_MAX = 45  # sparkline top in seconds, above the largest modeled gap in any race
 
@@ -235,18 +270,21 @@ def stint_payload(race, compound):
     i = np.arange(len(dist))
     lo, hi = np.clip(i - 3, 0, len(i) - 1), np.clip(i + 3, 0, len(i) - 1)
     speed = (dist[hi] - dist[lo]) / (pts.t.to_numpy()[hi] - pts.t.to_numpy()[lo]) * 3.6
+    lap_len = dist[-1] + np.hypot(pts.x.iloc[0] - pts.x.iloc[-1], pts.y.iloc[0] - pts.y.iloc[-1]) / 10
     # the modeled car wears its real team livery, looked up the same way as in the qualifying race view
     res = load_session().results.set_index("DriverNumber").loc[str(ref["driver"])]
+    colors = [lighten(team_color(res), 0.45), team_color(res)]
     return {
         "race": TRACKS[race], "compound": compound, "color": COMPOUND_COLORS[compound],
         "code": res["Abbreviation"], "team": res["TeamName"],
-        "teamColor": team_color(res), "teamColor2": lighten(team_color(res), 0.45),
+        "teamColor": colors[1], "teamColor2": colors[0],
         "driver": ref["driver"], "lap": ref["lap"], "base": ref["duration"],
         "laps": rounded(ref["duration"] + wear, 4),
         "lapOptions": options, "defaultLaps": min(25, options[-1]), "gapMax": GAP_MAX,
         "track": {"t": rounded(np.r_[pts.t / ref["duration"], 1], 5),
                   "x": rounded(np.r_[xy[:, 0], xy[0, 0]], 1), "y": rounded(np.r_[xy[:, 1], xy[0, 1]], 1),
-                  "speed": rounded(np.r_[speed, speed[0]], 1)},
+                  "speed": rounded(np.r_[speed, speed[0]], 1), "pct": rounded(np.r_[dist, lap_len] / lap_len * 100, 3)},
+        "speed": speed_traces(race, compound, colors),
     }
 
 
@@ -278,7 +316,7 @@ def tire_tab():
     st.subheader("Watch the wear on track")
     st.write(f"A {compound} car runs a stint on worn tires against the same car on lap-1 tires, with each lap "
              "slowed by the fitted curve above. Press Play or drag the bar.")
-    components.html(page(STINT_HTML, stint_payload(race, compound)), height=800)
+    components.html(page(STINT_HTML, stint_payload(race, compound)), height=1150)
 
     st.subheader("Tire wear by track")
     table = pd.DataFrame({

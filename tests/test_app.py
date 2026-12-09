@@ -107,8 +107,31 @@ def test_stint_options_stay_inside_the_curve():
 
 def test_both_views_draw_with_the_shared_assets():
     at = run_app()
-    assets = (Path(APP).parent / "track_assets.js").read_text()
+    root = Path(APP).parent
+    track, chart = (root / "track_assets.js").read_text(), (root / "speed_chart.js").read_text()
     for tab in at.tabs:
         html = tab.get("iframe")[0].proto.srcdoc
-        assert assets in html
-        assert "__ASSETS__" not in html and "const LIVERIES" not in html.replace(assets, "")
+        assert track in html and chart in html
+        own = html.replace(track, "").replace(chart, "")
+        assert "__ASSETS__" not in html
+        assert "const LIVERIES" not in own and "function drawChart" not in own and "function seg" not in own
+        assert "speedChart(" in own
+
+
+def test_stint_speed_chart_gets_two_recorded_laps():
+    at = run_app()
+    for race, compound, laps in [("bahrain", "Medium", (36, 57)), ("bahrain", "Hard", (29, 57))]:
+        at.tabs[1].selectbox[0].set_value(race).run()
+        at.tabs[1].selectbox[1].set_value(compound).run()
+        assert not at.exception
+        data = stint_data(at)
+        fresh, worn = data["speed"]["drivers"]
+        for trace in (fresh, worn):
+            tel = trace["tel"]
+            assert len({len(v) for v in tel.values()}) == 1 and len(tel["pct"]) > 200
+            assert np.all(np.diff(tel["pct"]) >= 0) and 0 <= tel["pct"][0] < 2 and 98 < tel["pct"][-1] <= 100
+            assert 250 < max(tel["speed"]) < 360 and min(tel["speed"]) > 40
+        assert int(fresh["code"].split()[1]) < int(worn["code"].split()[1])
+        assert f"lap {laps[0]} on tires" in data["speed"]["label"] and f"lap {laps[1]} on tires" in data["speed"]["label"]
+        assert data["track"]["pct"][0] == 0 and data["track"]["pct"][-1] == 100
+    assert data["speed"]["label"].startswith("Car 81 ran no Hard stint here, so these are car 31 OCO's laps.")

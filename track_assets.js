@@ -1,4 +1,4 @@
-// Track and car drawing shared by race.html and stint.html. app.py inlines this file into both pages.
+// Interpolation, track and car drawing shared by race.html and stint.html. app.py inlines this file into both pages.
 const NS = "http://www.w3.org/2000/svg";
 const CAR_SCALE = 1.15;
 const TRACK_W = 22; // wide enough for two cars side by side
@@ -9,6 +9,32 @@ function el(tag, attrs, parent) {
   for (const k in attrs) e.setAttribute(k, attrs[k]);
   if (parent) parent.appendChild(e);
   return e;
+}
+
+// ---------- interpolation ----------
+function seg(ts, t) {  // largest i with ts[i] <= t, clamped so i+1 exists
+  let lo = 0, hi = ts.length - 2;
+  if (t <= ts[0]) return 0;
+  if (t >= ts[hi]) return hi;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (ts[m] <= t) lo = m; else hi = m - 1; }
+  return lo;
+}
+function lerp(ts, vs, t) {
+  const n = ts.length;
+  if (t <= ts[0]) return vs[0];
+  if (t >= ts[n - 1]) return vs[n - 1];
+  const i = seg(ts, t), u = (t - ts[i]) / ((ts[i + 1] - ts[i]) || 1);
+  return vs[i] + (vs[i + 1] - vs[i]) * u;
+}
+function cr(p0, p1, p2, p3, u) {  // Catmull-Rom: smooth curve through the GPS samples
+  return 0.5 * (2 * p1 + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (-p0 + 3 * p1 - 3 * p2 + p3) * u * u * u);
+}
+function posAt(P, t) {
+  const ts = P.t, n = ts.length;
+  t = Math.min(Math.max(t, ts[0]), ts[n - 1]);
+  const i = seg(ts, t), u = (t - ts[i]) / ((ts[i + 1] - ts[i]) || 1);
+  const a = Math.max(i - 1, 0), d = Math.min(i + 2, n - 1);
+  return [cr(P.x[a], P.x[i], P.x[i + 1], P.x[d], u), cr(P.y[a], P.y[i], P.y[i + 1], P.y[d], u)];
 }
 
 // ---------- track ----------

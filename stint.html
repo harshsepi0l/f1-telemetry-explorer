@@ -59,8 +59,10 @@
     <div class="gapbig mono"><span>Time lost to wear</span><b id="gapVal">0.0 s</b></div>
   </div>
   <div class="readouts" id="readouts"></div>
+  <div class="chartwrap"></div>
+  <div class="desc" id="speedLabel"></div>
   <svg id="spark" class="spark" viewBox="0 0 900 150" preserveAspectRatio="none"></svg>
-  <div class="note mono">Modeled from the fitted tire curve, not a recorded race.</div>
+  <div class="note mono">The replay and gap are modeled from the fitted tire curve. The speed chart is two recorded laps.</div>
 </div>
 
 <script>
@@ -72,25 +74,9 @@ const S = {v:"C", n:DATA.defaultLaps, rate:60, T:0, playing:false};
 const $ = id => document.getElementById(id);
 
 // ---------- track position (same smoothing as the qualifying race view) ----------
-function seg(ts, t) {
-  let lo = 0, hi = ts.length - 2;
-  if (t <= ts[0]) return 0;
-  if (t >= ts[hi]) return hi;
-  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (ts[m] <= t) lo = m; else hi = m - 1; }
-  return lo;
-}
-function cr(p0, p1, p2, p3, u) {
-  return 0.5 * (2 * p1 + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (-p0 + 3 * p1 - 3 * p2 + p3) * u * u * u);
-}
-function posAt(P, t) {
-  const ts = P.t, n = ts.length;
-  t = Math.min(Math.max(t, ts[0]), ts[n - 1]);
-  const i = seg(ts, t), u = (t - ts[i]) / ((ts[i + 1] - ts[i]) || 1);
-  const a = Math.max(i - 1, 0), d = Math.min(i + 2, n - 1);
-  return [cr(P.x[a], P.x[i], P.x[i + 1], P.x[d], u), cr(P.y[a], P.y[i], P.y[i + 1], P.y[d], u)];
-}
 function xyAt(f){ return posAt(DATA.track, ((f%1)+1)%1); }
 function headingAt(f){ const p=xyAt(f-0.004), q=xyAt(f+0.004); return Math.atan2(q[1]-p[1], q[0]-p[0])*180/Math.PI; }
+function lapPct(p){ return lerp(DATA.track.t, DATA.track.pct, p>=S.n ? 1 : ((p%1)+1)%1); }
 function speedAt(f){ const t=DATA.track, g=((f%1)+1)%1, i=seg(t.t,g), u=(g-t.t[i])/((t.t[i+1]-t.t[i])||1); return t.speed[i]+(t.speed[i+1]-t.speed[i])*u; }
 
 // ---------- stint model ----------
@@ -171,6 +157,7 @@ function render(){
   $("sparkLive").setAttribute("points",pts.map(q=>q.join(",")).join(" "));
   $("sparkDot").setAttribute("cx",sv._X(lap)); $("sparkDot").setAttribute("cy",sv._Y(cur));
   $("scrub").value = T/endT();
+  updateChart(ps.map((p,i)=>{ const pct=lapPct(p), tel=DATA.speed.drivers[i].tel; return {pct, speed:lerp(tel.pct, tel.speed, pct)}; }));
 }
 let last=null;
 function tick(ts){ if(!S.playing){last=null;return;} if(last!==null) S.T=Math.min(endT(),S.T+(ts-last)/1000*S.rate); last=ts;
@@ -185,6 +172,12 @@ $("title").textContent = `Stint replay · ${DATA.race} · ${DATA.compound}`;
 $("baseLap").textContent = `Base lap ${DATA.base.toFixed(3)} s (car ${DATA.driver} ${DATA.code}, ${DATA.team}, lap ${DATA.lap})`;
 drawTrack($("map"), $("trackLayer"), DATA.track.x.map((x,i)=>[x, DATA.track.y[i]]));
 drawStartLine($("trackLayer"), xyAt(0), headingAt(0)+90);
+// clicking the chart jumps to when the worn car reaches that point of its current lap
+const updateChart = speedChart(document.querySelector(".chartwrap"), DATA.speed.drivers, [], [], pct=>{
+  const k=Math.min(S.n-1, Math.floor(prog(cars[1],S.T)));
+  S.T=timeAt(cars[1], k+lerp(DATA.track.pct, DATA.track.t, pct)); render();
+});
+$("speedLabel").textContent = DATA.speed.label;
 setup();
 </script>
 </body></html>

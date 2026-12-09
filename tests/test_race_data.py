@@ -57,6 +57,21 @@ def test_every_race_has_a_reference_lap_outline():
         assert ref["driver"] == 81
 
 
+def test_every_curve_compound_has_a_fresh_and_a_worn_lap_from_one_stint():
+    for race in race_data.RACES:
+        df = race_data.clean(race).set_index(["driver", "lap_number"])
+        for compound in race_data.curve_compounds(race):
+            (fresh, a), (worn, b) = race_data.load_speed(race, compound)
+            rows = df.loc[[(fresh.driver_number, fresh.lap_number), (worn.driver_number, worn.lap_number)]]
+            assert (rows.drop_reason == "").all() and (rows.compound == compound).all()
+            assert rows.stint.nunique() == 1
+            stint = df[(df.stint == rows.stint.iloc[0]) & (df.drop_reason == "")]
+            assert (fresh.tyre_age, worn.tyre_age) == (stint.tyre_age.min(), stint.tyre_age.max())
+            for lap, tel in [(fresh, a), (worn, b)]:
+                assert tel.t.is_monotonic_increasing and tel.t.max() <= lap.lap_duration
+                assert tel.pct.is_monotonic_increasing and tel.pct.iloc[-1] <= 100
+
+
 def test_reference_lap_is_the_median_lap():
     assert race_data.load_track("bahrain")[1] == {"driver": 81, "lap": 2, "duration": 97.492}
     assert race_data.load_track("monza")[1] == {"driver": 81, "lap": 30, "duration": 82.92}

@@ -1,15 +1,19 @@
-"""Download raw OpenF1 laps, stints, pit stops and one reference lap of car positions for the six 2025 races."""
+"""Download raw OpenF1 laps, stints, pit stops, one reference lap of car positions and the car data of a fresh and a
+worn lap per compound for the six 2025 races."""
 import os
 import time
 import urllib.request
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 RACES = {"monza": 9912, "bahrain": 10014, "barcelona": 9971,
          "spielberg": 9955, "hungary": 9928, "zandvoort": 9920}
 ENDPOINTS = {"laps": "laps", "stints": "stints", "pit": "pits"}
 TRACK_DRIVER = 81
+MIN_STINTS = 8  # a compound needs this many kept stints for a tire curve
+COMPOUNDS = ["SOFT", "MEDIUM", "HARD"]
 DATA_DIR = Path(__file__).resolve().parent / "data" / "races"
 
 
@@ -35,6 +39,7 @@ def fetch(race):
     for endpoint, name in ENDPOINTS.items():
         download(f"https://api.openf1.org/v1/{endpoint}?session_key={RACES[race]}&csv=true", path(race, name))
     fetch_track(race)
+    fetch_speed(race)
 
 
 def reference_lap(race):
@@ -46,13 +51,60 @@ def reference_lap(race):
     return raw[(raw.driver_number == TRACK_DRIVER) & (raw.lap_number == lap_number)].iloc[0]
 
 
-def fetch_track(race):
-    lap = reference_lap(race)
+def lap_url(race, endpoint, lap):
     start = pd.Timestamp(lap.date_start).tz_localize(None)
     end = start + pd.Timedelta(seconds=lap.lap_duration)
-    url = (f"https://api.openf1.org/v1/location?session_key={RACES[race]}&driver_number={TRACK_DRIVER}"
-           f"&date>={start.isoformat()}&date<={end.isoformat()}&csv=true")
-    download(url, path(race, "track"))
+    return (f"https://api.openf1.org/v1/{endpoint}?session_key={RACES[race]}&driver_number={lap.driver_number}"
+            f"&date>={start.isoformat()}&date<={end.isoformat()}&csv=true")
+
+
+def fetch_track(race):
+    download(lap_url(race, "location", reference_lap(race)), path(race, "track"))
+
+
+def curve_compounds(race):
+    df = clean(race)
+    stints = df[kept(df)].groupby("compound").stint.nunique()
+    return [c for c in COMPOUNDS if stints.get(c, 0) >= MIN_STINTS]
+
+
+def speed_laps(race, compound):
+    """Raw rows of the lowest and highest tire age kept laps in one stint on this compound: TRACK_DRIVER's longest
+    kept stint, or the longest kept stint of any driver when TRACK_DRIVER has none of 8 or more laps."""
+    df = clean(race)
+    laps = df[kept(df) & (df.compound == compound)]
+    sizes = laps.groupby("stint").size()
+    own = sizes[sizes.index.str.startswith(f"{TRACK_DRIVER}_")]
+    stint = own.idxmax() if len(own) and own.max() >= 8 else sizes.idxmax()
+    picked = laps[laps.stint == stint].sort_values("tyre_age").iloc[[0, -1]]
+    raw = load_raw(race)[0].set_index(["driver_number", "lap_number"])
+    rows = raw.loc[list(zip(picked.driver, picked.lap_number))].reset_index()
+    return rows.assign(tyre_age=picked.tyre_age.astype(int).to_numpy())
+
+
+def speed_path(race, lap):
+    return path(race, f"car_{lap.driver_number}_{lap.lap_number}")
+
+
+def fetch_speed(race):
+    for compound in curve_compounds(race):
+        for _, lap in speed_laps(race, compound).iterrows():
+            download(lap_url(race, "car_data", lap), speed_path(race, lap))
+
+
+def load_speed(race, compound):
+    """(lap row, car data) for the fresh and the worn lap, with t in seconds from the lap start and pct of the lap
+    distance from integrated speed (as FastF1's add_distance does), measured from the timing line at both ends."""
+    out = []
+    for _, lap in speed_laps(race, compound).iterrows():
+        tel = pd.read_csv(speed_path(race, lap))
+        t = (pd.to_datetime(tel.date, format="ISO8601") - pd.Timestamp(lap.date_start)).dt.total_seconds()
+        tel = tel.assign(t=t)[(t >= 0) & (t <= lap.lap_duration)].drop_duplicates("t").reset_index(drop=True)
+        v, t = tel.speed.to_numpy() / 3.6, tel.t.to_numpy()
+        dist = v[0] * t[0] + np.r_[0, np.cumsum(v[1:] * np.diff(t))]
+        total = dist[-1] + v[-1] * (lap.lap_duration - t[-1])
+        out.append((lap, tel.assign(pct=dist / total * 100)))
+    return out
 
 
 def load_track(race):
