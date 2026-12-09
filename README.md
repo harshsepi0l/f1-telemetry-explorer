@@ -26,7 +26,7 @@ Formula 1 broadcasts show who was fastest, but rarely where on the lap or why. T
 | `f1_cache/2025/` | Parsed 2025 Italian GP qualifying cache, so `analysis.ipynb` does not have to call the F1 API |
 | `analysis.ipynb` | Main analysis notebook: data loading, variable audit, data-quality checks, the two analytical questions, and the lap-alignment check |
 | `f1_analysis.py` | Helper functions used by the analysis notebook |
-| `tire_degradation.ipynb` | Tire-degradation notebook: cleaning counts, tire curves, per-track tire and fuel terms, model comparison, paired fresh vs worn corner losses with the closure check and the 14 combinations against the model, and the duel selection. Runs offline from the committed data |
+| `tire_degradation.ipynb` | Tire-degradation notebook: cleaning counts, tire curves, per-track tire and fuel terms, model comparison, paired fresh vs worn corner losses with the closure check and the 14 combinations against the model, seed noise over 20 splits, corner window width, the throttle-on shift after slow corners, and the duel selection. Runs offline from the committed data |
 | `requirements.txt` | Python dependencies. FastF1 is pinned to 3.8.3 so it matches that cache |
 | `AI_USE_DISCLOSURE.md` | AI-use disclosure |
 
