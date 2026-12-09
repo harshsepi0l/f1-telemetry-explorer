@@ -12,10 +12,12 @@ Formula 1 broadcasts show who was fastest, but rarely where on the lap or why. T
 
 The midterm version of this project compared two drivers' fastest qualifying laps at the 2025 Italian GP. The final version keeps that race view and extends it to race stints and tire wear.
 
-**What the app does:** four tabs. The tire-degradation evidence is in `tire_degradation.ipynb`.
+**What the app does:** four tabs. The evidence is in `speed_analysis.ipynb` and `tire_degradation.ipynb`.
 
-- **Duels** (opens first): ten curated duels across the six races in the two-driver race view. A tire-age control swaps the cars' laps: Qualifying (the grid-setting laps), or Early, Mid and Late stint race laps with both drivers on the same compound at the same tire age. Each state gives the clock gap, the fuel-corrected gap, seconds per corner window (they add up to the lap gap) and a wear chart with both laps circled on each driver's per-stint fits.
-- **Data & preparation**, **Analysis & modeling**, **Limitations**: sources, cleaning, model results (held-out stints, leave one race out) and the four failure cases.
+- **Duels** (opens first): ten curated duels across the six races in the two-driver race view. A tire-age control swaps the cars' laps: Qualifying (the grid-setting laps), or a replay of the shared race stint opened at its Early, Mid or Late tire age, with the speed chart and the tire wear chart following the cars and one sentence on the gap.
+- **Data & preparation**: sources, cleaning, and how the ten duels and their laps were chosen.
+- **Analysis & modeling**, two sections. **Speed analysis** (opens first): six qualifying sessions, top speed vs corner speed against lap time per track with 95% intervals, each driver's gap to pole split into corner windows and straights, a six-track summary, and any two drivers corner by corner. **Tire degradation**: tire curves, tire and fuel per lap, held-out model comparison, corner losses with 95% intervals and Holm, the model against the paired intervals, and each duel's race wear.
+- **Limitations**: the four failure cases and what the data can't separate.
 
 ## Repository Contents
 
@@ -32,8 +34,8 @@ The midterm version of this project compared two drivers' fastest qualifying lap
 | `tests/` | pytest suite for the data, models, views and app (`pip install -r requirements-dev.txt`, then `pytest -q`) |
 | `data/races/`, `data/views/` | Small committed race summaries, the paired-stint data and the Duels data |
 | `pipeline/` | Scripts that rebuild `data/views/` from OpenF1 (raw cache in `data/raw/`, not committed) |
-| `f1_cache/2025/` | Parsed 2025 Italian GP qualifying cache, so `analysis.ipynb` does not have to call the F1 API |
-| `analysis.ipynb` | Main analysis notebook: data loading, variable audit, data-quality checks, the two analytical questions, and the lap-alignment check |
+| `f1_cache/2025/` | Parsed 2025 Italian GP qualifying cache, so `speed_analysis.ipynb` does not have to call the F1 API |
+| `speed_analysis.ipynb` | Speed analysis notebook: the midterm Monza analysis (data loading, variable audit, data-quality checks, the two analytical questions, the lap-alignment check), extended to six 2025 qualifying sessions: grid-setting laps, pole vs P2 and any-pair corner and straight splits, six-track correlations with 95% intervals, a two-speed regression, the corner windows' share of the grid spread, each driver's gap to pole, and the midterm vs six-race comparison |
 | `f1_analysis.py` | Helper functions used by the analysis notebook |
 | `tire_degradation.ipynb` | Tire-degradation notebook: cleaning counts, tire curves, per-track tire and fuel terms, model comparison, paired fresh vs worn corner losses with the closure check and the 14 combinations against the model, seed noise over 20 splits, corner window width, the throttle-on shift after slow corners, and the duel selection. Runs offline from the committed data |
 | `requirements.txt` | Python dependencies. FastF1 is pinned to 3.8.3 so it matches that cache |
@@ -45,7 +47,7 @@ The midterm version of this project compared two drivers' fastest qualifying lap
 
 - [OpenF1](https://openf1.org/) (free, no login): race laps, stints, pit stops, race control, results, car data (speed, throttle, gear, DRS) and positions for six dry 2025 races: Monza, Bahrain, Barcelona, Spielberg, Hungary and Zandvoort, plus their qualifying sessions.
 - Corner numbers and positions from the MultiViewer circuit API, the same source FastF1 uses for circuit info.
-- [FastF1](https://docs.fastf1.dev/) 3.8.3 for the midterm 2025 Italian GP qualifying session used by `analysis.ipynb`.
+- [FastF1](https://docs.fastf1.dev/) 3.8.3 for the midterm 2025 Italian GP qualifying session used by the midterm part of `speed_analysis.ipynb`.
 
 **Observation units:** for the tire model, one row is one lap of one driver in a race, with lap time, compound, tire age, lap number and a drop reason. For the corner analysis, one observation is a pair of laps from the same tire set, one early and one late in the stint. For the Duels view, one observation is a telemetry sample (about 3.7 per second) from one lap.
 
@@ -53,7 +55,7 @@ The midterm version of this project compared two drivers' fastest qualifying lap
 
 ### Data Access
 
-You don't need to download anything by hand, and no API key is required. The app and `tire_degradation.ipynb` read only committed files in `data/` and `results/`. `analysis.ipynb` reads the parsed qualifying files in `f1_cache/2025/`.
+You don't need to download anything by hand, and no API key is required. The app and `tire_degradation.ipynb` read only committed files in `data/` and `results/`. `speed_analysis.ipynb` reads the parsed qualifying files in `f1_cache/2025/` and the committed `data/views/quali_speed.csv` and `quali_segments.csv`.
 
 - The F1 live-timing site often blocks cloud servers. That is why the parsed cache is in the repo.
 - Only the local HTTP cache (`f1_cache/*.sqlite`) is gitignored. FastF1 rebuilds it if it needs to.
@@ -69,6 +71,7 @@ python pipeline/fetch_quali.py                      # qualifying laps, car data,
 python pipeline/compute.py                          # seconds per corner, closure, pole ceiling
 python pipeline/candidates.py && python pipeline/lap_quality.py && python pipeline/select_duels.py
 python pipeline/build_duels.py && python pipeline/build_views.py
+python pipeline/speed.py                            # six-race grid-setting laps: quali_speed.csv, quali_segments.csv
 ```
 
 Downloads are cached in `data/raw/` and skipped when present. Requests send a generic User-Agent, wait 0.4 s apart and wait out HTTP 429. With the cache in place the rebuild matches the committed files byte for byte.
@@ -97,7 +100,7 @@ The app opens at `http://localhost:8501`. Run the commands above from inside `f1
 
 The page opens on the Duels tab.
 
-To reproduce the analysis, stay in the same folder and run `jupyter notebook analysis.ipynb`, then run all cells. It loads the qualifying session from `f1_cache/2025/`. If it says `No cached data found` or `Failed to load`:
+To reproduce the analysis, stay in the same folder and run `jupyter notebook speed_analysis.ipynb`, then run all cells. It loads the qualifying session from `f1_cache/2025/`. If it says `No cached data found` or `Failed to load`:
 
 - You started Jupyter from a different folder, or `f1_cache/2025/` did not come down with the clone.
 - Do not replace `f1_cache/` with an empty folder. That makes FastF1 try the F1 website, which often fails.
@@ -124,4 +127,4 @@ The Limitations tab lists these with the numbers behind them.
 - **Fuel and tire age move together.** Both change every lap. The fuel term is estimated from lap number, so it absorbs anything else that changes over a race (track grip, engine modes).
 - **Duel stint replay positions.** Each lap runs at its official lap time, but within a lap a car follows that driver's nearest recorded lap, not that lap's own GPS. Laps under the safety car, pit laps and laps with broken car data are skipped.
 - **Descriptive, not causal.** Driver, car and tire effects are not separated. Teammate duels share a car, which helps, but traffic and strategy still differ.
-- **Midterm notebook.** `analysis.ipynb` covers one qualifying session (2025 Italian GP) with one lap per driver and its own limitations.
+- **Speed analysis is an association.** About 20 grid-setting laps per track (15 at Zandvoort after the lap-quality filter), and teammates share a car, so the correlations are not causal and the laps are not independent. The midterm part of `speed_analysis.ipynb` covers one qualifying session (2025 Italian GP) with FastF1.
