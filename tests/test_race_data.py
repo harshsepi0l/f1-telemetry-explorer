@@ -27,3 +27,22 @@ def test_fetch_skips_existing_files(monkeypatch):
 
     monkeypatch.setattr(urllib.request, "urlopen", no_network)
     race_data.fetch("monza")
+
+
+def test_kept_laps_and_stints_match_homework():
+    for race, expected in [("monza", (910, 37)), ("bahrain", (970, 61))]:
+        kept = race_data.clean(race).query("drop_reason == ''")
+        assert (len(kept), kept.stint.nunique()) == expected
+
+
+def test_one_row_per_raw_lap_with_known_reason():
+    df = race_data.clean("monza")
+    assert len(df) == 976
+    assert not df.duplicated(["driver", "lap_number"]).any()
+    assert set(df.drop_reason) <= {""} | set(race_data.DROP_RULES)
+
+
+def test_rel_time_only_on_kept_laps():
+    df = race_data.clean("monza")
+    assert (df.rel_time.isna() == (df.drop_reason != "")).all()
+    assert df.groupby("driver").rel_time.mean().abs().max() < 1e-9

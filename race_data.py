@@ -37,6 +37,58 @@ def load_raw(race):
     return tuple(pd.read_csv(path(race, name)) for name in ENDPOINTS.values())
 
 
+def kept(df):
+    return df.drop_reason == ""
+
+
+def slow(df):
+    median = df.lap_duration.where(kept(df)).groupby(df.driver_number).transform("median")
+    return ~(df.lap_duration < 1.03 * median)
+
+
+DROP_RULES = {
+    "no_stint": lambda df: df.stint_number.isna(),
+    "lap_1": lambda df: ~(df.lap_number > 1),
+    "pit_out": lambda df: df.is_pit_out_lap != False,
+    "pit_in": lambda df: df.in_pits,
+    "no_time": lambda df: df.lap_duration.isna(),
+    "slow": slow,
+}
+
+
+def clean(race):
+    laps, stints, pits = load_raw(race)
+    df = laps.merge(stints[["driver_number", "stint_number", "lap_start", "lap_end", "compound", "tyre_age_at_start"]],
+                    on="driver_number")
+    df = df[(df.lap_number >= df.lap_start) & (df.lap_number <= df.lap_end)]
+    df = df.drop_duplicates(["driver_number", "lap_number"])
+    df = laps.merge(df[["driver_number", "lap_number", "stint_number", "lap_start", "compound", "tyre_age_at_start"]],
+                    on=["driver_number", "lap_number"], how="left")
+    df["in_pits"] = df.set_index(["driver_number", "lap_number"]).index.isin(
+        pits.set_index(["driver_number", "lap_number"]).index)
+    df["drop_reason"] = ""
+    for reason, rule in DROP_RULES.items():
+        df.loc[kept(df) & rule(df), "drop_reason"] = reason
+    lap_time = df.lap_duration.where(kept(df))
+    stint_number = df.stint_number.astype("Int64")
+    return pd.DataFrame({
+        "race": race,
+        "driver": df.driver_number,
+        "lap_number": df.lap_number,
+        "lap_time_s": df.lap_duration,
+        "compound": df.compound,
+        "stint_number": stint_number,
+        "stint": (df.driver_number.astype(str) + "_" + stint_number.astype(str)).where(stint_number.notna()),
+        "tyre_age": df.tyre_age_at_start + df.lap_number - df.lap_start,
+        "rel_time": lap_time - lap_time.groupby(df.driver_number).transform("mean"),
+        "drop_reason": df.drop_reason,
+    })
+
+
+def clean_all():
+    return pd.concat([clean(race) for race in RACES], ignore_index=True)
+
+
 if __name__ == "__main__":
     rows = []
     for race, key in RACES.items():
