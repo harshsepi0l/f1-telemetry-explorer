@@ -2,8 +2,10 @@
 // speedChart(wrap, drivers, corners, zones, onJump, opts) fills wrap with the chart and returns update(states).
 // drivers: [{code, color, dashed, live, tel: {t, pct, speed, throttle, gear, drs}}], corners: [{name, pct}],
 // zones: [{n, pct: [[from, to]]}], onJump(pct) runs on a click, states: [{pct, speed}] per driver.
-// opts overrides SPEED_AXIS to plot another series: tel[opts.x] against tel[opts.y] on 0..xMax, with the y axis
+// opts overrides SPEED_AXIS to plot another series: tel[opts.x] against tel[opts.y] on xMin..xMax, with the y axis
 // fixed to yRange while zoomed out. A live driver draws faint and dashed, plus a solid line up to its dot.
+// A points driver also marks each sample. A passive driver is a thin reference line with no dot, hover or state,
+// listed after the drivers that have states. update.redraw() redraws after a driver's tel is swapped.
 const DRS_GREEN = "#22c55e";
 const SPEED_CHART_CSS = `
   .chartwrap { margin-top:14px; position:relative; }
@@ -16,7 +18,7 @@ const SPEED_CHART_CSS = `
   .chart { width:100%; height:230px; display:block; cursor:crosshair; }
 `;
 const SPEED_AXIS = {
-  title: "Speed around the lap", x: "pct", y: "speed", xMax: 100, unit: " km/h", yRange: null, yPad: 2, yMinSpan: 10,
+  title: "Speed around the lap", x: "pct", y: "speed", xMin: 0, xMax: 100, unit: " km/h", yRange: null, yPad: 2, yMinSpan: 10,
   xLabel: p => +p.toFixed(1) + "%",
   tipHead: p => `${p.toFixed(1)}% of lap`,
   tipRow: (T, p, k, v) => `<b style="color:#eee">${v.toFixed(0)}</b> km/h · ${lerp(T.pct, T.throttle, p).toFixed(0)}% thr · ` +
@@ -42,7 +44,7 @@ function speedChart(wrap, drivers, corners, zones, onJump, opts) {
   const chart = wrap.querySelector("#chart");
   const M = { l: 40, r: 12, t: 10, b: 24 };
   let CW = 800, CH = 230, chartDots = [], hoverLine, hoverDots = [], lastStates = null;
-  let vx0 = 0, vx1 = o.xMax, yLo = 0, yHi = 400;
+  let vx0 = o.xMin, vx1 = o.xMax, yLo = 0, yHi = 400;
   const cx = p => M.l + (p - vx0) / (vx1 - vx0) * (CW - M.l - M.r);
   const cy = v => M.t + (1 - (v - yLo) / (yHi - yLo)) * (CH - M.t - M.b);
   const inView = p => p >= vx0 && p <= vx1;
@@ -50,7 +52,7 @@ function speedChart(wrap, drivers, corners, zones, onJump, opts) {
 
   function fitY() {
     let lo = Infinity, hi = -Infinity;
-    if (o.yRange && vx0 <= 0 && vx1 >= o.xMax) {
+    if (o.yRange && vx0 <= o.xMin && vx1 >= o.xMax) {
       [yLo, yHi] = o.yRange;
       return niceStep(yHi - yLo, 6);
     }
@@ -101,10 +103,14 @@ function speedChart(wrap, drivers, corners, zones, onJump, opts) {
     drivers.forEach(dr => {
       const pts = dr.tel[o.x].map((p, i) => [p, i]).filter(([p]) => p >= vx0 - 2 && p <= vx1 + 2)
         .map(([p, i]) => cx(p).toFixed(1) + "," + cy(dr.tel[o.y][i]).toFixed(1)).join(" ");
-      el("polyline", { points: pts, fill: "none", stroke: dr.color, "stroke-width": 1.6, opacity: dr.live ? 0.35 : 0.85, "stroke-linejoin": "round",
-                       ...(dr.dashed ? { "stroke-dasharray": "6 4" } : {}) }, plot);
+      el("polyline", { points: pts, fill: "none", stroke: dr.color, "stroke-width": dr.passive ? 1.2 : 1.6,
+                       opacity: dr.live ? 0.35 : dr.passive ? 0.7 : 0.85, "stroke-linejoin": "round",
+                       ...(dr.dashed ? { "stroke-dasharray": dr.passive ? "2 3" : "6 4" } : {}) }, plot);
+      if (dr.points) dr.tel[o.x].forEach((p, i) => inView(p) &&
+        el("circle", { cx: cx(p), cy: cy(dr.tel[o.y][i]), r: 3, fill: dr.color, opacity: 0.75 }, plot));
     });
     chartDots = drivers.map(dr => {
+      if (dr.passive) return null;
       const live = dr.live ? el("polyline", { fill: "none", stroke: dr.color, "stroke-width": 2.4, "stroke-linejoin": "round" }, plot) : null;
       const guide = el("line", { y1: M.t, y2: CH - M.b, stroke: dr.color, "stroke-opacity": 0.35, "stroke-dasharray": "3 4" }, plot);
       const dot = el("circle", { r: 5.5, fill: dr.color, stroke: "#fff", "stroke-width": 1.5,
@@ -112,14 +118,15 @@ function speedChart(wrap, drivers, corners, zones, onJump, opts) {
       return { guide, dot, live };
     });
     hoverLine = el("line", { y1: M.t, y2: CH - M.b, stroke: "#c9ccd2", "stroke-width": 1, opacity: 0.6, style: "display:none" }, chart);
-    hoverDots = drivers.map(dr => el("circle", { r: 4, fill: "#101216", stroke: dr.color, "stroke-width": 2, style: "display:none" }, plot));
-    wrap.querySelector("#zoomReset").style.visibility = vx0 > 0 || vx1 < o.xMax ? "visible" : "hidden";
+    hoverDots = drivers.map(dr => dr.passive ? null :
+      el("circle", { r: 4, fill: "#101216", stroke: dr.color, "stroke-width": 2, style: "display:none" }, plot));
+    wrap.querySelector("#zoomReset").style.visibility = vx0 > o.xMin || vx1 < o.xMax ? "visible" : "hidden";
     if (lastStates) update(lastStates);
   }
 
   function setView(a, b) {
-    const span = Math.min(o.xMax, Math.max(o.xMax * 0.02, b - a));  // never zoom in tighter than 2% of the axis
-    a = Math.min(Math.max(a, 0), o.xMax - span);
+    const full = o.xMax - o.xMin, span = Math.min(full, Math.max(full * 0.02, b - a));  // never tighter than 2% of the axis
+    a = Math.min(Math.max(a, o.xMin), o.xMax - span);
     vx0 = a; vx1 = a + span;
     drawChart();
   }
@@ -135,12 +142,12 @@ function speedChart(wrap, drivers, corners, zones, onJump, opts) {
   };
   function hideHover() {
     tip.style.display = "none"; hoverLine.style.display = "none";
-    hoverDots.forEach(d => d.style.display = "none");
+    hoverDots.forEach(d => d && (d.style.display = "none"));
   }
   function showHover(e) {
     const p = pctFromEvent(e), X = cx(p);
     hoverLine.setAttribute("x1", X); hoverLine.setAttribute("x2", X); hoverLine.style.display = "";
-    const rows = drivers.map((dr, i) => {
+    const rows = drivers.filter(dr => !dr.passive).map((dr, i) => {
       const T = dr.tel, k = Math.min(seg(T[o.x], p) + 1, T[o.x].length - 1), v = lerp(T[o.x], T[o.y], p);
       hoverDots[i].setAttribute("cx", X); hoverDots[i].setAttribute("cy", cy(v)); hoverDots[i].style.display = "";
       return `<div class="row"><b style="color:${dr.color}">${dr.code}</b><span>${o.tipRow(T, p, k, v)}</span></div>`;
@@ -164,7 +171,7 @@ function speedChart(wrap, drivers, corners, zones, onJump, opts) {
     if (drag && e.buttons === 1) {
       const dx = e.clientX - drag.x;
       if (Math.abs(dx) > 3) drag.moved = true;
-      if (drag.moved && (drag.v0 > 0 || drag.v1 < o.xMax)) {
+      if (drag.moved && (drag.v0 > o.xMin || drag.v1 < o.xMax)) {
         chart.style.cursor = "grabbing";
         const r = chart.getBoundingClientRect();
         const dp = dx / r.width * CW / (CW - M.l - M.r) * (drag.v1 - drag.v0);
@@ -182,8 +189,8 @@ function speedChart(wrap, drivers, corners, zones, onJump, opts) {
     setView(p - (p - vx0) * f, p + (vx1 - p) * f);
     showHover(e);
   }, { passive: false });
-  chart.addEventListener("dblclick", () => setView(0, o.xMax));
-  wrap.querySelector("#zoomReset").onclick = () => setView(0, o.xMax);
+  chart.addEventListener("dblclick", () => setView(o.xMin, o.xMax));
+  wrap.querySelector("#zoomReset").onclick = () => setView(o.xMin, o.xMax);
   chart.addEventListener("click", e => {
     // jump to that point of the lap (not after a drag)
     if (drag && drag.moved) { drag = null; return; }
@@ -194,6 +201,7 @@ function speedChart(wrap, drivers, corners, zones, onJump, opts) {
   function update(states) {  // move each driver's dot to its { pct, speed } (keys opts.x, opts.y)
     lastStates = states;
     chartDots.forEach((cd, i) => {
+      if (!cd) return;
       const s = states[i], vis = inView(s[o.x]) ? "" : "none";
       cd.dot.style.display = vis; cd.guide.style.display = vis;
       const X = cx(s[o.x]), Y = cy(s[o.y]);
@@ -205,5 +213,6 @@ function speedChart(wrap, drivers, corners, zones, onJump, opts) {
       cd.guide.setAttribute("x1", X.toFixed(1)); cd.guide.setAttribute("x2", X.toFixed(1));
     });
   }
+  update.redraw = drawChart;
   return update;
 }
