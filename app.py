@@ -695,8 +695,8 @@ def home_findings():
         f"**Tires.** A lap gets {slow['tire s/lap']:.3f} s ({views.TRACK_NAMES[slow.race]}) to "
         f"{fast['tire s/lap']:.3f} s ({views.TRACK_NAMES[fast.race]}) slower for each lap of tire age, while burning "
         f"fuel makes each lap {-split['fuel s/lap'].max():.3f} to {-split['fuel s/lap'].min():.3f} s faster. A "
-        f"straight-line model beats the compound-average baseline at {beats} tracks, and curved models beat it at "
-        f"{curved}, so there is no evidence the loss speeds up late in a stint.",
+        f"straight-line model beats the compound-average baseline at {beats} tracks, and a curved model beats the "
+        f"straight line at only {curved}, so there is no evidence the loss speeds up late in a stint.",
         f"**Where worn tires cost time.** Comparing the same tire set fresh and worn, almost all of the loss is in the "
         f"corners: at Bahrain on Mediums, {bahrain['corner_sum_raw']:.2f} of the {bahrain['lap_loss_raw']:.2f} s clock "
         f"loss comes in the corner windows. The model's prediction falls inside the paired interval in {inside} of "
