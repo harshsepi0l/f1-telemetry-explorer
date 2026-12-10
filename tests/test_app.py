@@ -80,7 +80,8 @@ def test_tire_age_states_open_the_stint_replay_at_their_age():
         assert data["stint"]["start"] == age
         assert [[L["age"] for L in d["run"]] for d in data["drivers"]] == [list(range(1, 17))] * 2
         text = " ".join(m.value for m in at.tabs[DUELS].markdown)
-        assert text.startswith("Over the 16 shared laps") and "VER finishes the stint 41.978 s ahead" in text
+        assert text.startswith("The two cars were never on track together.") and "Over the 16 shared laps" in text
+        assert "VER finishes the stint 41.978 s ahead" in text
         assert "With fuel removed, VER is 26.266 s faster over the stint." in text
 
 
