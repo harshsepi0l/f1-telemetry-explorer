@@ -185,3 +185,13 @@ def test_stint_replay_runs_kept_laps_of_the_shared_stint(duel):
         st = views.duel_state(duel, state)
         step = next(s for s in r["steps"] if s["age"] == st["age"])
         assert step["lap"] == [d["lap"] for d in st["drivers"]]
+
+
+def test_replay_marks_the_stop_right_after_the_run():
+    pits = {d["id"]: views.duel_payload(d, "late")["stint"]["pits"] for d in views.duels()}
+    ver, hul = pits["barcelona-ver-hul"]
+    assert ver == {"lap": 47, "age": 17, "next": True, "stop": 2.4, "lane": 21.8, "compound": "SOFT"}
+    assert hul["next"] is False and hul["age"] == 35          # stays out past the replay: no garage visit
+    assert pits["hungary-lec-nor"] == [None, None]            # both run to the flag
+    assert sorted(i for i, p in pits.items() if any(x and x["next"] for x in p)) == [
+        "barcelona-alb-sai", "barcelona-ver-hul", "spielberg-rus-gas", "zandvoort-nor-tsu"]
