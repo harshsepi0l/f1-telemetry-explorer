@@ -142,6 +142,22 @@ def test_stint_replay_payload_runs_the_replay_laps(duel, state):
         assert w["fit"]["time"][1] - w["fit"]["time"][0] == pytest.approx(w["slope"] * (hi + 1 - lo), abs=0.01)
 
 
+@pytest.mark.parametrize("duel,state", [(d, s) for d, s in STATES if s != "quali"],
+                         ids=lambda x: x if isinstance(x, str) else x["id"])
+def test_stint_laps_join_into_one_paged_speed_axis(duel, state):
+    # race.html plots lap k of the run at k * 100 + % of lap from the recorded lap it is drawn from, so every
+    # lap's trace has to cover the lap once, in order, for the chart to page laps 1..N without overlaps
+    data = views.duel_payload(duel, state)
+    for dr in data["drivers"]:
+        x = [k * 100 + p for k, L in enumerate(dr["run"]) for p in dr["refs"][L["ref"]]["tel"]["pct"]]
+        assert all(b > a for a, b in zip(x, x[1:]))
+        assert 0 <= x[0] < 2 and len(dr["run"]) * 100 - 2 < x[-1] <= len(dr["run"]) * 100
+        for ref in dr["refs"]:
+            n = len(ref["tel"]["pct"])
+            assert all(len(ref["tel"][k]) == n for k in ("speed", "throttle", "gear"))
+            assert len(ref["tel"]["drs"]) in (0, n)
+
+
 @pytest.mark.parametrize("duel", views.duels(), ids=lambda d: d["id"])
 def test_stint_replay_runs_kept_laps_of_the_shared_stint(duel):
     r = duel["replay"]

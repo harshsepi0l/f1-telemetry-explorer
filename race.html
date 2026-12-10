@@ -143,14 +143,34 @@ const cars = drivers.map((dr, k) => {
 });
 
 // ---------- speed chart ----------
-// clicking the chart jumps the clock to when driver 1 reached that point of the lap
-const updateChart = speedChart(document.querySelector(".chartwrap"), drivers, DATA.corners || [], zones, p => {
-  if (STINT) {  // that point of the lap driver 1 is on now
-    const { ref, k } = onLap(drivers[0], t);
-    t = drivers[0].start[k] + lerp(ref.tel.pct, ref.tel.t, p) / ref.lap * drivers[0].run[k].time;
+// A stint plots laps 1..N end to end (x = lap index * 100 + % of lap): each lap is the recorded lap the car follows
+// on it (onLap's ref), drawn up to the car as it drives, and the window pages along with the cars.
+const N = STINT ? drivers[0].run.length : 1;
+const lapTel = dr => {
+  const T = { pct: [], speed: [], throttle: [], gear: [], drs: [] };
+  dr.run.forEach((L, k) => {
+    const R = dr.refs[L.ref].tel;
+    R.pct.forEach((p, i) => {
+      T.pct.push(k * 100 + p); T.speed.push(R.speed[i]); T.throttle.push(R.throttle[i]); T.gear.push(R.gear[i]);
+      if (R.drs.length) T.drs.push(R.drs[i]);
+    });
+  });
+  return T;
+};
+const lapPct = p => `Lap ${Math.min(Math.floor(p / 100), N - 1) + 1} · ${(p - Math.min(Math.floor(p / 100), N - 1) * 100).toFixed(1)}%`;
+const updateChart = speedChart(document.querySelector(".chartwrap"),
+  STINT ? drivers.map(dr => ({ code: dr.code, color: dr.color, dashed: dr.dashed, live: true, tel: lapTel(dr) })) : drivers,
+  DATA.corners || [], zones, p => {
+  if (STINT) {  // that point of that lap, on driver 1's clock
+    const k = Math.min(Math.floor(p / 100), N - 1), { ref } = onLap(drivers[0], drivers[0].start[k]);
+    t = drivers[0].start[k] + lerp(ref.tel.pct, ref.tel.t, p - k * 100) / ref.lap * drivers[0].run[k].time;
+    followCharts();
   } else t = lerp(drivers[0].tel.pct, drivers[0].tel.t, p);
   snapHeadings();
-});
+}, STINT ? { title: "Speed, lap by lap", xMax: N * 100, page: 100, window: 120, ahead: 0.1, repeat: 100, reveal: 0,
+             pageLabel: i => `Lap ${i + 1} of ${N}`, tipHead: p => lapPct(p) + " of lap",
+             xLabel: p => (p >= N * 100 ? "End" : p % 100 ? (p % 100) + "%" : `Lap ${p / 100 + 1}`) } : {});
+function followCharts() { updateChart.follow(); if (updateWear) updateWear.follow(); }
 
 // ---------- stint replay: lap counter, jump buttons, tire wear chart ----------
 let updateWear = null, lapLine = null, speedNote = null;
@@ -159,7 +179,7 @@ if (STINT) {
   const ctl = document.querySelector(".controls");
   ctl.insertAdjacentHTML("beforeend", `<span class="tiny mono" style="margin:0 2px 0 8px;">Jump</span>` +
     STINT.jumps.map(([name, age]) => `<button class="jump" data-age="${age}">${name} ${age}</button>`).join(""));
-  ctl.querySelectorAll(".jump").forEach(b => b.onclick = () => { t = stepStart(+b.dataset.age); snapHeadings(); });
+  ctl.querySelectorAll(".jump").forEach(b => b.onclick = () => { t = stepStart(+b.dataset.age); snapHeadings(); followCharts(); });
   ctl.insertAdjacentHTML("afterend", `<div class="status mono" id="lapLine" style="margin-top:0;color:var(--accent)"></div>`);
   lapLine = document.getElementById("lapLine");
   const skipped = STINT.skipped.length ? " Skipped, not clean laps: " + STINT.skipped.map(s => `age ${s.age} (${s.text})`).join(", ") + "." : "";
@@ -177,13 +197,14 @@ if (STINT) {
     tel: { age: dr.run.map(L => L.age), time: dr.run.map(L => L.corr) } }));
   STINT.wear.forEach((w, i) => series.push({ code: drivers[i].code, color: drivers[i].color, passive: true, tel: w.fit },
                                            { code: "model", color: "#9aa0aa", passive: true, dashed: true, tel: w.model }));
-  updateWear = speedChart(wrap, series, [], [], age => { t = stepStart(Math.floor(age)); snapHeadings(); }, {
+  updateWear = speedChart(wrap, series, [], [], age => { t = stepStart(Math.floor(age)); snapHeadings(); followCharts(); }, {
     title: "Tire wear · lap time with fuel removed", x: "age", y: "time", xMin: lo,
+    page: 1, window: 8, ahead: 0.25, reveal: 1, pageLabel: i => `Age ${i}`,
     xMax: hi + 1, unit: " s", yPad: 0.2, yMinSpan: 1, xLabel: a => String(+a.toFixed(1)),
     tipHead: a => `Tire age ${a.toFixed(1)} laps`, tipRow: (T, p, k, v) => `<b style="color:#eee">${v.toFixed(3)}</b> s`,
   });
   wrap.insertAdjacentHTML("beforeend", `<div class="tiny">x: tire age (laps). Dots: each driver's tire age right now (laps done on this set) ` +
-    `on their line of fuel-corrected lap times; small marks are the laps, thin solid lines each driver's fit over the ` +
+    `on their line of fuel-corrected lap times; small marks are the laps, each shown once it is driven, thin solid lines each driver's fit over the ` +
     `stint, gray dotted the ${DATA.place} race model (${STINT.model.toFixed(3)} s per lap). Click to jump to that lap.</div>`);
 }
 
@@ -221,13 +242,13 @@ scrub.max = maxT.toFixed(2);
 // the charts size their SVG from the column width, so redraw them when the frame (and the column) resizes
 addEventListener("resize", () => { updateChart.redraw(); if (updateWear) updateWear.redraw(); });
 function snapHeadings() { cars.forEach(c => c.ang = null); }
-playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? "Pause" : "Play"; };
-document.getElementById("reset").onclick = () => { t = 0; snapHeadings(); };
+playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? "Pause" : "Play"; if (STINT && playing) followCharts(); };
+document.getElementById("reset").onclick = () => { t = 0; snapHeadings(); if (STINT) followCharts(); };
 document.querySelectorAll(".rate").forEach(b => b.onclick = () => {
   rate = +b.dataset.r;
   document.querySelectorAll(".rate").forEach(x => x.classList.toggle("on", x === b));
 });
-scrub.addEventListener("input", () => { scrubbing = true; t = +scrub.value; snapHeadings(); });
+scrub.addEventListener("input", () => { scrubbing = true; t = +scrub.value; snapHeadings(); if (STINT) followCharts(); });
 scrub.addEventListener("change", () => { scrubbing = false; });
 // ---------- render ----------
 function render(dt) {
@@ -255,7 +276,6 @@ function render(dt) {
     if (STINT) {
       const L = dr.run[k];
       c.info.textContent = `Tire age ${(L.age + f).toFixed(1)} · race lap ${L.lap} in ${fmtLap(L.time)} · path from lap ${ref.race_lap}`;
-      if (dr.tel !== ref.tel) { dr.tel = ref.tel; updateChart.redraw(); }
       return { pct, speed, prog: k * 100 + pct, age: L.age + f, time: lerp(dr.run.map(R => R.age), dr.run.map(R => R.corr), L.age + f), k };
     }
     return { pct, speed };
@@ -266,7 +286,7 @@ function render(dt) {
   const order = prog(states[0]) >= prog(states[1]) ? [1, 0] : [0, 1];
   if (carLayer.lastChild !== cars[order[1]].wrap) order.forEach(i => carLayer.appendChild(cars[i].wrap));
 
-  updateChart(states);
+  updateChart(STINT ? states.map(s => ({ pct: s.prog, speed: s.speed })) : states);
 
   document.getElementById("clock").textContent = Math.min(t, maxT).toFixed(1) + " s";
   if (!scrubbing) scrub.value = Math.min(t, maxT).toFixed(2);
@@ -277,7 +297,7 @@ function render(dt) {
     updateWear(states);
     lapLine.textContent = `Lap ${Math.max(...states.map(s => s.k)) + 1} of ${a.run.length} · ${STINT.compound} · ` +
       `${a.code} age ${states[0].age.toFixed(1)} · ${b.code} age ${states[1].age.toFixed(1)}`;
-    speedNote.textContent = "Speed chart: the recorded laps the cars are drawn from now, " +
+    speedNote.textContent = "Speed chart: each lap is the recorded lap that car follows on it; now " +
       cars.map(c => `${c.dr.code} race lap ${onLap(c.dr, t).ref.race_lap} (age ${onLap(c.dr, t).ref.age})`).join(", ") + ".";
   }
   if (STINT && t < Math.min(a.lap, b.lap)) {
