@@ -159,7 +159,7 @@ const lapTel = dr => {
 };
 const lapPct = p => `Lap ${Math.min(Math.floor(p / 100), N - 1) + 1} · ${(p - Math.min(Math.floor(p / 100), N - 1) * 100).toFixed(1)}%`;
 const updateChart = speedChart(document.querySelector(".chartwrap"),
-  STINT ? drivers.map(dr => ({ code: dr.code, color: dr.color, dashed: dr.dashed, live: true, tel: lapTel(dr) })) : drivers,
+  STINT ? drivers.map(dr => ({ code: dr.code, color: dr.color, dashed: dr.dashed, tel: lapTel(dr) })) : drivers,
   DATA.corners || [], zones, p => {
   if (STINT) {  // that point of that lap, on driver 1's clock
     const k = Math.min(Math.floor(p / 100), N - 1), { ref } = onLap(drivers[0], drivers[0].start[k]);
@@ -167,7 +167,7 @@ const updateChart = speedChart(document.querySelector(".chartwrap"),
     followCharts();
   } else t = lerp(drivers[0].tel.pct, drivers[0].tel.t, p);
   snapHeadings();
-}, STINT ? { title: "Speed, lap by lap", xMax: N * 100, page: 100, window: 120, ahead: 0.1, repeat: 100, reveal: 0,
+}, STINT ? { title: "Speed, lap by lap", xMax: N * 100, page: 100, window: 120, ahead: 0.1, repeat: 100,
              pageLabel: i => `Lap ${i + 1} of ${N}`, tipHead: p => lapPct(p) + " of lap",
              xLabel: p => (p >= N * 100 ? "End" : p % 100 ? (p % 100) + "%" : `Lap ${p / 100 + 1}`) } : {});
 function followCharts() { updateChart.follow(); if (updateWear) updateWear.follow(); }
@@ -193,18 +193,18 @@ if (STINT) {
   wrap.className = "chartwrap";
   document.querySelector(".charts").appendChild(wrap);
   const [lo, hi] = STINT.range;
-  const series = drivers.map(dr => ({ code: dr.code, color: dr.color, dashed: dr.dashed, live: true, points: true,
+  const series = drivers.map(dr => ({ code: dr.code, color: dr.color, dashed: dr.dashed, points: true,
     tel: { age: dr.run.map(L => L.age), time: dr.run.map(L => L.corr) } }));
   STINT.wear.forEach((w, i) => series.push({ code: drivers[i].code, color: drivers[i].color, passive: true, tel: w.fit },
                                            { code: "model", color: "#9aa0aa", passive: true, dashed: true, tel: w.model }));
   updateWear = speedChart(wrap, series, [], [], age => { t = stepStart(Math.floor(age)); snapHeadings(); followCharts(); }, {
     title: "Tire wear · lap time with fuel removed", x: "age", y: "time", xMin: lo,
-    page: 1, window: 8, ahead: 0.25, reveal: 1, pageLabel: i => `Age ${i}`,
+    page: 1, window: 8, ahead: 0.25, pageLabel: i => `Age ${i}`,
     xMax: hi + 1, unit: " s", yPad: 0.2, yMinSpan: 1, xLabel: a => String(+a.toFixed(1)),
     tipHead: a => `Tire age ${a.toFixed(1)} laps`, tipRow: (T, p, k, v) => `<b style="color:#eee">${v.toFixed(3)}</b> s`,
   });
   wrap.insertAdjacentHTML("beforeend", `<div class="tiny">x: tire age (laps). Dots: each driver's tire age right now (laps done on this set) ` +
-    `on their line of fuel-corrected lap times; small marks are the laps, each shown once it is driven, thin solid lines each driver's fit over the ` +
+    `on their line of fuel-corrected lap times; small marks are the laps, faint until driven, thin solid lines each driver's fit over the ` +
     `stint, gray dotted the ${DATA.place} race model (${STINT.model.toFixed(3)} s per lap). Click to jump to that lap.</div>`);
 }
 

@@ -1,17 +1,17 @@
 // Speed around the lap chart used twice by race.html (lap speed and tire wear). app.py inlines this file into the page.
 // speedChart(wrap, drivers, corners, zones, onJump, opts) fills wrap with the chart and returns update(states).
-// drivers: [{code, color, dashed, live, tel: {t, pct, speed, throttle, gear, drs}}], corners: [{name, pct}],
+// drivers: [{code, color, dashed, tel: {t, pct, speed, throttle, gear, drs}}], corners: [{name, pct}],
 // zones: [{n, pct: [[from, to]]}], onJump(pct) runs on a click, states: [{pct, speed}] per driver.
 // opts overrides SPEED_AXIS to plot another series: tel[opts.x] against tel[opts.y] on xMin..xMax, with the y axis
-// fixed to yRange while zoomed out. A live driver draws faint and dashed, plus a solid line up to its dot.
-// A points driver also marks each sample. A passive driver is a thin reference line with no dot, hover or state,
-// listed after the drivers that have states. update.redraw() redraws after a driver's tel is swapped.
+// fixed to yRange while zoomed out. Each driver's whole line draws faint and the dot paints it solid up to where it
+// is, so going back shrinks the solid part. A points driver also marks each sample, faint until its dot passes it.
+// A passive driver is a thin reference line with no dot, hover or state, listed after the drivers that have states.
+// update.redraw() redraws after a driver's tel is swapped.
 // Paged mode (opts.page = x units per page) shows opts.window units at a time with a ◀ page ▶ Follow pager: the view
 // follows the leading dot (opts.ahead of the window left in front of it) until the viewer pages, scrolls or drags,
 // and update.follow() resumes it. opts.repeat repeats corners and DRS bands every that many units (one per lap).
-// opts.reveal hides what has not happened yet: live drivers draw only up to their dot, and a point shows once
-// the dot is opts.reveal units past it.
 const DRS_GREEN = "#22c55e";
+const FAINT = 0.28;  // opacity of a line, or a point, its dot has not reached yet
 const SPEED_CHART_CSS = `
   .chartwrap { margin-top:14px; position:relative; }
   .tip { position:absolute; pointer-events:none; display:none; z-index:5; min-width:170px;
@@ -53,10 +53,11 @@ function speedChart(wrap, drivers, corners, zones, onJump, opts) {
   let CW = 800, CH = 230, chartDots = [], hoverLine, hoverDots = [], lastStates = null;
   let vx0 = o.xMin, vx1 = o.xMax, yLo = 0, yHi = 400, following = !!o.page, marks = [];
   if (o.page) vx1 = Math.min(o.xMax, o.xMin + o.window);
-  const reveal = o.reveal != null;
   const cx = p => M.l + (p - vx0) / (vx1 - vx0) * (CW - M.l - M.r);
   const cy = v => M.t + (1 - (v - yLo) / (yHi - yLo)) * (CH - M.t - M.b);
   const inView = p => p >= vx0 && p <= vx1;
+  const xy = (p, v) => cx(p).toFixed(1) + "," + cy(v).toFixed(1);
+  const line = (T, i0, i1) => { const pts = []; for (let i = i0; i <= i1; i++) pts.push(xy(T[o.x][i], T[o.y][i])); return pts.join(" "); };
   const niceStep = (span, target) => [0.5, 1, 2, 5, 10, 20, 25, 50, 100].find(s => span / s <= target) || 100;
 
   function fitY() {
@@ -120,29 +121,26 @@ function speedChart(wrap, drivers, corners, zones, onJump, opts) {
                      "font-weight": 700 }, plot).textContent = "DRS " + z.n;
       });
     });
-    const pad = o.page ? (vx1 - vx0) * 0.02 : 2;
     marks = [];
-    drivers.forEach((dr, d) => {
+    const spans = drivers.map((dr, d) => {  // [first, last] sample index drawn: the view plus one sample each side
       if (dr.points) dr.tel[o.x].forEach((p, i) => inView(p) &&
-        marks.push({ d, p, c: el("circle", { cx: cx(p), cy: cy(dr.tel[o.y][i]), r: 3, fill: dr.color, opacity: 0.75 }) }));
-      if (dr.live && reveal) return;  // drawn up to its dot by update()
-      const pts = dr.tel[o.x].map((p, i) => [p, i]).filter(([p]) => p >= vx0 - pad && p <= vx1 + pad)
-        .map(([p, i]) => cx(p).toFixed(1) + "," + cy(dr.tel[o.y][i]).toFixed(1)).join(" ");
-      el("polyline", { points: pts, fill: "none", stroke: dr.color, "stroke-width": dr.passive ? 1.2 : 1.6,
-                       opacity: dr.live ? 0.35 : dr.passive ? 0.7 : 0.85, "stroke-linejoin": "round",
+        marks.push({ d, p, c: el("circle", { cx: cx(p), cy: cy(dr.tel[o.y][i]), r: 3, fill: dr.color, opacity: dr.passive ? 0.75 : FAINT }) }));
+      const X = dr.tel[o.x], i0 = seg(X, vx0), i1 = seg(X, vx1) + 1;
+      el("polyline", { points: line(dr.tel, i0, i1), fill: "none", stroke: dr.color, "stroke-width": dr.passive ? 1.2 : 1.6,
+                       opacity: dr.passive ? 0.7 : FAINT, "stroke-linejoin": "round",
                        ...(dr.dashed ? { "stroke-dasharray": dr.passive ? "2 3" : "6 4" } : {}) }, plot);
+      return [i0, i1];
     });
     marks.forEach(m => plot.appendChild(m.c));
-    chartDots = drivers.map(dr => {
+    chartDots = drivers.map((dr, d) => {
       if (dr.passive) return null;
-      const live = !dr.live ? null : reveal ?  // revealed: drawn like a full line, up to the dot
-        el("polyline", { fill: "none", stroke: dr.color, "stroke-width": 1.6, opacity: 0.85, "stroke-linejoin": "round",
-                         ...(dr.dashed ? { "stroke-dasharray": "6 4" } : {}) }, plot) :
-        el("polyline", { fill: "none", stroke: dr.color, "stroke-width": 2.4, "stroke-linejoin": "round" }, plot);
+      // the solid copy of the line, painted up to the dot by update()
+      const paint = el("polyline", { fill: "none", stroke: dr.color, "stroke-width": 1.6, opacity: 0.85, "stroke-linejoin": "round",
+                                     ...(dr.dashed ? { "stroke-dasharray": "6 4" } : {}) }, plot);
       const guide = el("line", { y1: M.t, y2: CH - M.b, stroke: dr.color, "stroke-opacity": 0.35, "stroke-dasharray": "3 4" }, plot);
       const dot = el("circle", { r: 5.5, fill: dr.color, stroke: "#fff", "stroke-width": 1.5,
                                  style: `filter:drop-shadow(0 0 5px ${dr.color})` }, plot);
-      return { guide, dot, live };
+      return { guide, dot, paint, span: spans[d] };
     });
     hoverLine = el("line", { y1: M.t, y2: CH - M.b, stroke: "#c9ccd2", "stroke-width": 1, opacity: 0.6, style: "display:none" }, chart);
     hoverDots = drivers.map(dr => dr.passive ? null :
@@ -193,7 +191,6 @@ function speedChart(wrap, drivers, corners, zones, onJump, opts) {
     const p = pctFromEvent(e), X = cx(p);
     hoverLine.setAttribute("x1", X); hoverLine.setAttribute("x2", X); hoverLine.style.display = "";
     const rows = drivers.filter(dr => !dr.passive).map((dr, i) => {
-      if (reveal && lastStates && p > lastStates[i][o.x]) { hoverDots[i].style.display = "none"; return ""; }  // not driven yet
       const T = dr.tel, k = Math.min(seg(T[o.x], p) + 1, T[o.x].length - 1), v = lerp(T[o.x], T[o.y], p);
       hoverDots[i].setAttribute("cx", X); hoverDots[i].setAttribute("cy", cy(v)); hoverDots[i].style.display = "";
       return `<div class="row"><b style="color:${dr.color}">${dr.code}</b><span>${o.tipRow(T, p, k, v)}</span></div>`;
@@ -257,17 +254,18 @@ function speedChart(wrap, drivers, corners, zones, onJump, opts) {
       if (Math.abs(a - vx0) * (CW - M.l - M.r) / w > 0.5 || Math.abs(vx1 - vx0 - w) > 1e-9) return setView(a, a + w);
       showPager();
     }
-    marks.forEach(m => m.c.style.display = !reveal || states[m.d][o.x] >= m.p + o.reveal ? "" : "none");
+    marks.forEach(m => !drivers[m.d].passive && m.c.setAttribute("opacity", states[m.d][o.x] >= m.p ? 0.75 : FAINT));
     chartDots.forEach((cd, i) => {
       if (!cd) return;
       const s = states[i], vis = inView(s[o.x]) ? "" : "none";
       cd.dot.style.display = vis; cd.guide.style.display = vis;
       const X = cx(s[o.x]), Y = cy(s[o.y]);
-      if (cd.live) {
-        const T = drivers[i].tel, j0 = reveal ? seg(T[o.x], vx0) : 0, j1 = seg(T[o.x], s[o.x]) + 1;
-        const done = T[o.x].slice(j0, j1 + 1).map((p, j) => [p, T[o.y][j0 + j]]).filter(([p]) => p < s[o.x]);
-        cd.live.setAttribute("points", [...done, [s[o.x], s[o.y]]].map(([p, v]) => cx(p).toFixed(1) + "," + cy(v).toFixed(1)).join(" "));
-      }
+      // the faint line's own samples up to the dot, then the line at the dot's x, so the solid part ends on the dot
+      const T = drivers[i].tel, [i0, i1] = cd.span, p = s[o.x];
+      let j = i0;
+      while (j <= i1 && T[o.x][j] < p) j++;
+      const end = j <= i1 && j > i0 ? " " + xy(p, lerp(T[o.x], T[o.y], p)) : "";
+      cd.paint.setAttribute("points", line(T, i0, j - 1) + end);
       cd.dot.setAttribute("cx", X.toFixed(1)); cd.dot.setAttribute("cy", Y.toFixed(1));
       cd.guide.setAttribute("x1", X.toFixed(1)); cd.guide.setAttribute("x2", X.toFixed(1));
     });
