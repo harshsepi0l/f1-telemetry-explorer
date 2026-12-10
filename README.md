@@ -1,20 +1,23 @@
 # F1 Telemetry Explorer: Comparing Driver and Car Performance
 
-A Streamlit app that follows one story through six dry 2025 races: tire age lowers corner speed, lower corner speed costs seconds in each corner, and those seconds add up to the lap time.
+A Streamlit app that asks where an F1 lap is won and what worn tires cost, using car telemetry from six dry 2025 races: Bahrain, Barcelona, Spielberg, Hungary, Zandvoort and Monza.
 
 ## Project Purpose
 
 Formula 1 broadcasts show who was fastest, but rarely where on the lap or why. This project is for F1 fans and students who want to look past lap times but don't know how to work with raw car data.
 
-**Primary question:** How much time does a driver lose per lap as tires age, how does that differ by compound and track, and does the loss speed up late in a stint?
+**The three questions:**
 
-**Follow-up question (the Duels tab):** For two real drivers, where on the lap does the gap come from in qualifying, and how does it change as both run the same tires through a race stint?
+1. **Speed (qualifying, the midterm question extended to six tracks):** Where on the lap is qualifying time won: top speed on the straights, or speed carried through the corners?
+2. **Tires (race):** How much time does a driver lose per lap as tires age, how does that differ by compound and track, and does the loss speed up late in a stint?
+3. **Duels (both):** For two real drivers, where on the lap does the gap come from in qualifying, and how does it change as both run the same tires through a race stint?
 
-The midterm version of this project compared two drivers' fastest qualifying laps at the 2025 Italian GP. The final version keeps that race view and extends it to race stints and tire wear.
+**From the midterm to the final:** the midterm used one session, the 2025 Italian GP qualifying from FastF1: Verstappen vs Norris for pole, then top speed vs corner speed across the grid. The final adds six dry races from OpenF1 with race laps, stints, pit stops and car data; grid-setting laps with corner windows timed on each lap's own clock and per-track confidence intervals; a tire model compared with a baseline, polynomial and RBF models on held-out stints and unseen races; fresh vs worn laps of the same tire set with bootstrap intervals and a Holm correction; and ten curated duels replayed through qualifying and a shared race stint, with pit stops.
 
-**What the app does:** four tabs. The evidence is in `speed_analysis.ipynb` and `tire_degradation.ipynb`.
+**What the app does:** five tabs. The evidence is in `speed_analysis.ipynb` and `tire_degradation.ipynb`.
 
-- **Duels** (opens first): ten curated duels across the six races in the two-driver race view. A tire-age control swaps the cars' laps: Qualifying (the grid-setting laps), or a replay of the shared race stint opened at its Early, Mid or Late tire age, with the speed chart and the tire wear chart following the cars and one sentence on the gap.
+- **Home** (opens first): purpose and audience, the three questions, the main findings (computed from the committed data), the midterm-to-final summary, and what each tab does and how to use it.
+- **Duels**: ten curated duels across the six races in the two-driver race view. A tire-age control swaps the cars' laps: Qualifying (the grid-setting laps), or a replay of the shared race stint opened at its Early, Mid or Late tire age, with the speed chart and the tire wear chart following the cars and one sentence on the gap. A driver who pits on the lap after the replay drives into a pit garage beside the start straight.
 - **Data & preparation**: sources, cleaning, and how the ten duels and their laps were chosen.
 - **Analysis & modeling**, two sections. **Speed analysis** (opens first): six qualifying sessions, top speed vs corner speed against lap time per track with 95% intervals, each driver's gap to pole split into corner windows and straights, a six-track summary, and any two drivers corner by corner. **Tire degradation**: tire curves, tire and fuel per lap, held-out model comparison, corner losses with 95% intervals and Holm, the model against the paired intervals, and each duel's race wear.
 - **Limitations**: the four failure cases and what the data can't separate.
@@ -23,7 +26,7 @@ The midterm version of this project compared two drivers' fastest qualifying lap
 
 | File | Description |
 |---|---|
-| `app.py` | Streamlit app: the four tabs |
+| `app.py` | Streamlit app: the five tabs |
 | `race.html` | Two-driver race view and speed chart (Duels tab). `app.py` fills in `__DATA__` before showing it |
 | `track_assets.js`, `speed_chart.js` | Car design, smooth motion, DRS zones, corners and the speed chart, inlined into every view |
 | `views.py` | Builds the view payloads from `data/views/` (no Streamlit), so tests can check them directly |
@@ -98,7 +101,7 @@ streamlit run app.py
 
 The app opens at `http://localhost:8501`. Run the commands above from inside `f1-telemetry-explorer`. `race.html` and `data/` sit next to `app.py`.
 
-The page opens on the Duels tab.
+The page opens on the Home tab.
 
 To reproduce the analysis, stay in the same folder and run `jupyter notebook speed_analysis.ipynb`, then run all cells. It loads the qualifying session from `f1_cache/2025/`. If it says `No cached data found` or `Failed to load`:
 
