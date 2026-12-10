@@ -15,7 +15,7 @@ from views import lighten
 
 st.set_page_config(page_title="F1 Telemetry Explorer", layout="wide")
 # Streamlit leaves about 160 px of blank space under every tab by default
-st.markdown("<style>[data-testid=stMainBlockContainer] { padding-bottom: 2rem; }</style>", unsafe_allow_html=True)
+st.markdown("<style>[data-testid=stMainBlockContainer] { padding-bottom: 2rem; padding-left: 3rem; padding-right: 3rem; }</style>", unsafe_allow_html=True)
 st.title("F1 Telemetry Explorer")
 with st.expander("New to F1 data? Key terms"):
     st.markdown(
@@ -215,7 +215,7 @@ def duels_tab():
     st.write(quali_sentence(d) if state == "quali" else replay_sentence(d))
     # tallest race.html content over the ten duels at 1280 to 1600 px windows, plus 10 px;
     # a frame under 1000 px stacks the columns and scrolls inside
-    components.html(page(RACE_HTML, views.duel_payload(d, state)), height=597 if state == "quali" else 735,
+    components.html(page(RACE_HTML, views.duel_payload(d, state)), height=676 if state == "quali" else 788,
                     scrolling=True)
     st.caption("How the ten duels and the tire-age laps were chosen: Data & preparation. Each pair's race wear: "
                "Analysis & modeling, Tire degradation. Any two drivers' qualifying laps, corner by corner: Analysis & "
