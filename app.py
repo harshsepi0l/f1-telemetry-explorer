@@ -232,8 +232,9 @@ def data_tab():
     st.write("For the tire model, one row is one lap by one driver. For the paired fresh vs worn comparison, one row "
              "is one stint: its first clean lap while the tires are at most 5 laps old, and its last clean lap at least "
              "10 laps of tire age later. For the speed analysis, one row is one driver's grid-setting qualifying lap.")
-    rows = []
+    rows, dropped = [], 0
     for race in race_data.RACES:
+        dropped += len(corner_speed.pairs(race)) - len(corner_speed.load(race, "pairs"))
         laps, stints, pits = race_data.load_raw(race)
         df = race_data.clean(race)
         rows.append({"Race": views.TRACK_NAMES[race], "Raw laps": len(laps), "Stints": len(stints),
@@ -246,11 +247,12 @@ def data_tab():
              "3% slower than the driver's median. Most of Zandvoort's 218 slow laps sit under its three safety cars "
              "and one virtual safety car, which race control confirms. Silverstone was dropped because it was wet, "
              "and Spielberg replaced it.")
+    align = np.mean([c["quali"]["apex_align_mean_pct"] for c in views.paired_data()["combos"].values()])
     st.markdown("**Speed traces**")
     st.write("Lap distance comes from integrating speed over time between the timing lines, so every lap runs from "
              "0 to 100%. A lap is dropped if its length is more than "
-             "3% off the median or its data has a 2 s gap. That removed 2 laps. The pole lap sits on the same axis: "
-             "its slowest points match the race laps within 0.1% of the lap on average.")
+             f"3% off the median or its data has a 2 s gap. That removed {dropped} paired stints. The pole lap sits on "
+             f"the same axis: its slowest points match the race laps within {align:.1f}% of the lap on average.")
     st.markdown("**Missing values**")
     st.write("DistanceToDriverAhead is empty for 1,198 rows of the Monza qualifying data. They are all SAI and ANT, "
              "on whole laps, and the column is not used. speed_analysis.ipynb counts them from the FastF1 cache.")
@@ -323,10 +325,16 @@ def tracks_chart(t):
     y = alt.Y("track:N", sort=list(t.track), title=None)
     x_max = 2.2 * t[["grid_gap", "grid_corner"]].max(axis=1).max()
     bars = alt.Chart(long).mark_bar().encode(
-        alt.X("s:Q", title="Mean gap to pole, P2 to the back (s)", scale=alt.Scale(domainMax=x_max)), y,
+        alt.X("s:Q", title="Mean gap to pole, P2 to the back (s)",
+              scale=alt.Scale(domain=[min(0, long.s.min()), x_max], nice=False)), y,
                                              part_color(), tooltip=["track", "part", alt.Tooltip("s:Q", format=".3f")])
     text = alt.Chart(note).mark_text(align="left", dx=6, fontSize=11).encode(alt.X("end:Q"), y, text="text:N")
     st.altair_chart((zero_rule("s") + bars + text).properties(height=260), width="stretch")
+
+
+def listed(names):
+    names = list(names)
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
 
 
 def count_of(k, n):
@@ -350,7 +358,11 @@ def speed_section():
              f"speed shows no consistent link: r runs from {t.r_top.min():+.2f} to {t.r_top.max():+.2f}, and its "
              f"interval includes zero at {top_zero} of {len(t)} tracks. The corner windows hold {t.share.min():.0%} to "
              f"{t.share.max():.0%} of the spread in lap times across the grid, while they take "
-             f"{t.corner_frac.min():.0%} to {t.corner_frac.max():.0%} of the lap. These are associations across "
+             f"{t.corner_frac.min():.0%} to {t.corner_frac.max():.0%} of the lap. " + "".join(
+                 f"{r.track} is above 100% because its straights run the other way: the drivers with slower laps "
+                 "were slightly quicker on the straights, so the corners hold more than the whole spread. "
+                 for r in t[t.share > 1].itertuples()) +
+             f"These are associations across "
              f"{t.n.min()} to {t.n.max()} cars per track, and teammates share a car.")
     kept = every.groupby("race").ok.agg(["size", "sum"])
     drops = "; ".join(f"{views.TRACK_NAMES[race]} keeps {k['sum']} of {k['size']} laps" for race, k in kept.iterrows()
@@ -376,7 +388,7 @@ def speed_section():
     gap_chart(g, pole)
     quicker = g[g.straight_gap < 0]
     corner_led = int((g.corner_gap > g.straight_gap).sum())
-    st.write((f"{', '.join(quicker.code)} were faster than {pole} on the straights and lost more than that in the "
+    st.write((f"{listed(quicker.code)} were faster than {pole} on the straights and lost more than that in the "
               "corner windows. " if len(quicker) else "") +
              f"For {corner_led} of the {len(g)} drivers behind {pole}, the corner windows hold more of the gap than "
              "the straights.")
@@ -532,8 +544,9 @@ def tire_section():
 
     st.markdown("**2. Tire and fuel per lap, per track**")
     per_track_chart(split)
-    st.write("Dropping lap number shrinks Bahrain's tire slope from 0.105 to 0.001 s/lap, so the fuel term is "
-             "essential.")
+    bahrain = split.set_index("race").loc["bahrain"]
+    st.write(f"Dropping lap number shrinks Bahrain's tire slope from {bahrain['tire s/lap']:.3f} to "
+             f"{bahrain['tire s/lap without lap number']:.3f} s/lap, so the fuel term is essential.")
 
     st.markdown("**3. Model comparison, held-out stints**")
     mae_chart(split)
@@ -567,7 +580,7 @@ def tire_section():
     combos = model_ci_chart()
     missed = combos[combos.Model == "model outside the CI"]
     st.write(f"The model's prediction is inside the paired interval in {len(combos) - len(missed)} of {len(combos)} "
-             f"race and compound combinations. Misses: {', '.join(missed.combo)}. Limitations has the numbers.")
+             f"race and compound combinations. Misses: {listed(missed.combo)}. Limitations has the numbers.")
 
     st.markdown("**6. Driver vs driver: race wear of the ten duels**")
     duel_wear_chart(pick_duel("tire_duel"))
@@ -622,9 +635,12 @@ def limitations_tab():
         st.write(line)
     st.markdown("**Fuel and tires move together**")
     r = bahrain_age_lap_corr()
+    combos = views.paired_data()["combos"].values()
+    gaps = [c["worn_lapno"] - c["fresh_lapno"] for c in combos]
+    fuel = [c["fuel_gain"] for c in combos]
     st.write(f"Tire age and lap number are correlated {r.min():.2f} to {r.max():.2f} at Bahrain (per compound, kept "
-             "laps). The worn lap of a pair comes 14 to 29 "
-             "laps later, worth 1.0 to 1.7 s of fuel. Per-corner seconds are on the clock, so they understate the "
+             f"laps). Averaged per race and compound, the worn lap of a pair comes {min(gaps):.0f} to {max(gaps):.0f} "
+             f"laps later, worth {min(fuel):.2f} to {max(fuel):.2f} s of fuel. Per-corner seconds are on the clock, so they understate the "
              "tire loss. Fuel is added back once for the whole lap, because spreading it by time share puts it in "
              "the wrong place.")
     st.markdown("**The pole lap is not a like-for-like ceiling**")
@@ -633,8 +649,11 @@ def limitations_tab():
              f"many drivers on Mediums. Fuel and tire age explain only {q['fuel_fresh'] + q['tire_fresh']:.1f} of the "
              f"{q['fresh_gap']:.1f} s gap at Bahrain. The rest can't be split with this data.")
     st.markdown("**Small samples**")
-    st.write("One season, six dry races, 7 to 25 paired stints per race and compound. Zandvoort's Medium paired laps "
-             "show no tire loss, against 0.50 s from the model, likely because of its safety cars.")
+    n = [c["n_pairs"] for c in views.paired_data()["combos"].values()]
+    zm = views.combo("zandvoort", "Medium")
+    st.write(f"One season, six dry races, {min(n)} to {max(n)} paired stints per race and compound. Zandvoort's Medium "
+             f"paired laps show no tire loss ({signed(zm['lap_loss'], 2)} s), against {zm['model_pred_compound']:.2f} s "
+             "from the model, likely because of its safety cars.")
     st.markdown("**Sampling and windows**")
     w = pd.read_csv(views.VIEWS_DIR / "window_sensitivity.csv").set_index("window_pct")
     st.write("Car data arrives about every 0.27 s, so a corner minimum speed can miss the true minimum. The corner "

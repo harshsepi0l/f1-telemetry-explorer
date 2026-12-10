@@ -110,6 +110,7 @@ def stint_split(df, seed=SEED):
         row[f"{kind} MAE"] = mae(build(size), trval, test)
     coef = LinearRegression().fit(trval[FEATURES], trval.rel_time).coef_
     row["tire s/lap"], row["fuel s/lap"] = coef[2], coef[3]
+    row["tire s/lap without lap number"] = LinearRegression().fit(trval[FEATURES[:3]], trval.rel_time).coef_[2]
     row["corr(tyre_age, lap_number)"] = df.tyre_age.corr(df.lap_number)
     return row
 
@@ -118,7 +119,7 @@ def stint_split_table(dfs):
     table = pd.DataFrame([stint_split(df) for df in dfs])
     table = table.rename(columns={"poly size": "poly degree", "rbf size": "RBF M", "rbf MAE": "RBF MAE"})
     return table[["race", "kept laps", "stints", "baseline MAE", "linear MAE", "poly degree", "poly MAE",
-                  "RBF M", "RBF MAE", "tire s/lap", "fuel s/lap", "corr(tyre_age, lap_number)"]]
+                  "RBF M", "RBF MAE", "tire s/lap", "fuel s/lap", "tire s/lap without lap number", "corr(tyre_age, lap_number)"]]
 
 
 def seed_noise(dfs, seeds=range(SEED, SEED + 20)):

@@ -192,7 +192,7 @@ def test_tire_section_draws_the_charts_and_the_moved_wear_chart():
     assert "from 0.010 s per lap of tire age at Monza to 0.105 s at Bahrain" in text
     assert "8 of 10 corner windows pass Holm" in text
     assert "inside the paired interval in 10 of 14" in text
-    assert "Misses: Monza Medium, Spielberg Medium, Hungary Hard, Zandvoort Medium." in text
+    assert "Misses: Monza Medium, Spielberg Medium, Hungary Hard and Zandvoort Medium." in text
     assert "Driver wear: VER 0.166 s/lap" in text and analysis.dataframe[0].value.shape[0] > 0
     for race in ("bahrain", "monza"):
         at.selectbox(key="tire_race").set_value(race).run()

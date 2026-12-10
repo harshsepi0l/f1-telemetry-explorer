@@ -45,7 +45,7 @@ for key, v in races.items():
                          "ranges": ranges[s["name"]]} for s in v["segments"]]
     q = v["quali"]
     keep["quali"] = {k: q[k] for k in ("lap", "fresh_gap", "worn_gap", "fuel_fresh", "fuel_worn", "tire_fresh",
-                                       "tire_worn", "rest_fresh", "rest_worn")}
+                                       "tire_worn", "rest_fresh", "rest_worn", "apex_align_mean_pct")}
     paired["combos"][key] = rnd(keep)
 for race, d in poles.items():
     p = d["drivers"][0]

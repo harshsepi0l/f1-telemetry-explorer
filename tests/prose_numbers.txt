@@ -8,6 +8,7 @@
 1,029 | 1 | count of same-race pairs, fixed by the six races | none | pending (Harsha)
 10 laps | 2 | pairing rule: worn lap at least 10 laps later | none | pending (Harsha)
 100% | 1 | lap percent axis end | none | pending (Harsha)
+100% | 1 | share of grid spread above the whole spread | none | pending (Harsha)
 2 s | 3 | lap-quality rule: car-data gap | none | pending (Harsha)
 2% | 5 | corner window width | none | pending (Harsha)
 2.0 | 1 | duel quota: abs(z) at least 2.0 | none | pending (Harsha)
@@ -23,13 +24,5 @@
 2 s | 1 | speed laps: car-data gap rule | none | pending (Harsha)
 3% | 1 | speed laps: lap-length rule | none | pending (Harsha)
 95% | 2 | Fisher interval and wear-table CI level | none | pending (Harsha)
-# Measured results still typed in (audit 2026-12-09 left these). Compute them or remove them.
+# Measured result still typed in, checked against the notebook by test_app.
 1,198 | 1 | checked by test_app against speed_analysis.ipynb's FastF1 count | none | pending (Harsha)
-0.1 | 1 | pole lap aligns within 0.1% (not recomputed) | 2026-12-16 | pending (Harsha)
-2 laps | 1 | "that removed 2 laps" (not recomputed) | 2026-12-16 | pending (Harsha)
-1.7 | 1 | "worth 1.0 to 1.7 s" fuel range (not recomputed) | 2026-12-16 | pending (Harsha)
-29 laps | 1 | "14 to 29 laps later" (not recomputed) | 2026-12-16 | pending (Harsha)
-0.105 | 1 | "0.105 to 0.001 s/lap" model range (not recomputed) | 2026-12-16 | pending (Harsha)
-0.001 | 1 | "0.105 to 0.001 s/lap" model range (not recomputed) | 2026-12-16 | pending (Harsha)
-0.50 | 1 | Zandvoort "0.50 s from the model" (not recomputed) | 2026-12-16 | pending (Harsha)
-1.0 | 1 | "worth 1.0 to 1.7 s" fuel range (not recomputed) | 2026-12-16 | pending (Harsha)
