@@ -201,7 +201,8 @@ def replay_sentence(d):
     corr = sum(s["corr"][1] - s["corr"][0] for s in steps)
     laps = [f"race laps {steps[0]['lap'][i]} to {steps[-1]['lap'][i]}" for i in (0, 1)]
     ahead = a["code"] if clock[1] > clock[0] else b["code"]
-    return (f"Over the {len(steps)} shared laps, {a['code']} took {clock[0]:.3f} s and {b['code']} {clock[1]:.3f} s, so "
+    return ("The two cars were never on track together. Each replays its own stint, lined up by tire age. "
+            f"Over the {len(steps)} shared laps, {a['code']} took {clock[0]:.3f} s and {b['code']} {clock[1]:.3f} s, so "
             f"{ahead} finishes the stint {abs(clock[1] - clock[0]):.3f} s ahead on the clock. {a['code']} ran these "
             f"tire ages on {laps[0]} and {b['code']} on {laps[1]}, so the clock gap includes the fuel difference. With "
             f"fuel removed, {a['code'] if corr > 0 else b['code']} is {abs(corr):.3f} s faster over the stint.")
@@ -633,6 +634,10 @@ def limitations_tab():
              "loss (slope times the tire-age gap) lies outside the 95% CI of the fuel-corrected paired loss.")
     for line in cases:
         st.write(line)
+    st.markdown("**The duel replay is not the real race**")
+    st.write("In Early, Mid and Late, the two cars were never on track together. Each replays its own stint, lined up "
+             "by tire age, often many race laps apart. The gap on screen is the difference between the two stints, not "
+             "an on-track gap, and it includes the fuel difference between those race laps.")
     st.markdown("**Fuel and tires move together**")
     r = bahrain_age_lap_corr()
     combos = views.paired_data()["combos"].values()

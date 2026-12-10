@@ -128,6 +128,7 @@ The Limitations tab lists these with the numbers behind them.
 - **One model does not transfer across tracks.** Leave-one-race-out error is clearly higher than the within-race error.
 - **No evidence the loss speeds up late in a stint.** Polynomial and RBF models do not beat the linear one beyond the noise across 20 random splits.
 - **Fuel and tire age move together.** Both change every lap. The fuel term is estimated from lap number, so it absorbs anything else that changes over a race (track grip, engine modes).
+- **The duel replay is not the real race.** The two cars were never on track together. Each replays its own stint, lined up by tire age, often many race laps apart. The gap on screen is the difference between the two stints, not an on-track gap, and it includes the fuel difference between those race laps.
 - **Duel stint replay positions.** Each lap runs at its official lap time, but within a lap a car follows that driver's nearest recorded lap, not that lap's own GPS. Laps under the safety car, pit laps and laps with broken car data are skipped.
 - **Descriptive, not causal.** Driver, car and tire effects are not separated. Teammate duels share a car, which helps, but traffic and strategy still differ.
 - **Speed analysis is an association.** About 20 grid-setting laps per track (15 at Zandvoort after the lap-quality filter), and teammates share a car, so the correlations are not causal and the laps are not independent. The midterm part of `speed_analysis.ipynb` covers one qualifying session (2025 Italian GP) with FastF1.
