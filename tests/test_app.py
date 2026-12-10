@@ -8,7 +8,7 @@ from streamlit.testing.v1 import AppTest
 ROOT = Path(__file__).resolve().parent.parent
 VIEWS = ROOT / "data" / "views"
 APP = str(ROOT / "app.py")
-DUELS, DATA, ANALYSIS, LIMITS = range(4)
+HOME, DUELS, DATA, ANALYSIS, LIMITS = range(5)
 
 
 def run_app():
@@ -25,11 +25,11 @@ def frame_data(at, marker, tab=DUELS):
     return json.loads(frame(at, marker, tab).split("const DATA = ", 1)[1].split(";\n", 1)[0])
 
 
-def test_app_loads_with_four_tabs():
+def test_app_loads_with_five_tabs():
     at = run_app()
     assert not at.exception
     assert at.title[0].value == "F1 Telemetry Explorer"
-    assert [t.label for t in at.tabs] == ["Duels", "Data & preparation", "Analysis & modeling", "Limitations"]
+    assert [t.label for t in at.tabs] == ["Home", "Duels", "Data & preparation", "Analysis & modeling", "Limitations"]
     text = " ".join(m.value for m in at.markdown).lower()
     assert "tire tab" not in text and "tire analysis" not in text
     assert [s.label for s in at.tabs[DUELS].selectbox] == ["Duel"]
@@ -197,3 +197,14 @@ def test_tire_section_draws_the_charts_and_the_moved_wear_chart():
     for race in ("bahrain", "monza"):
         at.selectbox(key="tire_race").set_value(race).run()
         assert not at.exception
+
+
+def test_home_states_purpose_questions_and_computed_findings():
+    text = tab_text(run_app(), HOME)
+    assert "Who it's for:" in text and "What each tab does" in text
+    assert "VER took pole from NOR by 0.077 s" in text and "speed trap 348 vs 345 km/h" in text
+    assert "at all 6 tracks (r from -0.64 to -0.95)" in text
+    assert "from 0.010 s (Monza) to" not in text and "0.010 s (Monza) to 0.105 s (Bahrain)" in text
+    assert "inside the paired interval in 10 of 14" in text
+    for tab in ["Duels", "Speed analysis", "Tire degradation", "Data & preparation", "Limitations"]:
+        assert tab in text

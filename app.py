@@ -670,7 +670,98 @@ def limitations_tab():
              f"{split.max():.2f} s within a race.")
 
 
-TABS = {"Duels": duels_tab, "Data & preparation": data_tab,
+def home_findings():
+    """The Home tab's four findings, every number computed from the committed tables."""
+    t, laps = views.speed_tracks(), views.quali_speed()
+    monza = laps[laps.race == "monza"].sort_values("pos")
+    pole, p2 = monza.iloc[0], monza.iloc[1]
+    split = pd.read_csv(ROOT / "results" / "stint_split.csv")
+    slow, fast = split.loc[split["tire s/lap"].idxmin()], split.loc[split["tire s/lap"].idxmax()]
+    beats = count_of(int((split["linear MAE"] < split["baseline MAE"]).sum()), len(split))
+    curved = int(((split["poly MAE"] < split["linear MAE"]) | (split["RBF MAE"] < split["linear MAE"])).sum())
+    bahrain = views.combo("bahrain", "Medium")
+    combos = [views.combo(*c) for c in views.combos()]
+    inside = sum(views.model_in_ci(c) for c in combos)
+    top_zero = int(((t.lo_top < 0) & (t.hi_top > 0)).sum())
+    return [
+        f"**Speed, the midterm lap.** At the 2025 Italian GP, {pole.code} took pole from {p2.code} by "
+        f"{p2.lap_time - pole.lap_time:.3f} s. {pole.code} won it on the straights (speed trap {pole.trap:.0f} vs "
+        f"{p2.trap:.0f} km/h), while {p2.code} was {-p2.corner_gap:.3f} s quicker through the corner windows.",
+        f"**Speed, across six grids.** The drivers who carry more speed through the corners set the faster qualifying "
+        f"laps at {count_of(int((t.hi_corner < 0).sum()), len(t))} tracks (r from {t.r_corner.max():+.2f} to "
+        f"{t.r_corner.min():+.2f}). Top speed shows no consistent link: its interval includes zero at {top_zero} of "
+        f"{len(t)} tracks. The corner windows hold {t.share.min():.0%} to {t.share.max():.0%} of the spread in lap "
+        f"times while they take {t.corner_frac.min():.0%} to {t.corner_frac.max():.0%} of the lap.",
+        f"**Tires.** A lap gets {slow['tire s/lap']:.3f} s ({views.TRACK_NAMES[slow.race]}) to "
+        f"{fast['tire s/lap']:.3f} s ({views.TRACK_NAMES[fast.race]}) slower for each lap of tire age, while burning "
+        f"fuel makes each lap {-split['fuel s/lap'].max():.3f} to {-split['fuel s/lap'].min():.3f} s faster. A "
+        f"straight-line model beats the compound-average baseline at {beats} tracks, and curved models beat it at "
+        f"{curved}, so there is no evidence the loss speeds up late in a stint.",
+        f"**Where worn tires cost time.** Comparing the same tire set fresh and worn, almost all of the loss is in the "
+        f"corners: at Bahrain on Mediums, {bahrain['corner_sum_raw']:.2f} of the {bahrain['lap_loss_raw']:.2f} s clock "
+        f"loss comes in the corner windows. The model's prediction falls inside the paired interval in {inside} of "
+        f"{len(combos)} race and compound combinations. The other {len(combos) - inside} are the failure cases in "
+        "Limitations.",
+    ]
+
+
+TAB_GUIDE = """| Tab | What it answers | How to use it |
+|---|---|---|
+| **Duels** | Where on the lap two real drivers gain or lose time, in qualifying and as their tires wear in the race. | Pick one of ten duels, then Qualifying or a point in the stint (Early, Mid, Late). Press Play. Drag the slider to move through the laps, or click the speed or tire chart to jump there. |
+| **Analysis & modeling: Speed analysis** | Whether corner speed or top speed goes with faster qualifying laps at each track, each driver's gap to pole split into corners and straights, and any two drivers corner by corner. | Opens first in this tab. Pick a track, or a track and two drivers, from the menus. Hover a chart for exact values. |
+| **Analysis & modeling: Tire degradation** | How much a lap slows per lap of tire age at each track, which model predicts it best on held-out stints, which corners lose the time, and each duel's race wear. | Switch to it with the control at the top of the tab. Pick a race, a race and compound, or a duel. |
+| **Data & preparation** | Where the data comes from, what one row is, which laps were removed and why, and how the ten duels were chosen. | Read top to bottom. The table counts laps kept and dropped at each race. |
+| **Limitations** | Where the model is wrong, and what the data can't separate (fuel and tires, grip and driver choice). | Read before drawing conclusions from the other tabs. |"""
+
+
+def home_tab():
+    st.subheader("Where is an F1 lap won, and what do worn tires cost?")
+    st.write("Broadcasts show who was fastest, but rarely where on the lap or why. This app reads the cars' own telemetry "
+             "(speed, throttle, gear and position several times a second) from six dry 2025 Grands Prix: "
+             f"{', '.join(views.TRACK_NAMES[r] for r in views.SPEED_ORDER[:-1])} and "
+             f"{views.TRACK_NAMES[views.SPEED_ORDER[-1]]}. It shows where qualifying gaps come from, how much time "
+             "drivers lose per lap as their tires wear, and how both play out between two real drivers.")
+    st.write("**Who it's for:** F1 fans and students who want to look past lap times but don't work with raw car data. "
+             "No code is needed. Terms like DRS, stint and fuel correction are explained under \"New to F1 data? Key "
+             "terms\" above.")
+    st.markdown("##### The three questions")
+    questions = [("Speed · qualifying", "Where on the lap is qualifying time won: top speed on the straights, or speed "
+                  "carried through the corners?"),
+                 ("Tires · race", "How much slower does a lap get for each lap the tires age, how does that differ by "
+                  "compound and track, and does the loss speed up late in a stint?"),
+                 ("Duels · both", "For two real drivers, where does the gap come from in qualifying, and how does it "
+                  "change as both run the same tires through a race stint?")]
+    for col, (label, text) in zip(st.columns(len(questions)), questions):
+        with col.container(border=True):
+            st.caption(label.upper())
+            st.write(text)
+    st.markdown("##### What the data shows")
+    st.markdown("\n".join(f"- {line}" for line in home_findings()))
+    st.markdown("##### From the midterm to the final")
+    before, after = st.columns(2)
+    with before.container(border=True):
+        st.caption("MIDTERM")
+        st.write("One session, the 2025 Italian GP qualifying, from FastF1. Each driver's fastest lap. Verstappen vs "
+                 "Norris for pole, then top speed vs corner speed across the grid with Pearson and Spearman, laps lined "
+                 "up on lap fraction.")
+    with after.container(border=True):
+        st.caption("ADDED FOR THE FINAL")
+        st.write("Six dry races from OpenF1, with race laps, stints, pit stops and car data. Grid-setting laps, corner "
+                 "windows timed on each lap's own clock so they add up to the lap time, and confidence intervals per "
+                 "track. A tire model compared with a baseline, polynomial and RBF models on held-out stints and unseen "
+                 "races. Fresh vs worn laps of the same tire set, with bootstrap intervals and a Holm correction. Ten "
+                 "curated duels replayed through qualifying and a shared race stint, with pit stops.")
+    st.info("**New here?** Open the **Duels** tab, keep the Barcelona duel and press **Play**. Then pick **Late stint** to "
+            "watch the same two drivers on worn tires.")
+    st.markdown("##### What each tab does")
+    st.markdown(TAB_GUIDE)
+    st.caption("Data: OpenF1 (laps, stints, pit stops, car data and positions), the MultiViewer circuit map for corner "
+               "positions, and FastF1 for the midterm session. The full analysis and code are in speed_analysis.ipynb "
+               "and tire_degradation.ipynb in the repository (https://github.com/harshsepi0l/f1-telemetry-explorer), "
+               "and its README explains how to rebuild everything.")
+
+
+TABS = {"Home": home_tab, "Duels": duels_tab, "Data & preparation": data_tab,
         "Analysis & modeling": analysis_tab, "Limitations": limitations_tab}
 for tab, render in zip(st.tabs(list(TABS)), TABS.values()):
     with tab:
