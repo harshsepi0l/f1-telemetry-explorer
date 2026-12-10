@@ -14,7 +14,7 @@
   button.primary { background:var(--accent); color:#111; border-color:var(--accent); }
   button.on { border-color:var(--accent); color:var(--accent); }
   input[type=range] { flex:1; min-width:120px; accent-color:var(--accent); }
-  .map { width:100%; height:400px; display:block; overflow:visible; }
+  .map { width:100%; aspect-ratio:800 / 440; height:auto; display:block; overflow:visible; }
   .mapwrap { position:relative; }
   .win { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) scale(0.85); opacity:0;
          transition:opacity .35s ease, transform .45s cubic-bezier(.2,1.5,.4,1); pointer-events:none;
@@ -35,10 +35,11 @@
   .drs { font:700 10px ui-monospace,Menlo,Consolas,monospace; letter-spacing:1px; padding:1px 6px; border-radius:4px;
          border:1px solid #33363d; color:#4a4f58; align-self:center; transition:all .12s; }
   .drs.on { background:#22c55e; border-color:#22c55e; color:#06210f; box-shadow:0 0 8px #22c55e; }
+  .drs.zone { border-color:#22c55e; color:#4ade80; }  /* stint: in a DRS zone, flap closed in the recorded lap */
   .tiny { font-size:11px; color:var(--muted); margin-top:2px; }
   .status { font-size:13px; color:var(--muted); margin-top:10px; min-height:18px; }
   /* simulation left, its charts stacked right; one column when the frame is narrow */
-  .cols { display:grid; grid-template-columns:minmax(0,57fr) minmax(0,43fr); gap:20px; align-items:start; }
+  .cols { display:grid; grid-template-columns:minmax(0,60fr) minmax(0,40fr); gap:20px; align-items:start; }
   @media (max-width:1000px) { .cols { grid-template-columns:minmax(0,1fr); } }
   .charts .top { flex-wrap:wrap; gap:2px 12px; }
   .charts .chartwrap:only-child .chart { height:380px; }  /* Qualifying: the one chart fills the column */
@@ -248,7 +249,8 @@ if (STINT) {
   document.getElementById("status").insertAdjacentHTML("afterend",
     `<div class="tiny">Each lap runs at its official lap time. Inside a lap the car follows that driver's nearest recorded ` +
     `lap (GPS path and timing, scaled to the official time), so the lap times and order are real and the path within a lap ` +
-    `is the recorded one.${skipped}</div>`);
+    `is the recorded one. The DRS badge is green where the flap opened on the recorded lap and outlined in a DRS zone ` +
+    `where it stayed shut: in a race it opens only within 1 s of the car ahead.${skipped}</div>`);
   document.querySelector(".chartwrap").insertAdjacentHTML("beforeend", `<div class="tiny" id="speedNote"></div>`);
   speedNote = document.getElementById("speedNote");
   const wrap = document.createElement("div");
@@ -342,6 +344,7 @@ function render(dt) {
     c.gr.textContent = gear;
     const drsOpen = moving && T.drs.length > 0 && T.drs[Math.min(seg(T.t, tc) + 1, T.drs.length - 1)] === 1;
     c.drs.classList.toggle("on", drsOpen);
+    c.drs.classList.toggle("zone", !!STINT && moving && !drsOpen && zones.some(z => z.pct.some(([a, b]) => pct >= a && pct <= b)));
     c.drsfx.style.display = drsOpen ? "" : "none";
     c.pc.textContent = pct.toFixed(1) + "% of lap";
     c.bar.style.width = throttle.toFixed(0) + "%";
