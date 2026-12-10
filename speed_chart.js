@@ -25,8 +25,7 @@ const SPEED_AXIS = {
                          `gear ${T.gear[k]}${T.drs.length && T.drs[k] === 1 ? ` · <span style="color:${DRS_GREEN}">DRS</span>` : ""}`,
 };
 const SPEED_CHART_HTML = title => `
-    <div class="top mono"><span>${title}</span><span style="color:var(--muted)">hover for details · scroll to zoom · drag to pan · click to jump
-      <button id="zoomReset" style="margin-left:8px; padding:3px 8px; visibility:hidden;">Reset zoom</button></span></div>
+    <div class="top mono"><span>${title}</span><button id="zoomReset" style="padding:3px 8px; visibility:hidden;">Reset zoom</button></div>
     <svg id="chart" class="chart" xmlns="http://www.w3.org/2000/svg"></svg>
     <div id="tip" class="tip"></div>
   `;
