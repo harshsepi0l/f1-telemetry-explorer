@@ -15,7 +15,7 @@ from views import lighten
 
 st.set_page_config(page_title="F1 Telemetry Explorer", layout="wide")
 # Streamlit leaves about 160 px of blank space under every tab by default
-st.markdown("<style>[data-testid=stMainBlockContainer] { padding-bottom: 2rem; }</style>", unsafe_allow_html=True)
+st.markdown("<style>[data-testid=stMainBlockContainer] { padding-bottom: 2rem; padding-left: 3rem; padding-right: 3rem; }</style>", unsafe_allow_html=True)
 st.title("F1 Telemetry Explorer")
 with st.expander("New to F1 data? Key terms"):
     st.markdown(
@@ -201,7 +201,8 @@ def replay_sentence(d):
     corr = sum(s["corr"][1] - s["corr"][0] for s in steps)
     laps = [f"race laps {steps[0]['lap'][i]} to {steps[-1]['lap'][i]}" for i in (0, 1)]
     ahead = a["code"] if clock[1] > clock[0] else b["code"]
-    return (f"Over the {len(steps)} shared laps, {a['code']} took {clock[0]:.3f} s and {b['code']} {clock[1]:.3f} s, so "
+    return ("The two cars were never on track together. Each replays its own stint, lined up by tire age. "
+            f"Over the {len(steps)} shared laps, {a['code']} took {clock[0]:.3f} s and {b['code']} {clock[1]:.3f} s, so "
             f"{ahead} finishes the stint {abs(clock[1] - clock[0]):.3f} s ahead on the clock. {a['code']} ran these "
             f"tire ages on {laps[0]} and {b['code']} on {laps[1]}, so the clock gap includes the fuel difference. With "
             f"fuel removed, {a['code'] if corr > 0 else b['code']} is {abs(corr):.3f} s faster over the stint.")
@@ -215,7 +216,7 @@ def duels_tab():
     st.write(quali_sentence(d) if state == "quali" else replay_sentence(d))
     # tallest race.html content over the ten duels at 1280 to 1600 px windows, plus 10 px;
     # a frame under 1000 px stacks the columns and scrolls inside
-    components.html(page(RACE_HTML, views.duel_payload(d, state)), height=597 if state == "quali" else 735,
+    components.html(page(RACE_HTML, views.duel_payload(d, state)), height=676 if state == "quali" else 788,
                     scrolling=True)
     st.caption("How the ten duels and the tire-age laps were chosen: Data & preparation. Each pair's race wear: "
                "Analysis & modeling, Tire degradation. Any two drivers' qualifying laps, corner by corner: Analysis & "
@@ -633,6 +634,10 @@ def limitations_tab():
              "loss (slope times the tire-age gap) lies outside the 95% CI of the fuel-corrected paired loss.")
     for line in cases:
         st.write(line)
+    st.markdown("**The duel replay is not the real race**")
+    st.write("In Early, Mid and Late, the two cars were never on track together. Each replays its own stint, lined up "
+             "by tire age, often many race laps apart. The gap on screen is the difference between the two stints, not "
+             "an on-track gap, and it includes the fuel difference between those race laps.")
     st.markdown("**Fuel and tires move together**")
     r = bahrain_age_lap_corr()
     combos = views.paired_data()["combos"].values()
