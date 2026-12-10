@@ -6,6 +6,10 @@ f1_cache/*.sqlite-journal
 *.pdf
 *.pptx
 *.docx
+# the final report and slides are submitted with the repo
+!report/
+!report/*.pdf
+!report/*.pptx
 Presentation_Notes.md
 
 __pycache__/
@@ -21,3 +25,9 @@ venv/
 .streamlit/secrets.toml
 
 HW05_Midterm_Readiness_Check.ipynb
+
+# Raw OpenF1 car data for corner_speed.py; only its small per-race summaries are committed
+data/raw/
+
+# Intermediate outputs of pipeline/; only data/views/ is committed
+pipeline/out/

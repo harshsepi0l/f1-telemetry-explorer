@@ -5,3 +5,5 @@ altair>=6.0
 numpy
 matplotlib
 jupyter
+scikit-learn
+scipy

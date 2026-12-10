@@ -1,0 +1,4 @@
+race,compound,window_pct,corner_sum_raw,straight_sum_raw,lap_loss_raw
+bahrain,MEDIUM,1.0,0.885,0.227,1.112
+bahrain,MEDIUM,2.0,1.07,0.042,1.112
+bahrain,MEDIUM,3.0,1.12,-0.009,1.112

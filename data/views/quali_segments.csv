@@ -1,0 +1,2417 @@
+race,code,order,seg,kind,t
+monza,VER,0,T1-2,corner,7.7972
+monza,VER,1,after T1-2,straight,4.0312
+monza,VER,2,T3,corner,2.7526
+monza,VER,3,after T3,straight,4.5969
+monza,VER,4,T4-5,corner,5.8802
+monza,VER,5,after T4-5,straight,2.0421
+monza,VER,6,T6,corner,3.6316
+monza,VER,7,after T6,straight,1.1817
+monza,VER,8,T7,corner,3.965
+monza,VER,9,after T7,straight,9.5681
+monza,VER,10,T8-9,corner,3.9059
+monza,VER,11,T10,corner,2.2785
+monza,VER,12,after T10,straight,9.4632
+monza,VER,13,T11,corner,3.8207
+monza,VER,14,main straight,straight,13.8772
+monza,NOR,0,T1-2,corner,7.7384
+monza,NOR,1,after T1-2,straight,4.0802
+monza,NOR,2,T3,corner,2.7679
+monza,NOR,3,after T3,straight,4.6392
+monza,NOR,4,T4-5,corner,5.8001
+monza,NOR,5,after T4-5,straight,2.0906
+monza,NOR,6,T6,corner,3.5633
+monza,NOR,7,after T6,straight,1.1889
+monza,NOR,8,T7,corner,3.9561
+monza,NOR,9,after T7,straight,9.6342
+monza,NOR,10,T8-9,corner,3.83
+monza,NOR,11,T10,corner,2.2987
+monza,NOR,12,after T10,straight,9.5101
+monza,NOR,13,T11,corner,3.7869
+monza,NOR,14,main straight,straight,13.9845
+monza,PIA,0,T1-2,corner,7.972
+monza,PIA,1,after T1-2,straight,4.068
+monza,PIA,2,T3,corner,2.7677
+monza,PIA,3,after T3,straight,4.6394
+monza,PIA,4,T4-5,corner,5.8333
+monza,PIA,5,after T4-5,straight,2.0468
+monza,PIA,6,T6,corner,3.5569
+monza,PIA,7,after T6,straight,1.1801
+monza,PIA,8,T7,corner,3.933
+monza,PIA,9,after T7,straight,9.585
+monza,PIA,10,T8-9,corner,3.7924
+monza,PIA,11,T10,corner,2.293
+monza,PIA,12,after T10,straight,9.5169
+monza,PIA,13,T11,corner,3.7981
+monza,PIA,14,main straight,straight,13.9993
+monza,LEC,0,T1-2,corner,7.7162
+monza,LEC,1,after T1-2,straight,4.1207
+monza,LEC,2,T3,corner,2.7583
+monza,LEC,3,after T3,straight,4.5809
+monza,LEC,4,T4-5,corner,5.8908
+monza,LEC,5,after T4-5,straight,2.0901
+monza,LEC,6,T6,corner,3.6139
+monza,LEC,7,after T6,straight,1.1971
+monza,LEC,8,T7,corner,3.9779
+monza,LEC,9,after T7,straight,9.6163
+monza,LEC,10,T8-9,corner,3.8833
+monza,LEC,11,T10,corner,2.3297
+monza,LEC,12,after T10,straight,9.4739
+monza,LEC,13,T11,corner,3.8187
+monza,LEC,14,main straight,straight,13.9392
+monza,HAM,0,T1-2,corner,7.7663
+monza,HAM,1,after T1-2,straight,4.0779
+monza,HAM,2,T3,corner,2.7474
+monza,HAM,3,after T3,straight,4.5836
+monza,HAM,4,T4-5,corner,5.8857
+monza,HAM,5,after T4-5,straight,2.0862
+monza,HAM,6,T6,corner,3.6588
+monza,HAM,7,after T6,straight,1.2129
+monza,HAM,8,T7,corner,4.0161
+monza,HAM,9,after T7,straight,9.606
+monza,HAM,10,T8-9,corner,3.953
+monza,HAM,11,T10,corner,2.3163
+monza,HAM,12,after T10,straight,9.452
+monza,HAM,13,T11,corner,3.8669
+monza,HAM,14,main straight,straight,13.895
+monza,RUS,0,T1-2,corner,7.8422
+monza,RUS,1,after T1-2,straight,4.1246
+monza,RUS,2,T3,corner,2.7819
+monza,RUS,3,after T3,straight,4.65
+monza,RUS,4,T4-5,corner,5.8187
+monza,RUS,5,after T4-5,straight,2.077
+monza,RUS,6,T6,corner,3.5487
+monza,RUS,7,after T6,straight,1.1972
+monza,RUS,8,T7,corner,3.9262
+monza,RUS,9,after T7,straight,9.6615
+monza,RUS,10,T8-9,corner,3.9187
+monza,RUS,11,T10,corner,2.3117
+monza,RUS,12,after T10,straight,9.5544
+monza,RUS,13,T11,corner,3.7566
+monza,RUS,14,main straight,straight,13.9875
+monza,ANT,0,T1-2,corner,7.8447
+monza,ANT,1,after T1-2,straight,4.0928
+monza,ANT,2,T3,corner,2.7804
+monza,ANT,3,after T3,straight,4.647
+monza,ANT,4,T4-5,corner,5.9824
+monza,ANT,5,after T4-5,straight,2.0551
+monza,ANT,6,T6,corner,3.6119
+monza,ANT,7,after T6,straight,1.19
+monza,ANT,8,T7,corner,3.955
+monza,ANT,9,after T7,straight,9.6071
+monza,ANT,10,T8-9,corner,3.8277
+monza,ANT,11,T10,corner,2.2865
+monza,ANT,12,after T10,straight,9.5304
+monza,ANT,13,T11,corner,3.8189
+monza,ANT,14,main straight,straight,13.9701
+monza,BOR,0,T1-2,corner,7.9861
+monza,BOR,1,after T1-2,straight,3.9892
+monza,BOR,2,T3,corner,2.7291
+monza,BOR,3,after T3,straight,4.559
+monza,BOR,4,T4-5,corner,6.11
+monza,BOR,5,after T4-5,straight,2.0144
+monza,BOR,6,T6,corner,3.6903
+monza,BOR,7,after T6,straight,1.1878
+monza,BOR,8,T7,corner,4.0533
+monza,BOR,9,after T7,straight,9.4193
+monza,BOR,10,T8-9,corner,4.0838
+monza,BOR,11,T10,corner,2.3111
+monza,BOR,12,after T10,straight,9.4087
+monza,BOR,13,T11,corner,4.038
+monza,BOR,14,main straight,straight,13.8098
+monza,ALO,0,T1-2,corner,7.963
+monza,ALO,1,after T1-2,straight,4.0034
+monza,ALO,2,T3,corner,2.7697
+monza,ALO,3,after T3,straight,4.62
+monza,ALO,4,T4-5,corner,5.9616
+monza,ALO,5,after T4-5,straight,2.0315
+monza,ALO,6,T6,corner,3.6377
+monza,ALO,7,after T6,straight,1.1844
+monza,ALO,8,T7,corner,4.0331
+monza,ALO,9,after T7,straight,9.535
+monza,ALO,10,T8-9,corner,3.9966
+monza,ALO,11,T10,corner,2.2876
+monza,ALO,12,after T10,straight,9.5213
+monza,ALO,13,T11,corner,3.9303
+monza,ALO,14,main straight,straight,13.9488
+monza,TSU,0,T1-2,corner,7.8731
+monza,TSU,1,after T1-2,straight,4.0623
+monza,TSU,2,T3,corner,2.7806
+monza,TSU,3,after T3,straight,4.6596
+monza,TSU,4,T4-5,corner,5.9242
+monza,TSU,5,after T4-5,straight,2.0585
+monza,TSU,6,T6,corner,3.6414
+monza,TSU,7,after T6,straight,1.1859
+monza,TSU,8,T7,corner,4.0175
+monza,TSU,9,after T7,straight,9.6248
+monza,TSU,10,T8-9,corner,3.9176
+monza,TSU,11,T10,corner,2.3067
+monza,TSU,12,after T10,straight,9.5613
+monza,TSU,13,T11,corner,3.8677
+monza,TSU,14,main straight,straight,14.0378
+monza,BEA,0,T1-2,corner,7.88
+monza,BEA,1,after T1-2,straight,4.0128
+monza,BEA,2,T3,corner,2.7658
+monza,BEA,3,after T3,straight,4.613
+monza,BEA,4,T4-5,corner,6.0103
+monza,BEA,5,after T4-5,straight,2.0363
+monza,BEA,6,T6,corner,3.6941
+monza,BEA,7,after T6,straight,1.1909
+monza,BEA,8,T7,corner,4.0707
+monza,BEA,9,after T7,straight,9.552
+monza,BEA,10,T8-9,corner,3.9632
+monza,BEA,11,T10,corner,2.287
+monza,BEA,12,after T10,straight,9.5352
+monza,BEA,13,T11,corner,3.8883
+monza,BEA,14,main straight,straight,13.9464
+monza,HUL,0,T1-2,corner,8.0679
+monza,HUL,1,after T1-2,straight,3.997
+monza,HUL,2,T3,corner,2.7293
+monza,HUL,3,after T3,straight,4.5639
+monza,HUL,4,T4-5,corner,6.1223
+monza,HUL,5,after T4-5,straight,2.022
+monza,HUL,6,T6,corner,3.6934
+monza,HUL,7,after T6,straight,1.1877
+monza,HUL,8,T7,corner,4.0932
+monza,HUL,9,after T7,straight,9.466
+monza,HUL,10,T8-9,corner,4.0218
+monza,HUL,11,T10,corner,2.3116
+monza,HUL,12,after T10,straight,9.4387
+monza,HUL,13,T11,corner,3.9963
+monza,HUL,14,main straight,straight,13.7869
+monza,SAI,0,T1-2,corner,7.9271
+monza,SAI,1,after T1-2,straight,4.0268
+monza,SAI,2,T3,corner,2.7526
+monza,SAI,3,after T3,straight,4.6163
+monza,SAI,4,T4-5,corner,6.0353
+monza,SAI,5,after T4-5,straight,2.0582
+monza,SAI,6,T6,corner,3.671
+monza,SAI,7,after T6,straight,1.1892
+monza,SAI,8,T7,corner,4.0141
+monza,SAI,9,after T7,straight,9.5314
+monza,SAI,10,T8-9,corner,3.9533
+monza,SAI,11,T10,corner,2.2811
+monza,SAI,12,after T10,straight,9.5136
+monza,SAI,13,T11,corner,3.9924
+monza,SAI,14,main straight,straight,13.9656
+monza,ALB,0,T1-2,corner,7.8918
+monza,ALB,1,after T1-2,straight,4.0194
+monza,ALB,2,T3,corner,2.7699
+monza,ALB,3,after T3,straight,4.6456
+monza,ALB,4,T4-5,corner,5.9605
+monza,ALB,5,after T4-5,straight,2.0384
+monza,ALB,6,T6,corner,3.6554
+monza,ALB,7,after T6,straight,1.1987
+monza,ALB,8,T7,corner,4.0134
+monza,ALB,9,after T7,straight,9.5618
+monza,ALB,10,T8-9,corner,3.9643
+monza,ALB,11,T10,corner,2.3246
+monza,ALB,12,after T10,straight,9.5941
+monza,ALB,13,T11,corner,3.9516
+monza,ALB,14,main straight,straight,13.9935
+monza,OCO,0,T1-2,corner,7.8852
+monza,OCO,1,after T1-2,straight,4.1139
+monza,OCO,2,T3,corner,2.7744
+monza,OCO,3,after T3,straight,4.6293
+monza,OCO,4,T4-5,corner,5.9671
+monza,OCO,5,after T4-5,straight,2.0811
+monza,OCO,6,T6,corner,3.6261
+monza,OCO,7,after T6,straight,1.205
+monza,OCO,8,T7,corner,4.0016
+monza,OCO,9,after T7,straight,9.6414
+monza,OCO,10,T8-9,corner,4.0222
+monza,OCO,11,T10,corner,2.3239
+monza,OCO,12,after T10,straight,9.5678
+monza,OCO,13,T11,corner,3.859
+monza,OCO,14,main straight,straight,14.0089
+monza,HAD,0,T1-2,corner,7.7914
+monza,HAD,1,after T1-2,straight,4.111
+monza,HAD,2,T3,corner,2.7715
+monza,HAD,3,after T3,straight,4.604
+monza,HAD,4,T4-5,corner,6.0275
+monza,HAD,5,after T4-5,straight,2.0838
+monza,HAD,6,T6,corner,3.7274
+monza,HAD,7,after T6,straight,1.2364
+monza,HAD,8,T7,corner,4.0611
+monza,HAD,9,after T7,straight,9.7436
+monza,HAD,10,T8-9,corner,4.0524
+monza,HAD,11,T10,corner,2.3282
+monza,HAD,12,after T10,straight,9.5101
+monza,HAD,13,T11,corner,3.9243
+monza,HAD,14,main straight,straight,13.9444
+monza,STR,0,T1-2,corner,7.8991
+monza,STR,1,after T1-2,straight,4.0488
+monza,STR,2,T3,corner,2.7826
+monza,STR,3,after T3,straight,4.6393
+monza,STR,4,T4-5,corner,6.0459
+monza,STR,5,after T4-5,straight,2.0428
+monza,STR,6,T6,corner,3.7339
+monza,STR,7,after T6,straight,1.2009
+monza,STR,8,T7,corner,4.1083
+monza,STR,9,after T7,straight,9.5835
+monza,STR,10,T8-9,corner,4.0795
+monza,STR,11,T10,corner,2.2958
+monza,STR,12,after T10,straight,9.5322
+monza,STR,13,T11,corner,3.9638
+monza,STR,14,main straight,straight,13.9916
+monza,COL,0,T1-2,corner,7.9729
+monza,COL,1,after T1-2,straight,4.0523
+monza,COL,2,T3,corner,2.7905
+monza,COL,3,after T3,straight,4.6721
+monza,COL,4,T4-5,corner,6.0323
+monza,COL,5,after T4-5,straight,2.0595
+monza,COL,6,T6,corner,3.6584
+monza,COL,7,after T6,straight,1.2028
+monza,COL,8,T7,corner,4.1747
+monza,COL,9,after T7,straight,9.6688
+monza,COL,10,T8-9,corner,4.0247
+monza,COL,11,T10,corner,2.298
+monza,COL,12,after T10,straight,9.5614
+monza,COL,13,T11,corner,3.8935
+monza,COL,14,main straight,straight,13.93
+monza,GAS,0,T1-2,corner,7.9876
+monza,GAS,1,after T1-2,straight,4.0781
+monza,GAS,2,T3,corner,2.7886
+monza,GAS,3,after T3,straight,4.6621
+monza,GAS,4,T4-5,corner,5.9931
+monza,GAS,5,after T4-5,straight,2.0485
+monza,GAS,6,T6,corner,3.7606
+monza,GAS,7,after T6,straight,1.2065
+monza,GAS,8,T7,corner,4.1194
+monza,GAS,9,after T7,straight,9.6351
+monza,GAS,10,T8-9,corner,4.0341
+monza,GAS,11,T10,corner,2.3055
+monza,GAS,12,after T10,straight,9.5548
+monza,GAS,13,T11,corner,3.9358
+monza,GAS,14,main straight,straight,13.9931
+monza,LAW,0,T1-2,corner,7.8314
+monza,LAW,1,after T1-2,straight,4.1278
+monza,LAW,2,T3,corner,2.7774
+monza,LAW,3,after T3,straight,4.6374
+monza,LAW,4,T4-5,corner,5.9232
+monza,LAW,5,after T4-5,straight,2.1007
+monza,LAW,6,T6,corner,3.7247
+monza,LAW,7,after T6,straight,1.2278
+monza,LAW,8,T7,corner,4.149
+monza,LAW,9,after T7,straight,9.7159
+monza,LAW,10,T8-9,corner,4.0383
+monza,LAW,11,T10,corner,2.3537
+monza,LAW,12,after T10,straight,9.5925
+monza,LAW,13,T11,corner,3.967
+monza,LAW,14,main straight,straight,14.1123
+bahrain,PIA,0,T1-2,corner,7.0602
+bahrain,PIA,1,T3,corner,2.5887
+bahrain,PIA,2,after T3,straight,4.756
+bahrain,PIA,3,T4,corner,5.0804
+bahrain,PIA,4,after T4,straight,0.6574
+bahrain,PIA,5,T5-7,corner,6.033
+bahrain,PIA,6,after T5-7,straight,0.7212
+bahrain,PIA,7,T8,corner,6.7315
+bahrain,PIA,8,after T8,straight,1.82
+bahrain,PIA,9,T9-10,corner,8.0501
+bahrain,PIA,10,after T9-10,straight,6.9758
+bahrain,PIA,11,T11,corner,4.0737
+bahrain,PIA,12,after T11,straight,2.4163
+bahrain,PIA,13,T12,corner,3.226
+bahrain,PIA,14,after T12,straight,0.0063
+bahrain,PIA,15,T13,corner,4.9081
+bahrain,PIA,16,after T13,straight,7.5263
+bahrain,PIA,17,T14-15,corner,5.8518
+bahrain,PIA,18,main straight,straight,11.3581
+bahrain,RUS,0,T1-2,corner,7.1202
+bahrain,RUS,1,T3,corner,2.5515
+bahrain,RUS,2,after T3,straight,4.7458
+bahrain,RUS,3,T4,corner,5.1525
+bahrain,RUS,4,after T4,straight,0.6585
+bahrain,RUS,5,T5-7,corner,6.0486
+bahrain,RUS,6,after T5-7,straight,0.7239
+bahrain,RUS,7,T8,corner,6.8397
+bahrain,RUS,8,after T8,straight,1.7736
+bahrain,RUS,9,T9-10,corner,8.0969
+bahrain,RUS,10,after T9-10,straight,6.9236
+bahrain,RUS,11,T11,corner,4.1216
+bahrain,RUS,12,after T11,straight,2.411
+bahrain,RUS,13,T12,corner,3.2098
+bahrain,RUS,14,after T12,straight,0.0063
+bahrain,RUS,15,T13,corner,5.0423
+bahrain,RUS,16,after T13,straight,7.4501
+bahrain,RUS,17,T14-15,corner,5.877
+bahrain,RUS,18,main straight,straight,11.256
+bahrain,LEC,0,T1-2,corner,7.0686
+bahrain,LEC,1,T3,corner,2.6627
+bahrain,LEC,2,after T3,straight,4.7889
+bahrain,LEC,3,T4,corner,5.1375
+bahrain,LEC,4,after T4,straight,0.6539
+bahrain,LEC,5,T5-7,corner,6.1416
+bahrain,LEC,6,after T5-7,straight,0.7285
+bahrain,LEC,7,T8,corner,6.7732
+bahrain,LEC,8,after T8,straight,1.7938
+bahrain,LEC,9,T9-10,corner,7.9786
+bahrain,LEC,10,after T9-10,straight,6.959
+bahrain,LEC,11,T11,corner,4.1722
+bahrain,LEC,12,after T11,straight,2.4456
+bahrain,LEC,13,T12,corner,3.2323
+bahrain,LEC,14,after T12,straight,0.0064
+bahrain,LEC,15,T13,corner,5.02
+bahrain,LEC,16,after T13,straight,7.4685
+bahrain,LEC,17,T14-15,corner,5.8949
+bahrain,LEC,18,main straight,straight,11.249
+bahrain,ANT,0,T1-2,corner,7.1549
+bahrain,ANT,1,T3,corner,2.6157
+bahrain,ANT,2,after T3,straight,4.7821
+bahrain,ANT,3,T4,corner,5.043
+bahrain,ANT,4,after T4,straight,0.6686
+bahrain,ANT,5,T5-7,corner,6.0654
+bahrain,ANT,6,after T5-7,straight,0.7234
+bahrain,ANT,7,T8,corner,6.7157
+bahrain,ANT,8,after T8,straight,1.8126
+bahrain,ANT,9,T9-10,corner,8.1317
+bahrain,ANT,10,after T9-10,straight,6.9935
+bahrain,ANT,11,T11,corner,4.1565
+bahrain,ANT,12,after T11,straight,2.4212
+bahrain,ANT,13,T12,corner,3.2199
+bahrain,ANT,14,after T12,straight,0.0063
+bahrain,ANT,15,T13,corner,5.052
+bahrain,ANT,16,after T13,straight,7.5247
+bahrain,ANT,17,T14-15,corner,5.7972
+bahrain,ANT,18,main straight,straight,11.3286
+bahrain,GAS,0,T1-2,corner,7.0037
+bahrain,GAS,1,T3,corner,2.7144
+bahrain,GAS,2,after T3,straight,4.8161
+bahrain,GAS,3,T4,corner,5.0207
+bahrain,GAS,4,after T4,straight,0.6804
+bahrain,GAS,5,T5-7,corner,6.0161
+bahrain,GAS,6,after T5-7,straight,0.7483
+bahrain,GAS,7,T8,corner,6.7588
+bahrain,GAS,8,after T8,straight,1.8426
+bahrain,GAS,9,T9-10,corner,8.0948
+bahrain,GAS,10,after T9-10,straight,7.0194
+bahrain,GAS,11,T11,corner,4.0875
+bahrain,GAS,12,after T11,straight,2.4336
+bahrain,GAS,13,T12,corner,3.2359
+bahrain,GAS,14,after T12,straight,0.0064
+bahrain,GAS,15,T13,corner,4.9509
+bahrain,GAS,16,after T13,straight,7.5966
+bahrain,GAS,17,T14-15,corner,5.8269
+bahrain,GAS,18,main straight,straight,11.363
+bahrain,NOR,0,T1-2,corner,7.2529
+bahrain,NOR,1,T3,corner,2.6714
+bahrain,NOR,2,after T3,straight,4.7839
+bahrain,NOR,3,T4,corner,5.0549
+bahrain,NOR,4,after T4,straight,0.6633
+bahrain,NOR,5,T5-7,corner,6.0599
+bahrain,NOR,6,after T5-7,straight,0.729
+bahrain,NOR,7,T8,corner,6.7406
+bahrain,NOR,8,after T8,straight,1.8597
+bahrain,NOR,9,T9-10,corner,8.0887
+bahrain,NOR,10,after T9-10,straight,7.0117
+bahrain,NOR,11,T11,corner,4.0478
+bahrain,NOR,12,after T11,straight,2.4215
+bahrain,NOR,13,T12,corner,3.2108
+bahrain,NOR,14,after T12,straight,0.0063
+bahrain,NOR,15,T13,corner,5.0017
+bahrain,NOR,16,after T13,straight,7.5184
+bahrain,NOR,17,T14-15,corner,5.8497
+bahrain,NOR,18,main straight,straight,11.2948
+bahrain,VER,0,T1-2,corner,7.0209
+bahrain,VER,1,T3,corner,2.6695
+bahrain,VER,2,after T3,straight,4.7633
+bahrain,VER,3,T4,corner,5.1357
+bahrain,VER,4,after T4,straight,0.6781
+bahrain,VER,5,T5-7,corner,6.1394
+bahrain,VER,6,after T5-7,straight,0.7355
+bahrain,VER,7,T8,corner,6.7012
+bahrain,VER,8,after T8,straight,1.8554
+bahrain,VER,9,T9-10,corner,7.9586
+bahrain,VER,10,after T9-10,straight,7.0511
+bahrain,VER,11,T11,corner,4.1663
+bahrain,VER,12,after T11,straight,2.4688
+bahrain,VER,13,T12,corner,3.2361
+bahrain,VER,14,after T12,straight,0.0063
+bahrain,VER,15,T13,corner,4.9471
+bahrain,VER,16,after T13,straight,7.6258
+bahrain,VER,17,T14-15,corner,5.9443
+bahrain,VER,18,main straight,straight,11.3196
+bahrain,SAI,0,T1-2,corner,7.0858
+bahrain,SAI,1,T3,corner,2.6067
+bahrain,SAI,2,after T3,straight,4.7909
+bahrain,SAI,3,T4,corner,5.07
+bahrain,SAI,4,after T4,straight,0.6902
+bahrain,SAI,5,T5-7,corner,6.1749
+bahrain,SAI,6,after T5-7,straight,0.7482
+bahrain,SAI,7,T8,corner,6.7713
+bahrain,SAI,8,after T8,straight,1.8652
+bahrain,SAI,9,T9-10,corner,8.0916
+bahrain,SAI,10,after T9-10,straight,7.0725
+bahrain,SAI,11,T11,corner,4.1288
+bahrain,SAI,12,after T11,straight,2.462
+bahrain,SAI,13,T12,corner,3.253
+bahrain,SAI,14,after T12,straight,0.0064
+bahrain,SAI,15,T13,corner,5.0094
+bahrain,SAI,16,after T13,straight,7.6271
+bahrain,SAI,17,T14-15,corner,5.822
+bahrain,SAI,18,main straight,straight,11.404
+bahrain,HAM,0,T1-2,corner,7.1241
+bahrain,HAM,1,T3,corner,2.6407
+bahrain,HAM,2,after T3,straight,4.7729
+bahrain,HAM,3,T4,corner,5.1942
+bahrain,HAM,4,after T4,straight,0.6646
+bahrain,HAM,5,T5-7,corner,6.1795
+bahrain,HAM,6,after T5-7,straight,0.7475
+bahrain,HAM,7,T8,corner,6.8468
+bahrain,HAM,8,after T8,straight,1.7822
+bahrain,HAM,9,T9-10,corner,8.0641
+bahrain,HAM,10,after T9-10,straight,6.9341
+bahrain,HAM,11,T11,corner,4.3423
+bahrain,HAM,12,after T11,straight,2.4111
+bahrain,HAM,13,T12,corner,3.2278
+bahrain,HAM,14,after T12,straight,0.0064
+bahrain,HAM,15,T13,corner,5.1268
+bahrain,HAM,16,after T13,straight,7.4539
+bahrain,HAM,17,T14-15,corner,5.9864
+bahrain,HAM,18,main straight,straight,11.2667
+bahrain,TSU,0,T1-2,corner,7.1596
+bahrain,TSU,1,T3,corner,2.6426
+bahrain,TSU,2,after T3,straight,4.8021
+bahrain,TSU,3,T4,corner,5.0696
+bahrain,TSU,4,after T4,straight,0.6702
+bahrain,TSU,5,T5-7,corner,6.1976
+bahrain,TSU,6,after T5-7,straight,0.7297
+bahrain,TSU,7,T8,corner,6.8177
+bahrain,TSU,8,after T8,straight,1.8366
+bahrain,TSU,9,T9-10,corner,8.1949
+bahrain,TSU,10,after T9-10,straight,7.1006
+bahrain,TSU,11,T11,corner,4.2013
+bahrain,TSU,12,after T11,straight,2.4673
+bahrain,TSU,13,T12,corner,3.2568
+bahrain,TSU,14,after T12,straight,0.0064
+bahrain,TSU,15,T13,corner,5.1235
+bahrain,TSU,16,after T13,straight,7.636
+bahrain,TSU,17,T14-15,corner,5.9662
+bahrain,TSU,18,main straight,straight,11.4243
+bahrain,DOO,0,T1-2,corner,7.2315
+bahrain,DOO,1,T3,corner,2.6466
+bahrain,DOO,2,after T3,straight,4.8112
+bahrain,DOO,3,T4,corner,5.224
+bahrain,DOO,4,after T4,straight,0.6564
+bahrain,DOO,5,T5-7,corner,6.1595
+bahrain,DOO,6,after T5-7,straight,0.7314
+bahrain,DOO,7,T8,corner,6.7598
+bahrain,DOO,8,after T8,straight,1.8152
+bahrain,DOO,9,T9-10,corner,8.2091
+bahrain,DOO,10,after T9-10,straight,7.0388
+bahrain,DOO,11,T11,corner,4.2428
+bahrain,DOO,12,after T11,straight,2.4408
+bahrain,DOO,13,T12,corner,3.2531
+bahrain,DOO,14,after T12,straight,0.0064
+bahrain,DOO,15,T13,corner,5.1591
+bahrain,DOO,16,after T13,straight,7.5868
+bahrain,DOO,17,T14-15,corner,5.9537
+bahrain,DOO,18,main straight,straight,11.3188
+bahrain,HAD,0,T1-2,corner,7.2245
+bahrain,HAD,1,T3,corner,2.628
+bahrain,HAD,2,after T3,straight,4.772
+bahrain,HAD,3,T4,corner,5.1755
+bahrain,HAD,4,after T4,straight,0.6739
+bahrain,HAD,5,T5-7,corner,6.2392
+bahrain,HAD,6,after T5-7,straight,0.742
+bahrain,HAD,7,T8,corner,6.8514
+bahrain,HAD,8,after T8,straight,1.8571
+bahrain,HAD,9,T9-10,corner,8.1479
+bahrain,HAD,10,after T9-10,straight,7.0127
+bahrain,HAD,11,T11,corner,4.2548
+bahrain,HAD,12,after T11,straight,2.456
+bahrain,HAD,13,T12,corner,3.2203
+bahrain,HAD,14,after T12,straight,0.0063
+bahrain,HAD,15,T13,corner,5.1332
+bahrain,HAD,16,after T13,straight,7.575
+bahrain,HAD,17,T14-15,corner,5.9697
+bahrain,HAD,18,main straight,straight,11.3315
+bahrain,ALO,0,T1-2,corner,7.2613
+bahrain,ALO,1,T3,corner,2.7041
+bahrain,ALO,2,after T3,straight,4.8295
+bahrain,ALO,3,T4,corner,5.2307
+bahrain,ALO,4,after T4,straight,0.6781
+bahrain,ALO,5,T5-7,corner,6.2672
+bahrain,ALO,6,after T5-7,straight,0.7411
+bahrain,ALO,7,T8,corner,6.8809
+bahrain,ALO,8,after T8,straight,1.8358
+bahrain,ALO,9,T9-10,corner,8.2107
+bahrain,ALO,10,after T9-10,straight,7.0736
+bahrain,ALO,11,T11,corner,4.2708
+bahrain,ALO,12,after T11,straight,2.4555
+bahrain,ALO,13,T12,corner,3.2724
+bahrain,ALO,14,after T12,straight,0.0065
+bahrain,ALO,15,T13,corner,5.2112
+bahrain,ALO,16,after T13,straight,7.6319
+bahrain,ALO,17,T14-15,corner,5.9716
+bahrain,ALO,18,main straight,straight,11.3532
+bahrain,OCO,0,T1-2,corner,7.1344
+bahrain,OCO,1,T3,corner,2.6547
+bahrain,OCO,2,after T3,straight,4.7899
+bahrain,OCO,3,T4,corner,5.2713
+bahrain,OCO,4,after T4,straight,0.6796
+bahrain,OCO,5,T5-7,corner,6.3043
+bahrain,OCO,6,after T5-7,straight,0.7479
+bahrain,OCO,7,T8,corner,6.9184
+bahrain,OCO,8,after T8,straight,1.8263
+bahrain,OCO,9,T9-10,corner,8.1268
+bahrain,OCO,10,after T9-10,straight,6.9723
+bahrain,OCO,11,T11,corner,4.3614
+bahrain,OCO,12,after T11,straight,2.4929
+bahrain,OCO,13,T12,corner,3.2805
+bahrain,OCO,14,after T12,straight,0.0065
+bahrain,OCO,15,T13,corner,5.122
+bahrain,OCO,16,after T13,straight,7.5969
+bahrain,OCO,17,T14-15,corner,5.992
+bahrain,OCO,18,main straight,straight,11.3157
+bahrain,ALB,0,T1-2,corner,7.1818
+bahrain,ALB,1,T3,corner,2.657
+bahrain,ALB,2,after T3,straight,4.7729
+bahrain,ALB,3,T4,corner,5.2352
+bahrain,ALB,4,after T4,straight,0.6942
+bahrain,ALB,5,T5-7,corner,6.2831
+bahrain,ALB,6,after T5-7,straight,0.7562
+bahrain,ALB,7,T8,corner,6.9549
+bahrain,ALB,8,after T8,straight,1.8857
+bahrain,ALB,9,T9-10,corner,8.2275
+bahrain,ALB,10,after T9-10,straight,7.0759
+bahrain,ALB,11,T11,corner,4.3443
+bahrain,ALB,12,after T11,straight,2.5091
+bahrain,ALB,13,T12,corner,3.272
+bahrain,ALB,14,after T12,straight,0.0064
+bahrain,ALB,15,T13,corner,5.1357
+bahrain,ALB,16,after T13,straight,7.6906
+bahrain,ALB,17,T14-15,corner,6.0773
+bahrain,ALB,18,main straight,straight,11.2803
+bahrain,HUL,0,T1-2,corner,7.4225
+bahrain,HUL,1,T3,corner,2.6653
+bahrain,HUL,2,after T3,straight,4.7578
+bahrain,HUL,3,T4,corner,5.3339
+bahrain,HUL,4,after T4,straight,0.6691
+bahrain,HUL,5,T5-7,corner,6.2602
+bahrain,HUL,6,after T5-7,straight,0.754
+bahrain,HUL,7,T8,corner,6.905
+bahrain,HUL,8,after T8,straight,1.8201
+bahrain,HUL,9,T9-10,corner,8.1348
+bahrain,HUL,10,after T9-10,straight,7.0232
+bahrain,HUL,11,T11,corner,4.3604
+bahrain,HUL,12,after T11,straight,2.4777
+bahrain,HUL,13,T12,corner,3.244
+bahrain,HUL,14,after T12,straight,0.0063
+bahrain,HUL,15,T13,corner,5.199
+bahrain,HUL,16,after T13,straight,7.6516
+bahrain,HUL,17,T14-15,corner,6.0879
+bahrain,HUL,18,main straight,straight,11.2943
+bahrain,LAW,0,T1-2,corner,7.2275
+bahrain,LAW,1,T3,corner,2.6631
+bahrain,LAW,2,after T3,straight,4.7903
+bahrain,LAW,3,T4,corner,5.3057
+bahrain,LAW,4,after T4,straight,0.6986
+bahrain,LAW,5,T5-7,corner,6.2994
+bahrain,LAW,6,after T5-7,straight,0.7343
+bahrain,LAW,7,T8,corner,6.7996
+bahrain,LAW,8,after T8,straight,1.8526
+bahrain,LAW,9,T9-10,corner,8.2268
+bahrain,LAW,10,after T9-10,straight,7.28
+bahrain,LAW,11,T11,corner,4.4378
+bahrain,LAW,12,after T11,straight,2.4809
+bahrain,LAW,13,T12,corner,3.2375
+bahrain,LAW,14,after T12,straight,0.0063
+bahrain,LAW,15,T13,corner,5.1302
+bahrain,LAW,16,after T13,straight,7.5335
+bahrain,LAW,17,T14-15,corner,6.1047
+bahrain,LAW,18,main straight,straight,11.3563
+bahrain,BOR,0,T1-2,corner,7.2552
+bahrain,BOR,1,T3,corner,2.7944
+bahrain,BOR,2,after T3,straight,4.8236
+bahrain,BOR,3,T4,corner,5.3245
+bahrain,BOR,4,after T4,straight,0.6939
+bahrain,BOR,5,T5-7,corner,6.2513
+bahrain,BOR,6,after T5-7,straight,0.7393
+bahrain,BOR,7,T8,corner,6.8854
+bahrain,BOR,8,after T8,straight,1.8627
+bahrain,BOR,9,T9-10,corner,8.1734
+bahrain,BOR,10,after T9-10,straight,7.0414
+bahrain,BOR,11,T11,corner,4.4141
+bahrain,BOR,12,after T11,straight,2.4997
+bahrain,BOR,13,T12,corner,3.2341
+bahrain,BOR,14,after T12,straight,0.0068
+bahrain,BOR,15,T13,corner,5.1466
+bahrain,BOR,16,after T13,straight,7.6294
+bahrain,BOR,17,T14-15,corner,6.0505
+bahrain,BOR,18,main straight,straight,11.3598
+bahrain,STR,0,T1-2,corner,7.2393
+bahrain,STR,1,T3,corner,2.6268
+bahrain,STR,2,after T3,straight,4.7859
+bahrain,STR,3,T4,corner,5.3691
+bahrain,STR,4,after T4,straight,0.6631
+bahrain,STR,5,T5-7,corner,6.3179
+bahrain,STR,6,after T5-7,straight,0.7306
+bahrain,STR,7,T8,corner,6.9268
+bahrain,STR,8,after T8,straight,1.8142
+bahrain,STR,9,T9-10,corner,8.2508
+bahrain,STR,10,after T9-10,straight,6.9954
+bahrain,STR,11,T11,corner,4.4978
+bahrain,STR,12,after T11,straight,2.5186
+bahrain,STR,13,T12,corner,3.2731
+bahrain,STR,14,after T12,straight,0.0066
+bahrain,STR,15,T13,corner,5.1547
+bahrain,STR,16,after T13,straight,7.6048
+bahrain,STR,17,T14-15,corner,6.1064
+bahrain,STR,18,main straight,straight,11.401
+bahrain,BEA,0,T1-2,corner,7.3072
+bahrain,BEA,1,T3,corner,2.6264
+bahrain,BEA,2,after T3,straight,4.7883
+bahrain,BEA,3,T4,corner,5.2688
+bahrain,BEA,4,after T4,straight,0.6689
+bahrain,BEA,5,T5-7,corner,6.31
+bahrain,BEA,6,after T5-7,straight,0.7435
+bahrain,BEA,7,T8,corner,7.0845
+bahrain,BEA,8,after T8,straight,1.8254
+bahrain,BEA,9,T9-10,corner,8.3564
+bahrain,BEA,10,after T9-10,straight,7.0896
+bahrain,BEA,11,T11,corner,4.395
+bahrain,BEA,12,after T11,straight,2.4736
+bahrain,BEA,13,T12,corner,3.2347
+bahrain,BEA,14,after T12,straight,0.0064
+bahrain,BEA,15,T13,corner,5.1492
+bahrain,BEA,16,after T13,straight,7.5389
+bahrain,BEA,17,T14-15,corner,6.0946
+bahrain,BEA,18,main straight,straight,11.4116
+barcelona,PIA,0,T1-2,corner,4.838
+barcelona,PIA,1,after T1-2,straight,0.61
+barcelona,PIA,2,T3,corner,2.9371
+barcelona,PIA,3,after T3,straight,5.0091
+barcelona,PIA,4,T4,corner,3.8828
+barcelona,PIA,5,after T4,straight,3.0027
+barcelona,PIA,6,T5,corner,5.2088
+barcelona,PIA,7,after T5,straight,0.2117
+barcelona,PIA,8,T6,corner,2.5437
+barcelona,PIA,9,T7-8,corner,4.8294
+barcelona,PIA,10,after T7-8,straight,1.1892
+barcelona,PIA,11,T9,corner,2.8805
+barcelona,PIA,12,after T9,straight,4.7112
+barcelona,PIA,13,T10,corner,4.3981
+barcelona,PIA,14,T11,corner,2.1577
+barcelona,PIA,15,T12,corner,4.5479
+barcelona,PIA,16,after T12,straight,0.859
+barcelona,PIA,17,T13,corner,2.7902
+barcelona,PIA,18,after T13,straight,1.5106
+barcelona,PIA,19,T14,corner,2.6092
+barcelona,PIA,20,main straight,straight,10.8191
+barcelona,NOR,0,T1-2,corner,4.7201
+barcelona,NOR,1,after T1-2,straight,0.6222
+barcelona,NOR,2,T3,corner,2.9664
+barcelona,NOR,3,after T3,straight,5.0237
+barcelona,NOR,4,T4,corner,3.7655
+barcelona,NOR,5,after T4,straight,3.0616
+barcelona,NOR,6,T5,corner,5.2543
+barcelona,NOR,7,after T5,straight,0.2225
+barcelona,NOR,8,T6,corner,2.6144
+barcelona,NOR,9,T7-8,corner,4.8793
+barcelona,NOR,10,after T7-8,straight,1.1894
+barcelona,NOR,11,T9,corner,2.8891
+barcelona,NOR,12,after T9,straight,4.7441
+barcelona,NOR,13,T10,corner,4.3645
+barcelona,NOR,14,T11,corner,2.19
+barcelona,NOR,15,T12,corner,4.5701
+barcelona,NOR,16,after T12,straight,0.8507
+barcelona,NOR,17,T13,corner,2.7854
+barcelona,NOR,18,after T13,straight,1.5152
+barcelona,NOR,19,T14,corner,2.623
+barcelona,NOR,20,main straight,straight,10.9035
+barcelona,VER,0,T1-2,corner,4.9201
+barcelona,VER,1,after T1-2,straight,0.621
+barcelona,VER,2,T3,corner,2.9642
+barcelona,VER,3,after T3,straight,5.0391
+barcelona,VER,4,T4,corner,3.9407
+barcelona,VER,5,after T4,straight,3.0222
+barcelona,VER,6,T5,corner,5.24
+barcelona,VER,7,after T5,straight,0.2107
+barcelona,VER,8,T6,corner,2.5529
+barcelona,VER,9,T7-8,corner,4.8755
+barcelona,VER,10,after T7-8,straight,1.1894
+barcelona,VER,11,T9,corner,2.886
+barcelona,VER,12,after T9,straight,4.6973
+barcelona,VER,13,T10,corner,4.3625
+barcelona,VER,14,T11,corner,2.1434
+barcelona,VER,15,T12,corner,4.5158
+barcelona,VER,16,after T12,straight,0.834
+barcelona,VER,17,T13,corner,2.8253
+barcelona,VER,18,after T13,straight,1.5315
+barcelona,VER,19,T14,corner,2.6304
+barcelona,VER,20,main straight,straight,10.8459
+barcelona,RUS,0,T1-2,corner,4.8941
+barcelona,RUS,1,after T1-2,straight,0.6229
+barcelona,RUS,2,T3,corner,2.966
+barcelona,RUS,3,after T3,straight,5.0551
+barcelona,RUS,4,T4,corner,4.0164
+barcelona,RUS,5,after T4,straight,3.0435
+barcelona,RUS,6,T5,corner,5.2523
+barcelona,RUS,7,after T5,straight,0.2108
+barcelona,RUS,8,T6,corner,2.5652
+barcelona,RUS,9,T7-8,corner,4.7953
+barcelona,RUS,10,after T7-8,straight,1.1797
+barcelona,RUS,11,T9,corner,2.8659
+barcelona,RUS,12,after T9,straight,4.7125
+barcelona,RUS,13,T10,corner,4.4739
+barcelona,RUS,14,T11,corner,2.1395
+barcelona,RUS,15,T12,corner,4.4918
+barcelona,RUS,16,after T12,straight,0.8454
+barcelona,RUS,17,T13,corner,2.7814
+barcelona,RUS,18,after T13,straight,1.5234
+barcelona,RUS,19,T14,corner,2.6312
+barcelona,RUS,20,main straight,straight,10.7814
+barcelona,HAM,0,T1-2,corner,4.908
+barcelona,HAM,1,after T1-2,straight,0.6384
+barcelona,HAM,2,T3,corner,3.0039
+barcelona,HAM,3,after T3,straight,5.044
+barcelona,HAM,4,T4,corner,3.8689
+barcelona,HAM,5,after T4,straight,3.0494
+barcelona,HAM,6,T5,corner,5.2586
+barcelona,HAM,7,after T5,straight,0.2108
+barcelona,HAM,8,T6,corner,2.5594
+barcelona,HAM,9,T7-8,corner,4.8322
+barcelona,HAM,10,after T7-8,straight,1.2032
+barcelona,HAM,11,T9,corner,2.9176
+barcelona,HAM,12,after T9,straight,4.7297
+barcelona,HAM,13,T10,corner,4.3768
+barcelona,HAM,14,T11,corner,2.1686
+barcelona,HAM,15,T12,corner,4.5189
+barcelona,HAM,16,after T12,straight,0.8426
+barcelona,HAM,17,T13,corner,2.7897
+barcelona,HAM,18,after T13,straight,1.5192
+barcelona,HAM,19,T14,corner,2.6786
+barcelona,HAM,20,main straight,straight,10.9267
+barcelona,ANT,0,T1-2,corner,4.964
+barcelona,ANT,1,after T1-2,straight,0.6255
+barcelona,ANT,2,T3,corner,2.977
+barcelona,ANT,3,after T3,straight,5.0584
+barcelona,ANT,4,T4,corner,3.8905
+barcelona,ANT,5,after T4,straight,3.0286
+barcelona,ANT,6,T5,corner,5.2996
+barcelona,ANT,7,after T5,straight,0.2135
+barcelona,ANT,8,T6,corner,2.5778
+barcelona,ANT,9,T7-8,corner,4.8285
+barcelona,ANT,10,after T7-8,straight,1.1873
+barcelona,ANT,11,T9,corner,2.8781
+barcelona,ANT,12,after T9,straight,4.7286
+barcelona,ANT,13,T10,corner,4.3326
+barcelona,ANT,14,T11,corner,2.1958
+barcelona,ANT,15,T12,corner,4.5451
+barcelona,ANT,16,after T12,straight,0.8554
+barcelona,ANT,17,T13,corner,2.8135
+barcelona,ANT,18,after T13,straight,1.5291
+barcelona,ANT,19,T14,corner,2.6548
+barcelona,ANT,20,main straight,straight,10.9273
+barcelona,LEC,0,T1-2,corner,4.988
+barcelona,LEC,1,after T1-2,straight,0.6205
+barcelona,LEC,2,T3,corner,2.9776
+barcelona,LEC,3,after T3,straight,5.0304
+barcelona,LEC,4,T4,corner,3.9592
+barcelona,LEC,5,after T4,straight,3.0
+barcelona,LEC,6,T5,corner,5.1909
+barcelona,LEC,7,after T5,straight,0.211
+barcelona,LEC,8,T6,corner,2.56
+barcelona,LEC,9,T7-8,corner,4.8255
+barcelona,LEC,10,after T7-8,straight,1.1969
+barcelona,LEC,11,T9,corner,2.9011
+barcelona,LEC,12,after T9,straight,4.7304
+barcelona,LEC,13,T10,corner,4.4299
+barcelona,LEC,14,T11,corner,2.1396
+barcelona,LEC,15,T12,corner,4.6478
+barcelona,LEC,16,after T12,straight,0.8482
+barcelona,LEC,17,T13,corner,2.7951
+barcelona,LEC,18,after T13,straight,1.5295
+barcelona,LEC,19,T14,corner,2.6776
+barcelona,LEC,20,main straight,straight,10.8718
+barcelona,GAS,0,T1-2,corner,5.0143
+barcelona,GAS,1,after T1-2,straight,0.6157
+barcelona,GAS,2,T3,corner,2.9649
+barcelona,GAS,3,after T3,straight,5.0467
+barcelona,GAS,4,T4,corner,3.9774
+barcelona,GAS,5,after T4,straight,3.0223
+barcelona,GAS,6,T5,corner,5.2295
+barcelona,GAS,7,after T5,straight,0.2124
+barcelona,GAS,8,T6,corner,2.5548
+barcelona,GAS,9,T7-8,corner,4.882
+barcelona,GAS,10,after T7-8,straight,1.1785
+barcelona,GAS,11,T9,corner,2.8946
+barcelona,GAS,12,after T9,straight,4.7331
+barcelona,GAS,13,T10,corner,4.4645
+barcelona,GAS,14,T11,corner,2.1064
+barcelona,GAS,15,T12,corner,4.5852
+barcelona,GAS,16,after T12,straight,0.8388
+barcelona,GAS,17,T13,corner,2.7834
+barcelona,GAS,18,after T13,straight,1.5326
+barcelona,GAS,19,T14,corner,2.64
+barcelona,GAS,20,main straight,straight,10.9216
+barcelona,HAD,0,T1-2,corner,4.8575
+barcelona,HAD,1,after T1-2,straight,0.6235
+barcelona,HAD,2,T3,corner,2.9772
+barcelona,HAD,3,after T3,straight,5.0655
+barcelona,HAD,4,T4,corner,3.9249
+barcelona,HAD,5,after T4,straight,3.0603
+barcelona,HAD,6,T5,corner,5.2551
+barcelona,HAD,7,after T5,straight,0.217
+barcelona,HAD,8,T6,corner,2.6088
+barcelona,HAD,9,T7-8,corner,4.8021
+barcelona,HAD,10,after T7-8,straight,1.2051
+barcelona,HAD,11,T9,corner,2.8982
+barcelona,HAD,12,after T9,straight,4.7403
+barcelona,HAD,13,T10,corner,4.3304
+barcelona,HAD,14,T11,corner,2.2135
+barcelona,HAD,15,T12,corner,4.5517
+barcelona,HAD,16,after T12,straight,0.8581
+barcelona,HAD,17,T13,corner,2.8347
+barcelona,HAD,18,after T13,straight,1.5453
+barcelona,HAD,19,T14,corner,2.6655
+barcelona,HAD,20,main straight,straight,11.0174
+barcelona,ALO,0,T1-2,corner,4.9125
+barcelona,ALO,1,after T1-2,straight,0.6154
+barcelona,ALO,2,T3,corner,2.968
+barcelona,ALO,3,after T3,straight,5.1051
+barcelona,ALO,4,T4,corner,3.9904
+barcelona,ALO,5,after T4,straight,3.0472
+barcelona,ALO,6,T5,corner,5.3096
+barcelona,ALO,7,after T5,straight,0.2065
+barcelona,ALO,8,T6,corner,2.5503
+barcelona,ALO,9,T7-8,corner,4.8041
+barcelona,ALO,10,after T7-8,straight,1.1859
+barcelona,ALO,11,T9,corner,2.9188
+barcelona,ALO,12,after T9,straight,4.7694
+barcelona,ALO,13,T10,corner,4.3887
+barcelona,ALO,14,T11,corner,2.1625
+barcelona,ALO,15,T12,corner,4.4518
+barcelona,ALO,16,after T12,straight,0.8221
+barcelona,ALO,17,T13,corner,2.7737
+barcelona,ALO,18,after T13,straight,1.5305
+barcelona,ALO,19,T14,corner,2.6454
+barcelona,ALO,20,main straight,straight,11.1263
+barcelona,ALB,0,T1-2,corner,4.9362
+barcelona,ALB,1,after T1-2,straight,0.6166
+barcelona,ALB,2,T3,corner,2.964
+barcelona,ALB,3,after T3,straight,5.0452
+barcelona,ALB,4,T4,corner,3.9979
+barcelona,ALB,5,after T4,straight,3.0281
+barcelona,ALB,6,T5,corner,5.3247
+barcelona,ALB,7,after T5,straight,0.2119
+barcelona,ALB,8,T6,corner,2.569
+barcelona,ALB,9,T7-8,corner,4.9836
+barcelona,ALB,10,after T7-8,straight,1.1934
+barcelona,ALB,11,T9,corner,2.9182
+barcelona,ALB,12,after T9,straight,4.7745
+barcelona,ALB,13,T10,corner,4.5651
+barcelona,ALB,14,T11,corner,2.1647
+barcelona,ALB,15,T12,corner,4.5546
+barcelona,ALB,16,after T12,straight,0.8349
+barcelona,ALB,17,T13,corner,2.8007
+barcelona,ALB,18,after T13,straight,1.5418
+barcelona,ALB,19,T14,corner,2.666
+barcelona,ALB,20,main straight,straight,10.95
+barcelona,BOR,0,T1-2,corner,4.9382
+barcelona,BOR,1,after T1-2,straight,0.6453
+barcelona,BOR,2,T3,corner,3.013
+barcelona,BOR,3,after T3,straight,5.0316
+barcelona,BOR,4,T4,corner,3.9588
+barcelona,BOR,5,after T4,straight,3.0834
+barcelona,BOR,6,T5,corner,5.3962
+barcelona,BOR,7,after T5,straight,0.2231
+barcelona,BOR,8,T6,corner,2.5834
+barcelona,BOR,9,T7-8,corner,4.8775
+barcelona,BOR,10,after T7-8,straight,1.2067
+barcelona,BOR,11,T9,corner,2.9211
+barcelona,BOR,12,after T9,straight,4.7583
+barcelona,BOR,13,T10,corner,4.5106
+barcelona,BOR,14,T11,corner,2.2288
+barcelona,BOR,15,T12,corner,4.6402
+barcelona,BOR,16,after T12,straight,0.8516
+barcelona,BOR,17,T13,corner,2.8024
+barcelona,BOR,18,after T13,straight,1.5285
+barcelona,BOR,19,T14,corner,2.6639
+barcelona,BOR,20,main straight,straight,10.8932
+barcelona,LAW,0,T1-2,corner,5.0387
+barcelona,LAW,1,after T1-2,straight,0.6448
+barcelona,LAW,2,T3,corner,3.0124
+barcelona,LAW,3,after T3,straight,5.0486
+barcelona,LAW,4,T4,corner,4.013
+barcelona,LAW,5,after T4,straight,3.0985
+barcelona,LAW,6,T5,corner,5.239
+barcelona,LAW,7,after T5,straight,0.2205
+barcelona,LAW,8,T6,corner,2.6244
+barcelona,LAW,9,T7-8,corner,4.9148
+barcelona,LAW,10,after T7-8,straight,1.2106
+barcelona,LAW,11,T9,corner,2.8974
+barcelona,LAW,12,after T9,straight,4.7617
+barcelona,LAW,13,T10,corner,4.4196
+barcelona,LAW,14,T11,corner,2.2514
+barcelona,LAW,15,T12,corner,4.4979
+barcelona,LAW,16,after T12,straight,0.8632
+barcelona,LAW,17,T13,corner,2.8278
+barcelona,LAW,18,after T13,straight,1.5507
+barcelona,LAW,19,T14,corner,2.6615
+barcelona,LAW,20,main straight,straight,10.9664
+barcelona,STR,0,T1-2,corner,5.0495
+barcelona,STR,1,after T1-2,straight,0.615
+barcelona,STR,2,T3,corner,2.9875
+barcelona,STR,3,after T3,straight,5.104
+barcelona,STR,4,T4,corner,4.0396
+barcelona,STR,5,after T4,straight,3.0428
+barcelona,STR,6,T5,corner,5.2594
+barcelona,STR,7,after T5,straight,0.2076
+barcelona,STR,8,T6,corner,2.5823
+barcelona,STR,9,T7-8,corner,5.0464
+barcelona,STR,10,after T7-8,straight,1.2039
+barcelona,STR,11,T9,corner,2.9166
+barcelona,STR,12,after T9,straight,4.7596
+barcelona,STR,13,T10,corner,4.5509
+barcelona,STR,14,T11,corner,2.1787
+barcelona,STR,15,T12,corner,4.6485
+barcelona,STR,16,after T12,straight,0.8393
+barcelona,STR,17,T13,corner,2.7976
+barcelona,STR,18,after T13,straight,1.5489
+barcelona,STR,19,T14,corner,2.6667
+barcelona,STR,20,main straight,straight,11.0131
+barcelona,BEA,0,T1-2,corner,5.1017
+barcelona,BEA,1,after T1-2,straight,0.64
+barcelona,BEA,2,T3,corner,3.0149
+barcelona,BEA,3,after T3,straight,5.0579
+barcelona,BEA,4,T4,corner,4.0755
+barcelona,BEA,5,after T4,straight,3.0649
+barcelona,BEA,6,T5,corner,5.3248
+barcelona,BEA,7,after T5,straight,0.2178
+barcelona,BEA,8,T6,corner,2.6051
+barcelona,BEA,9,T7-8,corner,4.9825
+barcelona,BEA,10,after T7-8,straight,1.2164
+barcelona,BEA,11,T9,corner,2.9435
+barcelona,BEA,12,after T9,straight,4.7766
+barcelona,BEA,13,T10,corner,4.5111
+barcelona,BEA,14,T11,corner,2.2419
+barcelona,BEA,15,T12,corner,4.5541
+barcelona,BEA,16,after T12,straight,0.8761
+barcelona,BEA,17,T13,corner,2.8362
+barcelona,BEA,18,after T13,straight,1.5447
+barcelona,BEA,19,T14,corner,2.6994
+barcelona,BEA,20,main straight,straight,11.0301
+barcelona,HUL,0,T1-2,corner,5.0666
+barcelona,HUL,1,after T1-2,straight,0.6421
+barcelona,HUL,2,T3,corner,3.024
+barcelona,HUL,3,after T3,straight,5.052
+barcelona,HUL,4,T4,corner,4.0279
+barcelona,HUL,5,after T4,straight,3.0406
+barcelona,HUL,6,T5,corner,5.3568
+barcelona,HUL,7,after T5,straight,0.2119
+barcelona,HUL,8,T6,corner,2.5673
+barcelona,HUL,9,T7-8,corner,4.9307
+barcelona,HUL,10,after T7-8,straight,1.207
+barcelona,HUL,11,T9,corner,2.9479
+barcelona,HUL,12,after T9,straight,4.7669
+barcelona,HUL,13,T10,corner,4.5662
+barcelona,HUL,14,T11,corner,2.2093
+barcelona,HUL,15,T12,corner,4.7697
+barcelona,HUL,16,after T12,straight,0.8862
+barcelona,HUL,17,T13,corner,2.8098
+barcelona,HUL,18,after T13,straight,1.5342
+barcelona,HUL,19,T14,corner,2.6725
+barcelona,HUL,20,main straight,straight,10.9006
+barcelona,OCO,0,T1-2,corner,4.9992
+barcelona,OCO,1,after T1-2,straight,0.6315
+barcelona,OCO,2,T3,corner,3.0083
+barcelona,OCO,3,after T3,straight,5.0902
+barcelona,OCO,4,T4,corner,4.1103
+barcelona,OCO,5,after T4,straight,3.0818
+barcelona,OCO,6,T5,corner,5.3192
+barcelona,OCO,7,after T5,straight,0.2136
+barcelona,OCO,8,T6,corner,2.584
+barcelona,OCO,9,T7-8,corner,4.8737
+barcelona,OCO,10,after T7-8,straight,1.2063
+barcelona,OCO,11,T9,corner,2.9604
+barcelona,OCO,12,after T9,straight,4.7942
+barcelona,OCO,13,T10,corner,4.5857
+barcelona,OCO,14,T11,corner,2.1715
+barcelona,OCO,15,T12,corner,4.6805
+barcelona,OCO,16,after T12,straight,0.8517
+barcelona,OCO,17,T13,corner,2.8152
+barcelona,OCO,18,after T13,straight,1.5395
+barcelona,OCO,19,T14,corner,2.6927
+barcelona,OCO,20,main straight,straight,10.9914
+barcelona,SAI,0,T1-2,corner,4.9697
+barcelona,SAI,1,after T1-2,straight,0.6403
+barcelona,SAI,2,T3,corner,3.01
+barcelona,SAI,3,after T3,straight,5.0657
+barcelona,SAI,4,T4,corner,4.0757
+barcelona,SAI,5,after T4,straight,3.0883
+barcelona,SAI,6,T5,corner,5.3534
+barcelona,SAI,7,after T5,straight,0.2174
+barcelona,SAI,8,T6,corner,2.6198
+barcelona,SAI,9,T7-8,corner,4.9878
+barcelona,SAI,10,after T7-8,straight,1.2105
+barcelona,SAI,11,T9,corner,2.9373
+barcelona,SAI,12,after T9,straight,4.7857
+barcelona,SAI,13,T10,corner,4.4094
+barcelona,SAI,14,T11,corner,2.3033
+barcelona,SAI,15,T12,corner,4.626
+barcelona,SAI,16,after T12,straight,0.8933
+barcelona,SAI,17,T13,corner,2.8538
+barcelona,SAI,18,after T13,straight,1.545
+barcelona,SAI,19,T14,corner,2.6881
+barcelona,SAI,20,main straight,straight,10.9226
+barcelona,COL,0,T1-2,corner,5.204
+barcelona,COL,1,after T1-2,straight,0.6337
+barcelona,COL,2,T3,corner,2.9953
+barcelona,COL,3,after T3,straight,5.0232
+barcelona,COL,4,T4,corner,4.0319
+barcelona,COL,5,after T4,straight,3.0446
+barcelona,COL,6,T5,corner,5.4131
+barcelona,COL,7,after T5,straight,0.2077
+barcelona,COL,8,T6,corner,2.5894
+barcelona,COL,9,T7-8,corner,4.9484
+barcelona,COL,10,after T7-8,straight,1.2199
+barcelona,COL,11,T9,corner,2.9683
+barcelona,COL,12,after T9,straight,4.7859
+barcelona,COL,13,T10,corner,4.5545
+barcelona,COL,14,T11,corner,2.2449
+barcelona,COL,15,T12,corner,4.6472
+barcelona,COL,16,after T12,straight,0.8723
+barcelona,COL,17,T13,corner,2.8207
+barcelona,COL,18,after T13,straight,1.5376
+barcelona,COL,19,T14,corner,2.6691
+barcelona,COL,20,main straight,straight,10.9225
+barcelona,TSU,0,T1-2,corner,5.0978
+barcelona,TSU,1,after T1-2,straight,0.6282
+barcelona,TSU,2,T3,corner,3.0018
+barcelona,TSU,3,after T3,straight,5.1007
+barcelona,TSU,4,T4,corner,4.1202
+barcelona,TSU,5,after T4,straight,3.066
+barcelona,TSU,6,T5,corner,5.4164
+barcelona,TSU,7,after T5,straight,0.2091
+barcelona,TSU,8,T6,corner,2.5729
+barcelona,TSU,9,T7-8,corner,4.9678
+barcelona,TSU,10,after T7-8,straight,1.1971
+barcelona,TSU,11,T9,corner,2.9464
+barcelona,TSU,12,after T9,straight,4.7901
+barcelona,TSU,13,T10,corner,4.5652
+barcelona,TSU,14,T11,corner,2.1572
+barcelona,TSU,15,T12,corner,4.6908
+barcelona,TSU,16,after T12,straight,0.8422
+barcelona,TSU,17,T13,corner,2.8064
+barcelona,TSU,18,after T13,straight,1.536
+barcelona,TSU,19,T14,corner,2.6968
+barcelona,TSU,20,main straight,straight,10.9761
+spielberg,NOR,0,T1,corner,3.8985
+spielberg,NOR,1,after T1,straight,5.7764
+spielberg,NOR,2,T2,corner,1.9766
+spielberg,NOR,3,after T2,straight,1.4333
+spielberg,NOR,4,T3,corner,5.7251
+spielberg,NOR,5,after T3,straight,8.0254
+spielberg,NOR,6,T4,corner,4.5388
+spielberg,NOR,7,T5,corner,2.7305
+spielberg,NOR,8,after T5,straight,2.2197
+spielberg,NOR,9,T6,corner,3.169
+spielberg,NOR,10,after T6,straight,1.7478
+spielberg,NOR,11,T7,corner,2.6852
+spielberg,NOR,12,after T7,straight,0.3828
+spielberg,NOR,13,T8,corner,2.33
+spielberg,NOR,14,after T8,straight,4.1958
+spielberg,NOR,15,T9,corner,2.6412
+spielberg,NOR,16,T10,corner,3.3739
+spielberg,NOR,17,main straight,straight,7.1209
+spielberg,LEC,0,T1,corner,3.9254
+spielberg,LEC,1,after T1,straight,5.8177
+spielberg,LEC,2,T2,corner,1.9813
+spielberg,LEC,3,after T2,straight,1.4308
+spielberg,LEC,4,T3,corner,5.8549
+spielberg,LEC,5,after T3,straight,8.026
+spielberg,LEC,6,T4,corner,4.6857
+spielberg,LEC,7,T5,corner,2.7542
+spielberg,LEC,8,after T5,straight,2.2209
+spielberg,LEC,9,T6,corner,3.1999
+spielberg,LEC,10,after T6,straight,1.7593
+spielberg,LEC,11,T7,corner,2.7521
+spielberg,LEC,12,after T7,straight,0.3867
+spielberg,LEC,13,T8,corner,2.329
+spielberg,LEC,14,after T8,straight,4.1529
+spielberg,LEC,15,T9,corner,2.6653
+spielberg,LEC,16,T10,corner,3.4414
+spielberg,LEC,17,main straight,straight,7.1086
+spielberg,PIA,0,T1,corner,3.9458
+spielberg,PIA,1,after T1,straight,5.9066
+spielberg,PIA,2,T2,corner,1.9826
+spielberg,PIA,3,after T2,straight,1.4286
+spielberg,PIA,4,T3,corner,5.8709
+spielberg,PIA,5,after T3,straight,8.1375
+spielberg,PIA,6,T4,corner,4.582
+spielberg,PIA,7,T5,corner,2.7674
+spielberg,PIA,8,after T5,straight,2.2271
+spielberg,PIA,9,T6,corner,3.1665
+spielberg,PIA,10,after T6,straight,1.7398
+spielberg,PIA,11,T7,corner,2.7133
+spielberg,PIA,12,after T7,straight,0.3895
+spielberg,PIA,13,T8,corner,2.338
+spielberg,PIA,14,after T8,straight,4.1873
+spielberg,PIA,15,T9,corner,2.6642
+spielberg,PIA,16,T10,corner,3.3587
+spielberg,PIA,17,main straight,straight,7.1482
+spielberg,HAM,0,T1,corner,3.9159
+spielberg,HAM,1,after T1,straight,5.8427
+spielberg,HAM,2,T2,corner,1.9819
+spielberg,HAM,3,after T2,straight,1.4289
+spielberg,HAM,4,T3,corner,5.7847
+spielberg,HAM,5,after T3,straight,8.0178
+spielberg,HAM,6,T4,corner,4.6265
+spielberg,HAM,7,T5,corner,2.7096
+spielberg,HAM,8,after T5,straight,2.2013
+spielberg,HAM,9,T6,corner,3.277
+spielberg,HAM,10,after T6,straight,1.7818
+spielberg,HAM,11,T7,corner,2.7704
+spielberg,HAM,12,after T7,straight,0.3903
+spielberg,HAM,13,T8,corner,2.3586
+spielberg,HAM,14,after T8,straight,4.1887
+spielberg,HAM,15,T9,corner,2.7142
+spielberg,HAM,16,T10,corner,3.472
+spielberg,HAM,17,main straight,straight,7.1196
+spielberg,RUS,0,T1,corner,3.9279
+spielberg,RUS,1,after T1,straight,5.8328
+spielberg,RUS,2,T2,corner,1.9771
+spielberg,RUS,3,after T2,straight,1.4225
+spielberg,RUS,4,T3,corner,5.8507
+spielberg,RUS,5,after T3,straight,8.077
+spielberg,RUS,6,T4,corner,4.7719
+spielberg,RUS,7,T5,corner,2.7372
+spielberg,RUS,8,after T5,straight,2.2197
+spielberg,RUS,9,T6,corner,3.2681
+spielberg,RUS,10,after T6,straight,1.767
+spielberg,RUS,11,T7,corner,2.7432
+spielberg,RUS,12,after T7,straight,0.3902
+spielberg,RUS,13,T8,corner,2.35
+spielberg,RUS,14,after T8,straight,4.2151
+spielberg,RUS,15,T9,corner,2.7066
+spielberg,RUS,16,T10,corner,3.4368
+spielberg,RUS,17,main straight,straight,7.0692
+spielberg,LAW,0,T1,corner,4.0228
+spielberg,LAW,1,after T1,straight,5.8504
+spielberg,LAW,2,T2,corner,2.0028
+spielberg,LAW,3,after T2,straight,1.4451
+spielberg,LAW,4,T3,corner,5.7639
+spielberg,LAW,5,after T3,straight,8.1418
+spielberg,LAW,6,T4,corner,4.6624
+spielberg,LAW,7,T5,corner,2.7261
+spielberg,LAW,8,after T5,straight,2.2446
+spielberg,LAW,9,T6,corner,3.2289
+spielberg,LAW,10,after T6,straight,1.7496
+spielberg,LAW,11,T7,corner,2.7509
+spielberg,LAW,12,after T7,straight,0.3905
+spielberg,LAW,13,T8,corner,2.3828
+spielberg,LAW,14,after T8,straight,4.246
+spielberg,LAW,15,T9,corner,2.6829
+spielberg,LAW,16,T10,corner,3.5089
+spielberg,LAW,17,main straight,straight,7.1258
+spielberg,VER,0,T1,corner,4.0354
+spielberg,VER,1,after T1,straight,5.8556
+spielberg,VER,2,T2,corner,1.9804
+spielberg,VER,3,after T2,straight,1.4336
+spielberg,VER,4,T3,corner,5.8781
+spielberg,VER,5,after T3,straight,8.0729
+spielberg,VER,6,T4,corner,4.6238
+spielberg,VER,7,T5,corner,2.7964
+spielberg,VER,8,after T5,straight,2.2488
+spielberg,VER,9,T6,corner,3.2384
+spielberg,VER,10,after T6,straight,1.7662
+spielberg,VER,11,T7,corner,2.7371
+spielberg,VER,12,after T7,straight,0.3976
+spielberg,VER,13,T8,corner,2.3758
+spielberg,VER,14,after T8,straight,4.2077
+spielberg,VER,15,T9,corner,2.7124
+spielberg,VER,16,T10,corner,3.4012
+spielberg,VER,17,main straight,straight,7.1676
+spielberg,BOR,0,T1,corner,4.124
+spielberg,BOR,1,after T1,straight,5.8378
+spielberg,BOR,2,T2,corner,1.9836
+spielberg,BOR,3,after T2,straight,1.4364
+spielberg,BOR,4,T3,corner,5.9491
+spielberg,BOR,5,after T3,straight,8.0804
+spielberg,BOR,6,T4,corner,4.6758
+spielberg,BOR,7,T5,corner,2.703
+spielberg,BOR,8,after T5,straight,2.23
+spielberg,BOR,9,T6,corner,3.2489
+spielberg,BOR,10,after T6,straight,1.7706
+spielberg,BOR,11,T7,corner,2.751
+spielberg,BOR,12,after T7,straight,0.3902
+spielberg,BOR,13,T8,corner,2.3666
+spielberg,BOR,14,after T8,straight,4.2518
+spielberg,BOR,15,T9,corner,2.7386
+spielberg,BOR,16,T10,corner,3.4722
+spielberg,BOR,17,main straight,straight,7.1219
+spielberg,ANT,0,T1,corner,3.8912
+spielberg,ANT,1,after T1,straight,5.8886
+spielberg,ANT,2,T2,corner,1.9806
+spielberg,ANT,3,after T2,straight,1.424
+spielberg,ANT,4,T3,corner,5.9094
+spielberg,ANT,5,after T3,straight,8.1522
+spielberg,ANT,6,T4,corner,4.749
+spielberg,ANT,7,T5,corner,2.7783
+spielberg,ANT,8,after T5,straight,2.2365
+spielberg,ANT,9,T6,corner,3.2784
+spielberg,ANT,10,after T6,straight,1.7819
+spielberg,ANT,11,T7,corner,2.807
+spielberg,ANT,12,after T7,straight,0.408
+spielberg,ANT,13,T8,corner,2.3879
+spielberg,ANT,14,after T8,straight,4.1967
+spielberg,ANT,15,T9,corner,2.7468
+spielberg,ANT,16,T10,corner,3.5131
+spielberg,ANT,17,main straight,straight,7.1464
+spielberg,GAS,0,T1,corner,4.0189
+spielberg,GAS,1,after T1,straight,5.8898
+spielberg,GAS,2,T2,corner,2.001
+spielberg,GAS,3,after T2,straight,1.4562
+spielberg,GAS,4,T3,corner,5.9841
+spielberg,GAS,5,after T3,straight,8.1176
+spielberg,GAS,6,T4,corner,4.645
+spielberg,GAS,7,T5,corner,2.7808
+spielberg,GAS,8,after T5,straight,2.2594
+spielberg,GAS,9,T6,corner,3.3655
+spielberg,GAS,10,after T6,straight,1.8197
+spielberg,GAS,11,T7,corner,2.8292
+spielberg,GAS,12,after T7,straight,0.4026
+spielberg,GAS,13,T8,corner,2.3912
+spielberg,GAS,14,after T8,straight,4.2214
+spielberg,GAS,15,T9,corner,2.7651
+spielberg,GAS,16,T10,corner,3.5364
+spielberg,GAS,17,main straight,straight,7.1651
+spielberg,ALO,0,T1,corner,4.0381
+spielberg,ALO,1,after T1,straight,5.8757
+spielberg,ALO,2,T2,corner,1.9705
+spielberg,ALO,3,after T2,straight,1.4224
+spielberg,ALO,4,T3,corner,5.9664
+spielberg,ALO,5,after T3,straight,8.134
+spielberg,ALO,6,T4,corner,4.6142
+spielberg,ALO,7,T5,corner,2.7639
+spielberg,ALO,8,after T5,straight,2.2427
+spielberg,ALO,9,T6,corner,3.252
+spielberg,ALO,10,after T6,straight,1.796
+spielberg,ALO,11,T7,corner,2.7875
+spielberg,ALO,12,after T7,straight,0.3927
+spielberg,ALO,13,T8,corner,2.3598
+spielberg,ALO,14,after T8,straight,4.2244
+spielberg,ALO,15,T9,corner,2.6842
+spielberg,ALO,16,T10,corner,3.4921
+spielberg,ALO,17,main straight,straight,7.1115
+spielberg,ALB,0,T1,corner,4.0056
+spielberg,ALB,1,after T1,straight,5.8279
+spielberg,ALB,2,T2,corner,1.9813
+spielberg,ALB,3,after T2,straight,1.4402
+spielberg,ALB,4,T3,corner,5.8126
+spielberg,ALB,5,after T3,straight,8.1025
+spielberg,ALB,6,T4,corner,4.7684
+spielberg,ALB,7,T5,corner,2.6949
+spielberg,ALB,8,after T5,straight,2.2166
+spielberg,ALB,9,T6,corner,3.3425
+spielberg,ALB,10,after T6,straight,1.7922
+spielberg,ALB,11,T7,corner,2.8796
+spielberg,ALB,12,after T7,straight,0.4028
+spielberg,ALB,13,T8,corner,2.3837
+spielberg,ALB,14,after T8,straight,4.248
+spielberg,ALB,15,T9,corner,2.7286
+spielberg,ALB,16,T10,corner,3.4693
+spielberg,ALB,17,main straight,straight,7.1084
+spielberg,HAD,0,T1,corner,4.0898
+spielberg,HAD,1,after T1,straight,5.9652
+spielberg,HAD,2,T2,corner,2.0077
+spielberg,HAD,3,after T2,straight,1.4464
+spielberg,HAD,4,T3,corner,5.7171
+spielberg,HAD,5,after T3,straight,8.1415
+spielberg,HAD,6,T4,corner,4.552
+spielberg,HAD,7,T5,corner,2.8066
+spielberg,HAD,8,after T5,straight,2.2637
+spielberg,HAD,9,T6,corner,3.2528
+spielberg,HAD,10,after T6,straight,1.7759
+spielberg,HAD,11,T7,corner,2.7776
+spielberg,HAD,12,after T7,straight,0.3955
+spielberg,HAD,13,T8,corner,2.3823
+spielberg,HAD,14,after T8,straight,4.2557
+spielberg,HAD,15,T9,corner,2.6624
+spielberg,HAD,16,T10,corner,3.5048
+spielberg,HAD,17,main straight,straight,7.2291
+spielberg,COL,0,T1,corner,4.0014
+spielberg,COL,1,after T1,straight,5.9213
+spielberg,COL,2,T2,corner,1.9793
+spielberg,COL,3,after T2,straight,1.4492
+spielberg,COL,4,T3,corner,5.9103
+spielberg,COL,5,after T3,straight,8.1696
+spielberg,COL,6,T4,corner,4.5352
+spielberg,COL,7,T5,corner,2.7729
+spielberg,COL,8,after T5,straight,2.2415
+spielberg,COL,9,T6,corner,3.3316
+spielberg,COL,10,after T6,straight,1.8013
+spielberg,COL,11,T7,corner,2.7975
+spielberg,COL,12,after T7,straight,0.4038
+spielberg,COL,13,T8,corner,2.4034
+spielberg,COL,14,after T8,straight,4.2642
+spielberg,COL,15,T9,corner,2.7275
+spielberg,COL,16,T10,corner,3.456
+spielberg,COL,17,main straight,straight,7.1222
+spielberg,BEA,0,T1,corner,4.028
+spielberg,BEA,1,after T1,straight,5.8761
+spielberg,BEA,2,T2,corner,1.9843
+spielberg,BEA,3,after T2,straight,1.4388
+spielberg,BEA,4,T3,corner,5.8546
+spielberg,BEA,5,after T3,straight,8.1586
+spielberg,BEA,6,T4,corner,4.7108
+spielberg,BEA,7,T5,corner,2.748
+spielberg,BEA,8,after T5,straight,2.2351
+spielberg,BEA,9,T6,corner,3.3571
+spielberg,BEA,10,after T6,straight,1.7865
+spielberg,BEA,11,T7,corner,2.8031
+spielberg,BEA,12,after T7,straight,0.3979
+spielberg,BEA,13,T8,corner,2.376
+spielberg,BEA,14,after T8,straight,4.2218
+spielberg,BEA,15,T9,corner,2.7059
+spielberg,BEA,16,T10,corner,3.4699
+spielberg,BEA,17,main straight,straight,7.1594
+spielberg,STR,0,T1,corner,4.0958
+spielberg,STR,1,after T1,straight,5.8286
+spielberg,STR,2,T2,corner,1.9727
+spielberg,STR,3,after T2,straight,1.4414
+spielberg,STR,4,T3,corner,6.0098
+spielberg,STR,5,after T3,straight,8.0935
+spielberg,STR,6,T4,corner,4.7318
+spielberg,STR,7,T5,corner,2.71
+spielberg,STR,8,after T5,straight,2.2261
+spielberg,STR,9,T6,corner,3.2302
+spielberg,STR,10,after T6,straight,1.7579
+spielberg,STR,11,T7,corner,2.831
+spielberg,STR,12,after T7,straight,0.3962
+spielberg,STR,13,T8,corner,2.3698
+spielberg,STR,14,after T8,straight,4.2467
+spielberg,STR,15,T9,corner,2.7015
+spielberg,STR,16,T10,corner,3.5095
+spielberg,STR,17,main straight,straight,7.1765
+spielberg,OCO,0,T1,corner,4.094
+spielberg,OCO,1,after T1,straight,5.8887
+spielberg,OCO,2,T2,corner,1.9958
+spielberg,OCO,3,after T2,straight,1.449
+spielberg,OCO,4,T3,corner,5.9975
+spielberg,OCO,5,after T3,straight,8.0601
+spielberg,OCO,6,T4,corner,4.7194
+spielberg,OCO,7,T5,corner,2.6706
+spielberg,OCO,8,after T5,straight,2.2083
+spielberg,OCO,9,T6,corner,3.3029
+spielberg,OCO,10,after T6,straight,1.7645
+spielberg,OCO,11,T7,corner,2.8373
+spielberg,OCO,12,after T7,straight,0.3944
+spielberg,OCO,13,T8,corner,2.3723
+spielberg,OCO,14,after T8,straight,4.2294
+spielberg,OCO,15,T9,corner,2.7257
+spielberg,OCO,16,T10,corner,3.5079
+spielberg,OCO,17,main straight,straight,7.1462
+spielberg,TSU,0,T1,corner,4.1539
+spielberg,TSU,1,after T1,straight,5.8824
+spielberg,TSU,2,T2,corner,1.9658
+spielberg,TSU,3,after T2,straight,1.4636
+spielberg,TSU,4,T3,corner,6.0407
+spielberg,TSU,5,after T3,straight,7.9997
+spielberg,TSU,6,T4,corner,4.7043
+spielberg,TSU,7,T5,corner,2.6867
+spielberg,TSU,8,after T5,straight,2.2267
+spielberg,TSU,9,T6,corner,3.3116
+spielberg,TSU,10,after T6,straight,1.7588
+spielberg,TSU,11,T7,corner,2.841
+spielberg,TSU,12,after T7,straight,0.3947
+spielberg,TSU,13,T8,corner,2.3548
+spielberg,TSU,14,after T8,straight,4.1957
+spielberg,TSU,15,T9,corner,2.7605
+spielberg,TSU,16,T10,corner,3.5652
+spielberg,TSU,17,main straight,straight,7.0629
+spielberg,SAI,0,T1,corner,3.9966
+spielberg,SAI,1,after T1,straight,5.8908
+spielberg,SAI,2,T2,corner,1.988
+spielberg,SAI,3,after T2,straight,1.4411
+spielberg,SAI,4,T3,corner,5.7366
+spielberg,SAI,5,after T3,straight,8.1099
+spielberg,SAI,6,T4,corner,4.7006
+spielberg,SAI,7,T5,corner,2.8736
+spielberg,SAI,8,after T5,straight,2.2925
+spielberg,SAI,9,T6,corner,3.3393
+spielberg,SAI,10,after T6,straight,1.7961
+spielberg,SAI,11,T7,corner,2.8812
+spielberg,SAI,12,after T7,straight,0.4088
+spielberg,SAI,13,T8,corner,2.4187
+spielberg,SAI,14,after T8,straight,4.282
+spielberg,SAI,15,T9,corner,2.7495
+spielberg,SAI,16,T10,corner,3.501
+spielberg,SAI,17,main straight,straight,7.176
+spielberg,HUL,0,T1,corner,4.0449
+spielberg,HUL,1,after T1,straight,5.8919
+spielberg,HUL,2,T2,corner,2.0037
+spielberg,HUL,3,after T2,straight,1.4547
+spielberg,HUL,4,T3,corner,5.8549
+spielberg,HUL,5,after T3,straight,8.118
+spielberg,HUL,6,T4,corner,4.6856
+spielberg,HUL,7,T5,corner,2.7598
+spielberg,HUL,8,after T5,straight,2.2392
+spielberg,HUL,9,T6,corner,3.3102
+spielberg,HUL,10,after T6,straight,1.8064
+spielberg,HUL,11,T7,corner,2.8475
+spielberg,HUL,12,after T7,straight,0.4053
+spielberg,HUL,13,T8,corner,2.4016
+spielberg,HUL,14,after T8,straight,4.2901
+spielberg,HUL,15,T9,corner,2.8141
+spielberg,HUL,16,T10,corner,3.4879
+spielberg,HUL,17,main straight,straight,7.1905
+hungary,LEC,0,T1,corner,5.0038
+hungary,LEC,1,after T1,straight,0.1769
+hungary,LEC,2,T1A,corner,2.7074
+hungary,LEC,3,after T1A,straight,1.7922
+hungary,LEC,4,T2,corner,4.3547
+hungary,LEC,5,T3,corner,2.6886
+hungary,LEC,6,after T3,straight,3.8894
+hungary,LEC,7,T4,corner,2.934
+hungary,LEC,8,after T4,straight,0.4415
+hungary,LEC,9,T5,corner,3.9758
+hungary,LEC,10,after T5,straight,2.0276
+hungary,LEC,11,T6-7,corner,4.9549
+hungary,LEC,12,after T6-7,straight,0.0211
+hungary,LEC,13,T8,corner,3.0624
+hungary,LEC,14,T9,corner,2.9578
+hungary,LEC,15,T10,corner,2.6178
+hungary,LEC,16,after T10,straight,0.4152
+hungary,LEC,17,T11,corner,2.5458
+hungary,LEC,18,after T11,straight,2.9081
+hungary,LEC,19,T12,corner,3.7235
+hungary,LEC,20,T12A,corner,2.1995
+hungary,LEC,21,T13,corner,4.8238
+hungary,LEC,22,after T13,straight,1.7103
+hungary,LEC,23,T14,corner,3.8787
+hungary,LEC,24,main straight,straight,9.5611
+hungary,PIA,0,T1,corner,4.8884
+hungary,PIA,1,after T1,straight,0.1871
+hungary,PIA,2,T1A,corner,2.7574
+hungary,PIA,3,after T1A,straight,1.7973
+hungary,PIA,4,T2,corner,4.2045
+hungary,PIA,5,T3,corner,2.7418
+hungary,PIA,6,after T3,straight,3.9897
+hungary,PIA,7,T4,corner,2.9254
+hungary,PIA,8,after T4,straight,0.437
+hungary,PIA,9,T5,corner,3.8143
+hungary,PIA,10,after T5,straight,2.0521
+hungary,PIA,11,T6-7,corner,4.9814
+hungary,PIA,12,after T6-7,straight,0.0215
+hungary,PIA,13,T8,corner,3.0703
+hungary,PIA,14,T9,corner,2.9914
+hungary,PIA,15,T10,corner,2.6859
+hungary,PIA,16,after T10,straight,0.4209
+hungary,PIA,17,T11,corner,2.562
+hungary,PIA,18,after T11,straight,2.9841
+hungary,PIA,19,T12,corner,3.6748
+hungary,PIA,20,T12A,corner,2.2117
+hungary,PIA,21,T13,corner,4.7462
+hungary,PIA,22,after T13,straight,1.7253
+hungary,PIA,23,T14,corner,3.8058
+hungary,PIA,24,main straight,straight,9.7218
+hungary,NOR,0,T1,corner,4.8984
+hungary,NOR,1,after T1,straight,0.1828
+hungary,NOR,2,T1A,corner,2.7301
+hungary,NOR,3,after T1A,straight,1.8026
+hungary,NOR,4,T2,corner,4.2681
+hungary,NOR,5,T3,corner,2.7424
+hungary,NOR,6,after T3,straight,3.9918
+hungary,NOR,7,T4,corner,2.9404
+hungary,NOR,8,after T4,straight,0.4403
+hungary,NOR,9,T5,corner,3.9207
+hungary,NOR,10,after T5,straight,2.0468
+hungary,NOR,11,T6-7,corner,4.8496
+hungary,NOR,12,after T6-7,straight,0.0218
+hungary,NOR,13,T8,corner,3.0689
+hungary,NOR,14,T9,corner,3.0565
+hungary,NOR,15,T10,corner,2.6667
+hungary,NOR,16,after T10,straight,0.4241
+hungary,NOR,17,T11,corner,2.5554
+hungary,NOR,18,after T11,straight,2.9595
+hungary,NOR,19,T12,corner,3.6836
+hungary,NOR,20,T12A,corner,2.2378
+hungary,NOR,21,T13,corner,4.7917
+hungary,NOR,22,after T13,straight,1.7186
+hungary,NOR,23,T14,corner,3.7486
+hungary,NOR,24,main straight,straight,9.6656
+hungary,RUS,0,T1,corner,5.0861
+hungary,RUS,1,after T1,straight,0.1796
+hungary,RUS,2,T1A,corner,2.7083
+hungary,RUS,3,after T1A,straight,1.8315
+hungary,RUS,4,T2,corner,4.3132
+hungary,RUS,5,T3,corner,2.6909
+hungary,RUS,6,after T3,straight,3.9381
+hungary,RUS,7,T4,corner,2.945
+hungary,RUS,8,after T4,straight,0.4407
+hungary,RUS,9,T5,corner,3.8769
+hungary,RUS,10,after T5,straight,2.0248
+hungary,RUS,11,T6-7,corner,4.9351
+hungary,RUS,12,after T6-7,straight,0.0211
+hungary,RUS,13,T8,corner,3.0814
+hungary,RUS,14,T9,corner,3.0285
+hungary,RUS,15,T10,corner,2.6284
+hungary,RUS,16,after T10,straight,0.4166
+hungary,RUS,17,T11,corner,2.5385
+hungary,RUS,18,after T11,straight,2.922
+hungary,RUS,19,T12,corner,3.7004
+hungary,RUS,20,T12A,corner,2.1821
+hungary,RUS,21,T13,corner,4.8609
+hungary,RUS,22,after T13,straight,1.7138
+hungary,RUS,23,T14,corner,3.7965
+hungary,RUS,24,main straight,straight,9.5646
+hungary,ALO,0,T1,corner,4.8499
+hungary,ALO,1,after T1,straight,0.1796
+hungary,ALO,2,T1A,corner,2.7218
+hungary,ALO,3,after T1A,straight,1.7809
+hungary,ALO,4,T2,corner,4.322
+hungary,ALO,5,T3,corner,2.7388
+hungary,ALO,6,after T3,straight,3.9674
+hungary,ALO,7,T4,corner,2.9874
+hungary,ALO,8,after T4,straight,0.4451
+hungary,ALO,9,T5,corner,3.9316
+hungary,ALO,10,after T5,straight,2.0535
+hungary,ALO,11,T6-7,corner,5.0318
+hungary,ALO,12,after T6-7,straight,0.0215
+hungary,ALO,13,T8,corner,3.0371
+hungary,ALO,14,T9,corner,3.0262
+hungary,ALO,15,T10,corner,2.6213
+hungary,ALO,16,after T10,straight,0.4158
+hungary,ALO,17,T11,corner,2.5656
+hungary,ALO,18,after T11,straight,2.9399
+hungary,ALO,19,T12,corner,3.6786
+hungary,ALO,20,T12A,corner,2.3248
+hungary,ALO,21,T13,corner,4.6845
+hungary,ALO,22,after T13,straight,1.695
+hungary,ALO,23,T14,corner,3.8681
+hungary,ALO,24,main straight,straight,9.5928
+hungary,STR,0,T1,corner,4.9321
+hungary,STR,1,after T1,straight,0.1719
+hungary,STR,2,T1A,corner,2.6636
+hungary,STR,3,after T1A,straight,1.8647
+hungary,STR,4,T2,corner,4.2143
+hungary,STR,5,T3,corner,2.7272
+hungary,STR,6,after T3,straight,3.963
+hungary,STR,7,T4,corner,2.9736
+hungary,STR,8,after T4,straight,0.4409
+hungary,STR,9,T5,corner,3.9542
+hungary,STR,10,after T5,straight,2.0284
+hungary,STR,11,T6-7,corner,5.0209
+hungary,STR,12,after T6-7,straight,0.0213
+hungary,STR,13,T8,corner,3.0295
+hungary,STR,14,T9,corner,3.024
+hungary,STR,15,T10,corner,2.6397
+hungary,STR,16,after T10,straight,0.416
+hungary,STR,17,T11,corner,2.5955
+hungary,STR,18,after T11,straight,2.9542
+hungary,STR,19,T12,corner,3.7865
+hungary,STR,20,T12A,corner,2.2081
+hungary,STR,21,T13,corner,4.7102
+hungary,STR,22,after T13,straight,1.6842
+hungary,STR,23,T14,corner,3.8435
+hungary,STR,24,main straight,straight,9.6304
+hungary,BOR,0,T1,corner,4.9575
+hungary,BOR,1,after T1,straight,0.1783
+hungary,BOR,2,T1A,corner,2.7098
+hungary,BOR,3,after T1A,straight,1.792
+hungary,BOR,4,T2,corner,4.2688
+hungary,BOR,5,T3,corner,2.7275
+hungary,BOR,6,after T3,straight,3.9541
+hungary,BOR,7,T4,corner,3.0016
+hungary,BOR,8,after T4,straight,0.4524
+hungary,BOR,9,T5,corner,3.9377
+hungary,BOR,10,after T5,straight,2.0224
+hungary,BOR,11,T6-7,corner,4.9872
+hungary,BOR,12,after T6-7,straight,0.0214
+hungary,BOR,13,T8,corner,3.1296
+hungary,BOR,14,T9,corner,2.9992
+hungary,BOR,15,T10,corner,2.6685
+hungary,BOR,16,after T10,straight,0.4234
+hungary,BOR,17,T11,corner,2.5968
+hungary,BOR,18,after T11,straight,2.9721
+hungary,BOR,19,T12,corner,3.7189
+hungary,BOR,20,T12A,corner,2.1863
+hungary,BOR,21,T13,corner,4.7723
+hungary,BOR,22,after T13,straight,1.6927
+hungary,BOR,23,T14,corner,3.8821
+hungary,BOR,24,main straight,straight,9.6728
+hungary,VER,0,T1,corner,4.8984
+hungary,VER,1,after T1,straight,0.1789
+hungary,VER,2,T1A,corner,2.7314
+hungary,VER,3,after T1A,straight,1.7903
+hungary,VER,4,T2,corner,4.3526
+hungary,VER,5,T3,corner,2.7618
+hungary,VER,6,after T3,straight,3.9557
+hungary,VER,7,T4,corner,2.8958
+hungary,VER,8,after T4,straight,0.4354
+hungary,VER,9,T5,corner,3.988
+hungary,VER,10,after T5,straight,2.0572
+hungary,VER,11,T6-7,corner,5.0289
+hungary,VER,12,after T6-7,straight,0.0219
+hungary,VER,13,T8,corner,3.076
+hungary,VER,14,T9,corner,3.0375
+hungary,VER,15,T10,corner,2.6744
+hungary,VER,16,after T10,straight,0.4231
+hungary,VER,17,T11,corner,2.541
+hungary,VER,18,after T11,straight,2.9423
+hungary,VER,19,T12,corner,3.7427
+hungary,VER,20,T12A,corner,2.2294
+hungary,VER,21,T13,corner,4.8279
+hungary,VER,22,after T13,straight,1.71
+hungary,VER,23,T14,corner,3.7896
+hungary,VER,24,main straight,straight,9.6377
+hungary,LAW,0,T1,corner,5.0155
+hungary,LAW,1,after T1,straight,0.1779
+hungary,LAW,2,T1A,corner,2.7261
+hungary,LAW,3,after T1A,straight,1.8124
+hungary,LAW,4,T2,corner,4.2683
+hungary,LAW,5,T3,corner,2.7214
+hungary,LAW,6,after T3,straight,3.9566
+hungary,LAW,7,T4,corner,2.9658
+hungary,LAW,8,after T4,straight,0.4443
+hungary,LAW,9,T5,corner,3.9623
+hungary,LAW,10,after T5,straight,2.0372
+hungary,LAW,11,T6-7,corner,5.0374
+hungary,LAW,12,after T6-7,straight,0.0212
+hungary,LAW,13,T8,corner,3.1345
+hungary,LAW,14,T9,corner,2.9954
+hungary,LAW,15,T10,corner,2.6516
+hungary,LAW,16,after T10,straight,0.4221
+hungary,LAW,17,T11,corner,2.5935
+hungary,LAW,18,after T11,straight,2.9756
+hungary,LAW,19,T12,corner,3.695
+hungary,LAW,20,T12A,corner,2.182
+hungary,LAW,21,T13,corner,4.7745
+hungary,LAW,22,after T13,straight,1.7056
+hungary,LAW,23,T14,corner,3.8868
+hungary,LAW,24,main straight,straight,9.6581
+hungary,HAD,0,T1,corner,4.9179
+hungary,HAD,1,after T1,straight,0.1815
+hungary,HAD,2,T1A,corner,2.7508
+hungary,HAD,3,after T1A,straight,1.7919
+hungary,HAD,4,T2,corner,4.3136
+hungary,HAD,5,T3,corner,2.737
+hungary,HAD,6,after T3,straight,3.9804
+hungary,HAD,7,T4,corner,2.9555
+hungary,HAD,8,after T4,straight,0.4422
+hungary,HAD,9,T5,corner,3.9432
+hungary,HAD,10,after T5,straight,2.0686
+hungary,HAD,11,T6-7,corner,5.0243
+hungary,HAD,12,after T6-7,straight,0.0229
+hungary,HAD,13,T8,corner,3.1573
+hungary,HAD,14,T9,corner,2.9699
+hungary,HAD,15,T10,corner,2.6547
+hungary,HAD,16,after T10,straight,0.4219
+hungary,HAD,17,T11,corner,2.5335
+hungary,HAD,18,after T11,straight,2.949
+hungary,HAD,19,T12,corner,3.5863
+hungary,HAD,20,T12A,corner,2.2207
+hungary,HAD,21,T13,corner,4.8206
+hungary,HAD,22,after T13,straight,1.7565
+hungary,HAD,23,T14,corner,3.9968
+hungary,HAD,24,main straight,straight,9.7182
+hungary,BEA,0,T1,corner,5.0557
+hungary,BEA,1,after T1,straight,0.1816
+hungary,BEA,2,T1A,corner,2.7454
+hungary,BEA,3,after T1A,straight,1.7913
+hungary,BEA,4,T2,corner,4.2539
+hungary,BEA,5,T3,corner,2.7409
+hungary,BEA,6,after T3,straight,3.9536
+hungary,BEA,7,T4,corner,2.9625
+hungary,BEA,8,after T4,straight,0.445
+hungary,BEA,9,T5,corner,3.9946
+hungary,BEA,10,after T5,straight,2.0785
+hungary,BEA,11,T6-7,corner,5.0114
+hungary,BEA,12,after T6-7,straight,0.0219
+hungary,BEA,13,T8,corner,3.0536
+hungary,BEA,14,T9,corner,2.9523
+hungary,BEA,15,T10,corner,2.6358
+hungary,BEA,16,after T10,straight,0.4195
+hungary,BEA,17,T11,corner,2.6038
+hungary,BEA,18,after T11,straight,2.9738
+hungary,BEA,19,T12,corner,3.638
+hungary,BEA,20,T12A,corner,2.2001
+hungary,BEA,21,T13,corner,4.7363
+hungary,BEA,22,after T13,straight,1.7573
+hungary,BEA,23,T14,corner,3.876
+hungary,BEA,24,main straight,straight,9.611
+hungary,HAM,0,T1,corner,4.9562
+hungary,HAM,1,after T1,straight,0.1834
+hungary,HAM,2,T1A,corner,2.742
+hungary,HAM,3,after T1A,straight,1.8085
+hungary,HAM,4,T2,corner,4.3108
+hungary,HAM,5,T3,corner,2.7178
+hungary,HAM,6,after T3,straight,3.9096
+hungary,HAM,7,T4,corner,2.9202
+hungary,HAM,8,after T4,straight,0.4436
+hungary,HAM,9,T5,corner,4.0275
+hungary,HAM,10,after T5,straight,2.0714
+hungary,HAM,11,T6-7,corner,5.0307
+hungary,HAM,12,after T6-7,straight,0.0211
+hungary,HAM,13,T8,corner,3.1377
+hungary,HAM,14,T9,corner,2.9859
+hungary,HAM,15,T10,corner,2.6236
+hungary,HAM,16,after T10,straight,0.4174
+hungary,HAM,17,T11,corner,2.592
+hungary,HAM,18,after T11,straight,2.9692
+hungary,HAM,19,T12,corner,3.7562
+hungary,HAM,20,T12A,corner,2.2044
+hungary,HAM,21,T13,corner,4.8185
+hungary,HAM,22,after T13,straight,1.7322
+hungary,HAM,23,T14,corner,3.779
+hungary,HAM,24,main straight,straight,9.5431
+hungary,SAI,0,T1,corner,4.9207
+hungary,SAI,1,after T1,straight,0.1736
+hungary,SAI,2,T1A,corner,2.7471
+hungary,SAI,3,after T1A,straight,1.8189
+hungary,SAI,4,T2,corner,4.2716
+hungary,SAI,5,T3,corner,2.7209
+hungary,SAI,6,after T3,straight,3.9546
+hungary,SAI,7,T4,corner,2.9264
+hungary,SAI,8,after T4,straight,0.4426
+hungary,SAI,9,T5,corner,4.0555
+hungary,SAI,10,after T5,straight,2.0944
+hungary,SAI,11,T6-7,corner,5.0648
+hungary,SAI,12,after T6-7,straight,0.0213
+hungary,SAI,13,T8,corner,3.091
+hungary,SAI,14,T9,corner,3.0515
+hungary,SAI,15,T10,corner,2.6296
+hungary,SAI,16,after T10,straight,0.4186
+hungary,SAI,17,T11,corner,2.5888
+hungary,SAI,18,after T11,straight,2.9828
+hungary,SAI,19,T12,corner,3.7676
+hungary,SAI,20,T12A,corner,2.1487
+hungary,SAI,21,T13,corner,4.8584
+hungary,SAI,22,after T13,straight,1.6964
+hungary,SAI,23,T14,corner,3.8617
+hungary,SAI,24,main straight,straight,9.4734
+hungary,COL,0,T1,corner,4.88
+hungary,COL,1,after T1,straight,0.1883
+hungary,COL,2,T1A,corner,2.7971
+hungary,COL,3,after T1A,straight,1.8119
+hungary,COL,4,T2,corner,4.3657
+hungary,COL,5,T3,corner,2.7746
+hungary,COL,6,after T3,straight,3.9794
+hungary,COL,7,T4,corner,2.928
+hungary,COL,8,after T4,straight,0.4413
+hungary,COL,9,T5,corner,4.0615
+hungary,COL,10,after T5,straight,2.0937
+hungary,COL,11,T6-7,corner,5.0702
+hungary,COL,12,after T6-7,straight,0.0231
+hungary,COL,13,T8,corner,3.1254
+hungary,COL,14,T9,corner,3.0378
+hungary,COL,15,T10,corner,2.6853
+hungary,COL,16,after T10,straight,0.423
+hungary,COL,17,T11,corner,2.5943
+hungary,COL,18,after T11,straight,2.986
+hungary,COL,19,T12,corner,3.7315
+hungary,COL,20,T12A,corner,2.221
+hungary,COL,21,T13,corner,4.8758
+hungary,COL,22,after T13,straight,1.7163
+hungary,COL,23,T14,corner,3.8188
+hungary,COL,24,main straight,straight,9.5289
+hungary,ANT,0,T1,corner,5.0384
+hungary,ANT,1,after T1,straight,0.1957
+hungary,ANT,2,T1A,corner,2.8021
+hungary,ANT,3,after T1A,straight,1.7983
+hungary,ANT,4,T2,corner,4.3541
+hungary,ANT,5,T3,corner,2.7785
+hungary,ANT,6,after T3,straight,3.9532
+hungary,ANT,7,T4,corner,3.0631
+hungary,ANT,8,after T4,straight,0.4591
+hungary,ANT,9,T5,corner,4.1416
+hungary,ANT,10,after T5,straight,2.1108
+hungary,ANT,11,T6-7,corner,4.9698
+hungary,ANT,12,after T6-7,straight,0.0224
+hungary,ANT,13,T8,corner,3.2838
+hungary,ANT,14,T9,corner,2.9977
+hungary,ANT,15,T10,corner,2.6527
+hungary,ANT,16,after T10,straight,0.4223
+hungary,ANT,17,T11,corner,2.5718
+hungary,ANT,18,after T11,straight,2.9863
+hungary,ANT,19,T12,corner,3.7179
+hungary,ANT,20,T12A,corner,2.1917
+hungary,ANT,21,T13,corner,4.7297
+hungary,ANT,22,after T13,straight,1.7451
+hungary,ANT,23,T14,corner,3.8246
+hungary,ANT,24,main straight,straight,9.5752
+hungary,TSU,0,T1,corner,4.9774
+hungary,TSU,1,after T1,straight,0.1807
+hungary,TSU,2,T1A,corner,2.7466
+hungary,TSU,3,after T1A,straight,1.8215
+hungary,TSU,4,T2,corner,4.4241
+hungary,TSU,5,T3,corner,2.7287
+hungary,TSU,6,after T3,straight,3.9017
+hungary,TSU,7,T4,corner,2.9749
+hungary,TSU,8,after T4,straight,0.4454
+hungary,TSU,9,T5,corner,4.04
+hungary,TSU,10,after T5,straight,2.0591
+hungary,TSU,11,T6-7,corner,5.0695
+hungary,TSU,12,after T6-7,straight,0.0214
+hungary,TSU,13,T8,corner,3.1371
+hungary,TSU,14,T9,corner,2.8905
+hungary,TSU,15,T10,corner,2.6075
+hungary,TSU,16,after T10,straight,0.4183
+hungary,TSU,17,T11,corner,2.5649
+hungary,TSU,18,after T11,straight,2.9413
+hungary,TSU,19,T12,corner,3.7069
+hungary,TSU,20,T12A,corner,2.2516
+hungary,TSU,21,T13,corner,4.9054
+hungary,TSU,22,after T13,straight,1.7203
+hungary,TSU,23,T14,corner,3.8399
+hungary,TSU,24,main straight,straight,9.5243
+hungary,GAS,0,T1,corner,4.9559
+hungary,GAS,1,after T1,straight,0.1765
+hungary,GAS,2,T1A,corner,2.719
+hungary,GAS,3,after T1A,straight,1.8152
+hungary,GAS,4,T2,corner,4.2953
+hungary,GAS,5,T3,corner,2.7249
+hungary,GAS,6,after T3,straight,3.9578
+hungary,GAS,7,T4,corner,2.9432
+hungary,GAS,8,after T4,straight,0.4435
+hungary,GAS,9,T5,corner,3.978
+hungary,GAS,10,after T5,straight,2.0764
+hungary,GAS,11,T6-7,corner,5.0549
+hungary,GAS,12,after T6-7,straight,0.0221
+hungary,GAS,13,T8,corner,3.0994
+hungary,GAS,14,T9,corner,3.0602
+hungary,GAS,15,T10,corner,2.6761
+hungary,GAS,16,after T10,straight,0.4261
+hungary,GAS,17,T11,corner,2.6246
+hungary,GAS,18,after T11,straight,3.0024
+hungary,GAS,19,T12,corner,3.7384
+hungary,GAS,20,T12A,corner,2.2098
+hungary,GAS,21,T13,corner,4.87
+hungary,GAS,22,after T13,straight,1.7277
+hungary,GAS,23,T14,corner,3.8357
+hungary,GAS,24,main straight,straight,9.5327
+hungary,OCO,0,T1,corner,5.0191
+hungary,OCO,1,after T1,straight,0.18
+hungary,OCO,2,T1A,corner,2.7311
+hungary,OCO,3,after T1A,straight,1.8059
+hungary,OCO,4,T2,corner,4.2606
+hungary,OCO,5,T3,corner,2.738
+hungary,OCO,6,after T3,straight,3.9283
+hungary,OCO,7,T4,corner,2.9517
+hungary,OCO,8,after T4,straight,0.4455
+hungary,OCO,9,T5,corner,4.0585
+hungary,OCO,10,after T5,straight,2.0469
+hungary,OCO,11,T6-7,corner,5.0565
+hungary,OCO,12,after T6-7,straight,0.0213
+hungary,OCO,13,T8,corner,3.1108
+hungary,OCO,14,T9,corner,2.9783
+hungary,OCO,15,T10,corner,2.6209
+hungary,OCO,16,after T10,straight,0.4196
+hungary,OCO,17,T11,corner,2.5956
+hungary,OCO,18,after T11,straight,2.9532
+hungary,OCO,19,T12,corner,3.708
+hungary,OCO,20,T12A,corner,2.2058
+hungary,OCO,21,T13,corner,4.953
+hungary,OCO,22,after T13,straight,1.7012
+hungary,OCO,23,T14,corner,3.9723
+hungary,OCO,24,main straight,straight,9.5607
+hungary,HUL,0,T1,corner,5.0748
+hungary,HUL,1,after T1,straight,0.1877
+hungary,HUL,2,T1A,corner,2.7446
+hungary,HUL,3,after T1A,straight,1.8068
+hungary,HUL,4,T2,corner,4.2888
+hungary,HUL,5,T3,corner,2.7577
+hungary,HUL,6,after T3,straight,3.9574
+hungary,HUL,7,T4,corner,2.9743
+hungary,HUL,8,after T4,straight,0.4541
+hungary,HUL,9,T5,corner,4.0006
+hungary,HUL,10,after T5,straight,2.0625
+hungary,HUL,11,T6-7,corner,5.0897
+hungary,HUL,12,after T6-7,straight,0.0213
+hungary,HUL,13,T8,corner,3.119
+hungary,HUL,14,T9,corner,3.0363
+hungary,HUL,15,T10,corner,2.6642
+hungary,HUL,16,after T10,straight,0.4239
+hungary,HUL,17,T11,corner,2.6517
+hungary,HUL,18,after T11,straight,2.9977
+hungary,HUL,19,T12,corner,3.8152
+hungary,HUL,20,T12A,corner,2.1867
+hungary,HUL,21,T13,corner,4.7657
+hungary,HUL,22,after T13,straight,1.6996
+hungary,HUL,23,T14,corner,3.7709
+hungary,HUL,24,main straight,straight,9.5299
+hungary,ALB,0,T1,corner,5.1159
+hungary,ALB,1,after T1,straight,0.1933
+hungary,ALB,2,T1A,corner,2.7737
+hungary,ALB,3,after T1A,straight,1.8204
+hungary,ALB,4,T2,corner,4.3309
+hungary,ALB,5,T3,corner,2.7445
+hungary,ALB,6,after T3,straight,3.9474
+hungary,ALB,7,T4,corner,2.9549
+hungary,ALB,8,after T4,straight,0.4569
+hungary,ALB,9,T5,corner,4.0205
+hungary,ALB,10,after T5,straight,2.0716
+hungary,ALB,11,T6-7,corner,4.9982
+hungary,ALB,12,after T6-7,straight,0.0217
+hungary,ALB,13,T8,corner,3.0798
+hungary,ALB,14,T9,corner,3.0605
+hungary,ALB,15,T10,corner,2.6565
+hungary,ALB,16,after T10,straight,0.424
+hungary,ALB,17,T11,corner,2.5828
+hungary,ALB,18,after T11,straight,2.9728
+hungary,ALB,19,T12,corner,3.7123
+hungary,ALB,20,T12A,corner,2.1893
+hungary,ALB,21,T13,corner,4.8885
+hungary,ALB,22,after T13,straight,1.7356
+hungary,ALB,23,T14,corner,3.9244
+hungary,ALB,24,main straight,straight,9.5466
+zandvoort,PIA,0,T1,corner,4.2647
+zandvoort,PIA,1,after T1,straight,2.1151
+zandvoort,PIA,2,T2,corner,2.5745
+zandvoort,PIA,3,T3,corner,3.8406
+zandvoort,PIA,4,after T3,straight,0.6359
+zandvoort,PIA,5,T4,corner,2.5159
+zandvoort,PIA,6,after T4,straight,0.0263
+zandvoort,PIA,7,T5,corner,2.1541
+zandvoort,PIA,8,T6,corner,2.0771
+zandvoort,PIA,9,after T6,straight,1.6625
+zandvoort,PIA,10,T7,corner,2.2588
+zandvoort,PIA,11,after T7,straight,2.011
+zandvoort,PIA,12,T8,corner,2.8296
+zandvoort,PIA,13,after T8,straight,0.1409
+zandvoort,PIA,14,T9,corner,4.7793
+zandvoort,PIA,15,after T9,straight,0.9248
+zandvoort,PIA,16,T10,corner,5.1457
+zandvoort,PIA,17,after T10,straight,5.571
+zandvoort,PIA,18,T11-12,corner,6.4335
+zandvoort,PIA,19,after T11-12,straight,2.2288
+zandvoort,PIA,20,T13,corner,3.2061
+zandvoort,PIA,21,after T13,straight,1.0545
+zandvoort,PIA,22,T14,corner,2.301
+zandvoort,PIA,23,main straight,straight,7.9103
+zandvoort,NOR,0,T1,corner,4.1001
+zandvoort,NOR,1,after T1,straight,2.173
+zandvoort,NOR,2,T2,corner,2.5426
+zandvoort,NOR,3,T3,corner,3.9095
+zandvoort,NOR,4,after T3,straight,0.6523
+zandvoort,NOR,5,T4,corner,2.5682
+zandvoort,NOR,6,after T4,straight,0.0267
+zandvoort,NOR,7,T5,corner,2.1582
+zandvoort,NOR,8,T6,corner,2.0754
+zandvoort,NOR,9,after T6,straight,1.6675
+zandvoort,NOR,10,T7,corner,2.3
+zandvoort,NOR,11,after T7,straight,2.0267
+zandvoort,NOR,12,T8,corner,2.8269
+zandvoort,NOR,13,after T8,straight,0.1437
+zandvoort,NOR,14,T9,corner,4.6888
+zandvoort,NOR,15,after T9,straight,0.9645
+zandvoort,NOR,16,T10,corner,4.9777
+zandvoort,NOR,17,after T10,straight,5.6283
+zandvoort,NOR,18,T11-12,corner,6.4693
+zandvoort,NOR,19,after T11-12,straight,2.2927
+zandvoort,NOR,20,T13,corner,3.1936
+zandvoort,NOR,21,after T13,straight,1.0624
+zandvoort,NOR,22,T14,corner,2.3128
+zandvoort,NOR,23,main straight,straight,7.913
+zandvoort,VER,0,T1,corner,4.4253
+zandvoort,VER,1,after T1,straight,2.0947
+zandvoort,VER,2,T2,corner,2.5859
+zandvoort,VER,3,T3,corner,3.9991
+zandvoort,VER,4,after T3,straight,0.6286
+zandvoort,VER,5,T4,corner,2.538
+zandvoort,VER,6,after T4,straight,0.0265
+zandvoort,VER,7,T5,corner,2.1543
+zandvoort,VER,8,T6,corner,2.0627
+zandvoort,VER,9,after T6,straight,1.6529
+zandvoort,VER,10,T7,corner,2.264
+zandvoort,VER,11,after T7,straight,1.9878
+zandvoort,VER,12,T8,corner,2.8394
+zandvoort,VER,13,after T8,straight,0.1418
+zandvoort,VER,14,T9,corner,4.7882
+zandvoort,VER,15,after T9,straight,0.9137
+zandvoort,VER,16,T10,corner,5.0423
+zandvoort,VER,17,after T10,straight,5.5434
+zandvoort,VER,18,T11-12,corner,6.5884
+zandvoort,VER,19,after T11-12,straight,2.2373
+zandvoort,VER,20,T13,corner,3.2121
+zandvoort,VER,21,after T13,straight,1.0551
+zandvoort,VER,22,T14,corner,2.2952
+zandvoort,VER,23,main straight,straight,7.8487
+zandvoort,HAD,0,T1,corner,4.3996
+zandvoort,HAD,1,after T1,straight,2.1042
+zandvoort,HAD,2,T2,corner,2.5825
+zandvoort,HAD,3,T3,corner,4.0733
+zandvoort,HAD,4,after T3,straight,0.6399
+zandvoort,HAD,5,T4,corner,2.5405
+zandvoort,HAD,6,after T4,straight,0.0264
+zandvoort,HAD,7,T5,corner,2.1497
+zandvoort,HAD,8,T6,corner,2.0601
+zandvoort,HAD,9,after T6,straight,1.6504
+zandvoort,HAD,10,T7,corner,2.2933
+zandvoort,HAD,11,after T7,straight,2.0172
+zandvoort,HAD,12,T8,corner,2.856
+zandvoort,HAD,13,after T8,straight,0.1409
+zandvoort,HAD,14,T9,corner,4.8303
+zandvoort,HAD,15,after T9,straight,0.991
+zandvoort,HAD,16,T10,corner,5.1441
+zandvoort,HAD,17,after T10,straight,5.487
+zandvoort,HAD,18,T11-12,corner,6.5459
+zandvoort,HAD,19,after T11-12,straight,2.2126
+zandvoort,HAD,20,T13,corner,3.2288
+zandvoort,HAD,21,after T13,straight,1.0535
+zandvoort,HAD,22,T14,corner,2.2974
+zandvoort,HAD,23,main straight,straight,7.8835
+zandvoort,RUS,0,T1,corner,4.3278
+zandvoort,RUS,1,after T1,straight,2.1325
+zandvoort,RUS,2,T2,corner,2.5627
+zandvoort,RUS,3,T3,corner,3.9886
+zandvoort,RUS,4,after T3,straight,0.6409
+zandvoort,RUS,5,T4,corner,2.558
+zandvoort,RUS,6,after T4,straight,0.0266
+zandvoort,RUS,7,T5,corner,2.1644
+zandvoort,RUS,8,T6,corner,2.0899
+zandvoort,RUS,9,after T6,straight,1.6773
+zandvoort,RUS,10,T7,corner,2.2759
+zandvoort,RUS,11,after T7,straight,2.0371
+zandvoort,RUS,12,T8,corner,2.8498
+zandvoort,RUS,13,after T8,straight,0.1424
+zandvoort,RUS,14,T9,corner,4.7601
+zandvoort,RUS,15,after T9,straight,0.9567
+zandvoort,RUS,16,T10,corner,5.0863
+zandvoort,RUS,17,after T10,straight,5.6013
+zandvoort,RUS,18,T11-12,corner,6.5378
+zandvoort,RUS,19,after T11-12,straight,2.2705
+zandvoort,RUS,20,T13,corner,3.247
+zandvoort,RUS,21,after T13,straight,1.0559
+zandvoort,RUS,22,T14,corner,2.3126
+zandvoort,RUS,23,main straight,straight,7.953
+zandvoort,LEC,0,T1,corner,4.4955
+zandvoort,LEC,1,after T1,straight,2.1102
+zandvoort,LEC,2,T2,corner,2.577
+zandvoort,LEC,3,T3,corner,3.9864
+zandvoort,LEC,4,after T3,straight,0.641
+zandvoort,LEC,5,T4,corner,2.5426
+zandvoort,LEC,6,after T4,straight,0.0265
+zandvoort,LEC,7,T5,corner,2.1611
+zandvoort,LEC,8,T6,corner,2.0746
+zandvoort,LEC,9,after T6,straight,1.6626
+zandvoort,LEC,10,T7,corner,2.2993
+zandvoort,LEC,11,after T7,straight,2.0173
+zandvoort,LEC,12,T8,corner,2.8228
+zandvoort,LEC,13,after T8,straight,0.14
+zandvoort,LEC,14,T9,corner,4.8285
+zandvoort,LEC,15,after T9,straight,0.9042
+zandvoort,LEC,16,T10,corner,5.1714
+zandvoort,LEC,17,after T10,straight,5.6198
+zandvoort,LEC,18,T11-12,corner,6.6187
+zandvoort,LEC,19,after T11-12,straight,2.2262
+zandvoort,LEC,20,T13,corner,3.1996
+zandvoort,LEC,21,after T13,straight,1.0425
+zandvoort,LEC,22,T14,corner,2.2873
+zandvoort,LEC,23,main straight,straight,7.8849
+zandvoort,HAM,0,T1,corner,4.4312
+zandvoort,HAM,1,after T1,straight,2.0882
+zandvoort,HAM,2,T2,corner,2.5784
+zandvoort,HAM,3,T3,corner,4.1131
+zandvoort,HAM,4,after T3,straight,0.6342
+zandvoort,HAM,5,T4,corner,2.5346
+zandvoort,HAM,6,after T4,straight,0.0267
+zandvoort,HAM,7,T5,corner,2.1518
+zandvoort,HAM,8,T6,corner,2.0629
+zandvoort,HAM,9,after T6,straight,1.6535
+zandvoort,HAM,10,T7,corner,2.32
+zandvoort,HAM,11,after T7,straight,2.025
+zandvoort,HAM,12,T8,corner,2.8637
+zandvoort,HAM,13,after T8,straight,0.1407
+zandvoort,HAM,14,T9,corner,4.8886
+zandvoort,HAM,15,after T9,straight,0.9057
+zandvoort,HAM,16,T10,corner,5.0922
+zandvoort,HAM,17,after T10,straight,5.5348
+zandvoort,HAM,18,T11-12,corner,6.6104
+zandvoort,HAM,19,after T11-12,straight,2.2083
+zandvoort,HAM,20,T13,corner,3.257
+zandvoort,HAM,21,after T13,straight,1.042
+zandvoort,HAM,22,T14,corner,2.2955
+zandvoort,HAM,23,main straight,straight,7.9315
+zandvoort,LAW,0,T1,corner,4.5384
+zandvoort,LAW,1,after T1,straight,2.0286
+zandvoort,LAW,2,T2,corner,2.6653
+zandvoort,LAW,3,T3,corner,4.1155
+zandvoort,LAW,4,after T3,straight,0.6156
+zandvoort,LAW,5,T4,corner,2.501
+zandvoort,LAW,6,after T4,straight,0.0263
+zandvoort,LAW,7,T5,corner,2.1423
+zandvoort,LAW,8,T6,corner,2.0706
+zandvoort,LAW,9,after T6,straight,1.6626
+zandvoort,LAW,10,T7,corner,2.3566
+zandvoort,LAW,11,after T7,straight,2.0156
+zandvoort,LAW,12,T8,corner,2.8916
+zandvoort,LAW,13,after T8,straight,0.1423
+zandvoort,LAW,14,T9,corner,4.9547
+zandvoort,LAW,15,after T9,straight,0.8587
+zandvoort,LAW,16,T10,corner,5.0832
+zandvoort,LAW,17,after T10,straight,5.4444
+zandvoort,LAW,18,T11-12,corner,6.6986
+zandvoort,LAW,19,after T11-12,straight,2.1594
+zandvoort,LAW,20,T13,corner,3.2567
+zandvoort,LAW,21,after T13,straight,1.0405
+zandvoort,LAW,22,T14,corner,2.2916
+zandvoort,LAW,23,main straight,straight,7.94
+zandvoort,SAI,0,T1,corner,4.5485
+zandvoort,SAI,1,after T1,straight,2.0474
+zandvoort,SAI,2,T2,corner,2.6275
+zandvoort,SAI,3,T3,corner,4.0505
+zandvoort,SAI,4,after T3,straight,0.6105
+zandvoort,SAI,5,T4,corner,2.4896
+zandvoort,SAI,6,after T4,straight,0.0261
+zandvoort,SAI,7,T5,corner,2.1331
+zandvoort,SAI,8,T6,corner,2.0568
+zandvoort,SAI,9,after T6,straight,1.6436
+zandvoort,SAI,10,T7,corner,2.358
+zandvoort,SAI,11,after T7,straight,2.0295
+zandvoort,SAI,12,T8,corner,2.9313
+zandvoort,SAI,13,after T8,straight,0.1429
+zandvoort,SAI,14,T9,corner,4.9554
+zandvoort,SAI,15,after T9,straight,0.8795
+zandvoort,SAI,16,T10,corner,5.1474
+zandvoort,SAI,17,after T10,straight,5.4148
+zandvoort,SAI,18,T11-12,corner,6.7143
+zandvoort,SAI,19,after T11-12,straight,2.1723
+zandvoort,SAI,20,T13,corner,3.3276
+zandvoort,SAI,21,after T13,straight,1.0391
+zandvoort,SAI,22,T14,corner,2.2834
+zandvoort,SAI,23,main straight,straight,7.8761
+zandvoort,ALO,0,T1,corner,4.4914
+zandvoort,ALO,1,after T1,straight,2.0697
+zandvoort,ALO,2,T2,corner,2.6195
+zandvoort,ALO,3,T3,corner,4.1577
+zandvoort,ALO,4,after T3,straight,0.6244
+zandvoort,ALO,5,T4,corner,2.511
+zandvoort,ALO,6,after T4,straight,0.0265
+zandvoort,ALO,7,T5,corner,2.1422
+zandvoort,ALO,8,T6,corner,2.0519
+zandvoort,ALO,9,after T6,straight,1.6479
+zandvoort,ALO,10,T7,corner,2.3244
+zandvoort,ALO,11,after T7,straight,2.0117
+zandvoort,ALO,12,T8,corner,2.8944
+zandvoort,ALO,13,after T8,straight,0.1422
+zandvoort,ALO,14,T9,corner,4.9199
+zandvoort,ALO,15,after T9,straight,0.8852
+zandvoort,ALO,16,T10,corner,5.1344
+zandvoort,ALO,17,after T10,straight,5.5333
+zandvoort,ALO,18,T11-12,corner,6.6224
+zandvoort,ALO,19,after T11-12,straight,2.2808
+zandvoort,ALO,20,T13,corner,3.2568
+zandvoort,ALO,21,after T13,straight,1.0591
+zandvoort,ALO,22,T14,corner,2.3039
+zandvoort,ALO,23,main straight,straight,7.9193
+zandvoort,ANT,0,T1,corner,4.5398
+zandvoort,ANT,1,after T1,straight,2.032
+zandvoort,ANT,2,T2,corner,2.6257
+zandvoort,ANT,3,T3,corner,4.1195
+zandvoort,ANT,4,after T3,straight,0.6165
+zandvoort,ANT,5,T4,corner,2.5004
+zandvoort,ANT,6,after T4,straight,0.0264
+zandvoort,ANT,7,T5,corner,2.1468
+zandvoort,ANT,8,T6,corner,2.0796
+zandvoort,ANT,9,after T6,straight,1.6687
+zandvoort,ANT,10,T7,corner,2.3425
+zandvoort,ANT,11,after T7,straight,2.0412
+zandvoort,ANT,12,T8,corner,2.9524
+zandvoort,ANT,13,after T8,straight,0.1422
+zandvoort,ANT,14,T9,corner,4.9411
+zandvoort,ANT,15,after T9,straight,0.857
+zandvoort,ANT,16,T10,corner,5.1077
+zandvoort,ANT,17,after T10,straight,5.4117
+zandvoort,ANT,18,T11-12,corner,6.7209
+zandvoort,ANT,19,after T11-12,straight,2.136
+zandvoort,ANT,20,T13,corner,3.2586
+zandvoort,ANT,21,after T13,straight,1.0368
+zandvoort,ANT,22,T14,corner,2.2897
+zandvoort,ANT,23,main straight,straight,7.8998
+zandvoort,TSU,0,T1,corner,4.3721
+zandvoort,TSU,1,after T1,straight,2.136
+zandvoort,TSU,2,T2,corner,2.6224
+zandvoort,TSU,3,T3,corner,4.0393
+zandvoort,TSU,4,after T3,straight,0.6656
+zandvoort,TSU,5,T4,corner,2.5691
+zandvoort,TSU,6,after T4,straight,0.0268
+zandvoort,TSU,7,T5,corner,2.1517
+zandvoort,TSU,8,T6,corner,2.0584
+zandvoort,TSU,9,after T6,straight,1.6534
+zandvoort,TSU,10,T7,corner,2.2617
+zandvoort,TSU,11,after T7,straight,2.0077
+zandvoort,TSU,12,T8,corner,2.8489
+zandvoort,TSU,13,after T8,straight,0.1428
+zandvoort,TSU,14,T9,corner,4.9586
+zandvoort,TSU,15,after T9,straight,0.963
+zandvoort,TSU,16,T10,corner,5.0585
+zandvoort,TSU,17,after T10,straight,5.6541
+zandvoort,TSU,18,T11-12,corner,6.5771
+zandvoort,TSU,19,after T11-12,straight,2.2936
+zandvoort,TSU,20,T13,corner,3.2662
+zandvoort,TSU,21,after T13,straight,1.0775
+zandvoort,TSU,22,T14,corner,2.3285
+zandvoort,TSU,23,main straight,straight,7.8892
+zandvoort,BOR,0,T1,corner,4.3714
+zandvoort,BOR,1,after T1,straight,2.1241
+zandvoort,BOR,2,T2,corner,2.5882
+zandvoort,BOR,3,T3,corner,4.0911
+zandvoort,BOR,4,after T3,straight,0.6579
+zandvoort,BOR,5,T4,corner,2.575
+zandvoort,BOR,6,after T4,straight,0.0268
+zandvoort,BOR,7,T5,corner,2.162
+zandvoort,BOR,8,T6,corner,2.0672
+zandvoort,BOR,9,after T6,straight,1.6685
+zandvoort,BOR,10,T7,corner,2.3031
+zandvoort,BOR,11,after T7,straight,2.0374
+zandvoort,BOR,12,T8,corner,2.8895
+zandvoort,BOR,13,after T8,straight,0.1434
+zandvoort,BOR,14,T9,corner,4.9204
+zandvoort,BOR,15,after T9,straight,0.9444
+zandvoort,BOR,16,T10,corner,5.2072
+zandvoort,BOR,17,after T10,straight,5.5779
+zandvoort,BOR,18,T11-12,corner,6.49
+zandvoort,BOR,19,after T11-12,straight,2.2641
+zandvoort,BOR,20,T13,corner,3.2366
+zandvoort,BOR,21,after T13,straight,1.0593
+zandvoort,BOR,22,T14,corner,2.3175
+zandvoort,BOR,23,main straight,straight,7.8989
+zandvoort,GAS,0,T1,corner,4.4542
+zandvoort,GAS,1,after T1,straight,2.1484
+zandvoort,GAS,2,T2,corner,2.6121
+zandvoort,GAS,3,T3,corner,4.166
+zandvoort,GAS,4,after T3,straight,0.6968
+zandvoort,GAS,5,T4,corner,2.6585
+zandvoort,GAS,6,after T4,straight,0.027
+zandvoort,GAS,7,T5,corner,2.1758
+zandvoort,GAS,8,T6,corner,2.0772
+zandvoort,GAS,9,after T6,straight,1.6606
+zandvoort,GAS,10,T7,corner,2.2991
+zandvoort,GAS,11,after T7,straight,2.0146
+zandvoort,GAS,12,T8,corner,2.8633
+zandvoort,GAS,13,after T8,straight,0.1445
+zandvoort,GAS,14,T9,corner,4.8884
+zandvoort,GAS,15,after T9,straight,0.9444
+zandvoort,GAS,16,T10,corner,4.9921
+zandvoort,GAS,17,after T10,straight,5.5501
+zandvoort,GAS,18,T11-12,corner,6.5078
+zandvoort,GAS,19,after T11-12,straight,2.2343
+zandvoort,GAS,20,T13,corner,3.279
+zandvoort,GAS,21,after T13,straight,1.0588
+zandvoort,GAS,22,T14,corner,2.3109
+zandvoort,GAS,23,main straight,straight,7.873
+zandvoort,ALB,0,T1,corner,4.3955
+zandvoort,ALB,1,after T1,straight,2.1151
+zandvoort,ALB,2,T2,corner,2.5949
+zandvoort,ALB,3,T3,corner,4.0035
+zandvoort,ALB,4,after T3,straight,0.6575
+zandvoort,ALB,5,T4,corner,2.5529
+zandvoort,ALB,6,after T4,straight,0.0262
+zandvoort,ALB,7,T5,corner,2.1329
+zandvoort,ALB,8,T6,corner,2.0439
+zandvoort,ALB,9,after T6,straight,1.6379
+zandvoort,ALB,10,T7,corner,2.2822
+zandvoort,ALB,11,after T7,straight,2.041
+zandvoort,ALB,12,T8,corner,2.8979
+zandvoort,ALB,13,after T8,straight,0.1456
+zandvoort,ALB,14,T9,corner,4.9855
+zandvoort,ALB,15,after T9,straight,1.0128
+zandvoort,ALB,16,T10,corner,5.2188
+zandvoort,ALB,17,after T10,straight,5.545
+zandvoort,ALB,18,T11-12,corner,6.5468
+zandvoort,ALB,19,after T11-12,straight,2.255
+zandvoort,ALB,20,T13,corner,3.2909
+zandvoort,ALB,21,after T13,straight,1.0683
+zandvoort,ALB,22,T14,corner,2.3135
+zandvoort,ALB,23,main straight,straight,7.8884
+zandvoort,COL,0,T1,corner,4.522
+zandvoort,COL,1,after T1,straight,2.0439
+zandvoort,COL,2,T2,corner,2.6227
+zandvoort,COL,3,T3,corner,4.2557
+zandvoort,COL,4,after T3,straight,0.6375
+zandvoort,COL,5,T4,corner,2.5458
+zandvoort,COL,6,after T4,straight,0.0267
+zandvoort,COL,7,T5,corner,2.1486
+zandvoort,COL,8,T6,corner,2.0619
+zandvoort,COL,9,after T6,straight,1.6558
+zandvoort,COL,10,T7,corner,2.33
+zandvoort,COL,11,after T7,straight,2.024
+zandvoort,COL,12,T8,corner,2.8812
+zandvoort,COL,13,after T8,straight,0.1429
+zandvoort,COL,14,T9,corner,5.054
+zandvoort,COL,15,after T9,straight,0.9182
+zandvoort,COL,16,T10,corner,5.1247
+zandvoort,COL,17,after T10,straight,5.4647
+zandvoort,COL,18,T11-12,corner,6.8992
+zandvoort,COL,19,after T11-12,straight,2.1929
+zandvoort,COL,20,T13,corner,3.3243
+zandvoort,COL,21,after T13,straight,1.0604
+zandvoort,COL,22,T14,corner,2.3035
+zandvoort,COL,23,main straight,straight,7.8634
+zandvoort,HUL,0,T1,corner,4.5802
+zandvoort,HUL,1,after T1,straight,2.0583
+zandvoort,HUL,2,T2,corner,2.6995
+zandvoort,HUL,3,T3,corner,4.2419
+zandvoort,HUL,4,after T3,straight,0.6314
+zandvoort,HUL,5,T4,corner,2.5339
+zandvoort,HUL,6,after T4,straight,0.0267
+zandvoort,HUL,7,T5,corner,2.1618
+zandvoort,HUL,8,T6,corner,2.0766
+zandvoort,HUL,9,after T6,straight,1.6674
+zandvoort,HUL,10,T7,corner,2.3773
+zandvoort,HUL,11,after T7,straight,2.044
+zandvoort,HUL,12,T8,corner,2.9418
+zandvoort,HUL,13,after T8,straight,0.1437
+zandvoort,HUL,14,T9,corner,5.0024
+zandvoort,HUL,15,after T9,straight,0.8772
+zandvoort,HUL,16,T10,corner,5.1459
+zandvoort,HUL,17,after T10,straight,5.4731
+zandvoort,HUL,18,T11-12,corner,6.7366
+zandvoort,HUL,19,after T11-12,straight,2.2122
+zandvoort,HUL,20,T13,corner,3.3193
+zandvoort,HUL,21,after T13,straight,1.0627
+zandvoort,HUL,22,T14,corner,2.309
+zandvoort,HUL,23,main straight,straight,7.8717
+zandvoort,OCO,0,T1,corner,4.5407
+zandvoort,OCO,1,after T1,straight,2.0755
+zandvoort,OCO,2,T2,corner,2.6395
+zandvoort,OCO,3,T3,corner,4.1458
+zandvoort,OCO,4,after T3,straight,0.6328
+zandvoort,OCO,5,T4,corner,2.5427
+zandvoort,OCO,6,after T4,straight,0.0265
+zandvoort,OCO,7,T5,corner,2.1669
+zandvoort,OCO,8,T6,corner,2.0853
+zandvoort,OCO,9,after T6,straight,1.6664
+zandvoort,OCO,10,T7,corner,2.3362
+zandvoort,OCO,11,after T7,straight,2.0454
+zandvoort,OCO,12,T8,corner,3.0118
+zandvoort,OCO,13,after T8,straight,0.1462
+zandvoort,OCO,14,T9,corner,5.03
+zandvoort,OCO,15,after T9,straight,0.8803
+zandvoort,OCO,16,T10,corner,5.0936
+zandvoort,OCO,17,after T10,straight,5.4771
+zandvoort,OCO,18,T11-12,corner,6.7931
+zandvoort,OCO,19,after T11-12,straight,2.2099
+zandvoort,OCO,20,T13,corner,3.3212
+zandvoort,OCO,21,after T13,straight,1.0641
+zandvoort,OCO,22,T14,corner,2.3014
+zandvoort,OCO,23,main straight,straight,7.9646
+zandvoort,BEA,0,T1,corner,4.5551
+zandvoort,BEA,1,after T1,straight,2.1365
+zandvoort,BEA,2,T2,corner,2.6244
+zandvoort,BEA,3,T3,corner,4.1755
+zandvoort,BEA,4,after T3,straight,0.6467
+zandvoort,BEA,5,T4,corner,2.5663
+zandvoort,BEA,6,after T4,straight,0.0263
+zandvoort,BEA,7,T5,corner,2.1791
+zandvoort,BEA,8,T6,corner,2.0866
+zandvoort,BEA,9,after T6,straight,1.6776
+zandvoort,BEA,10,T7,corner,2.3775
+zandvoort,BEA,11,after T7,straight,2.0839
+zandvoort,BEA,12,T8,corner,2.9556
+zandvoort,BEA,13,after T8,straight,0.1464
+zandvoort,BEA,14,T9,corner,4.9354
+zandvoort,BEA,15,after T9,straight,0.926
+zandvoort,BEA,16,T10,corner,5.0787
+zandvoort,BEA,17,after T10,straight,5.5598
+zandvoort,BEA,18,T11-12,corner,6.5912
+zandvoort,BEA,19,after T11-12,straight,2.2416
+zandvoort,BEA,20,T13,corner,3.2757
+zandvoort,BEA,21,after T13,straight,1.0753
+zandvoort,BEA,22,T14,corner,2.3348
+zandvoort,BEA,23,main straight,straight,8.006

@@ -1,0 +1,28 @@
+# Typed-in numbers allowed in app.py prose, checked by tests/test_repo_rules.py.
+# number | count | reason | expires | approved by
+# Method parameters: these are the rule itself, not a measured result.
+0.02 | 1 | duel eligibility: minimum qualifying gap | none | pending (Harsha)
+0.05 | 2 | significance level for Holm | none | pending (Harsha)
+0.10 | 1 | duel quota: pair under 0.10 s apart | none | pending (Harsha)
+1.0 | 1 | duel eligibility: maximum qualifying gap | none | pending (Harsha)
+1,029 | 1 | count of same-race pairs, fixed by the six races | none | pending (Harsha)
+10 laps | 2 | pairing rule: worn lap at least 10 laps later | none | pending (Harsha)
+100% | 1 | lap percent axis end | none | pending (Harsha)
+100% | 1 | share of grid spread above the whole spread | none | pending (Harsha)
+2 s | 3 | lap-quality rule: car-data gap | none | pending (Harsha)
+2% | 5 | corner window width | none | pending (Harsha)
+2.0 | 1 | duel quota: abs(z) at least 2.0 | none | pending (Harsha)
+3% | 5 | slow-lap and lap-length rules | none | pending (Harsha)
+4,000 | 2 | bootstrap resamples | none | pending (Harsha)
+5 laps | 2 | pairing rule: fresh lap at most 5 laps old | none | pending (Harsha)
+8 laps | 1 | minimum stint length for driver wear | none | pending (Harsha)
+95% | 4 | confidence level | none | pending (Harsha)
+1% | 1 | window sensitivity label | none | pending (Harsha)
+3.7 | 2 | OpenF1 car-data rate, documented by OpenF1 | none | pending (Harsha)
+0.27 | 1 | car-data sample interval, documented by OpenF1 | none | pending (Harsha)
+# Speed analysis method text (2026-12-09): lap-quality rule and Fisher interval level.
+2 s | 1 | speed laps: car-data gap rule | none | pending (Harsha)
+3% | 1 | speed laps: lap-length rule | none | pending (Harsha)
+95% | 2 | Fisher interval and wear-table CI level | none | pending (Harsha)
+# Measured result still typed in, checked against the notebook by test_app.
+1,198 | 1 | checked by test_app against speed_analysis.ipynb's FastF1 count | none | pending (Harsha)
