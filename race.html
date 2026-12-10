@@ -118,6 +118,60 @@ drawDrsZones(trackLayer, DATA.track, zones);
   drawStartLine(trackLayer, s, ang);
 }
 
+// ---------- pit garage beside the start straight ----------
+// A driver whose stint ends with a stop on the next lap (STINT.pits[i].next) drives into their bay when the run is done:
+// the crew services the car for the real stationary time and it gets the new compound's tires.
+const COMPOUND_RGB = { SOFT: "#E10600", MEDIUM: "#F2C200", HARD: "#e8e8e8" };
+const WHEELS = [[-7, -4.1], [-7, 4.1], [6.7, -3.95], [6.7, 3.95]];
+const PIT_IN = 0.9, CREW_WALK = 0.25;  // viewer seconds to drive into the bay, and for the crew to reach the car
+let PIT = null;
+if (STINT && STINT.pits.some(P => P && P.next)) {
+  const P0 = drivers[0].pos, s0 = posAt(P0, P0.t[0]), a = headingAt(P0, P0.t[0]), r = a * Math.PI / 180;
+  const dir = [Math.cos(r), Math.sin(r)], nrm = [-Math.sin(r), Math.cos(r)];
+  const mid = [0, 1].map(j => DATA.track.reduce((m, q) => m + q[j], 0) / DATA.track.length);
+  const side = (s0[0] - mid[0]) * nrm[0] + (s0[1] - mid[1]) * nrm[1] > 0 ? 1 : -1;  // outside the circuit, the same for every duel there
+  const at = (along, off) => [s0[0] + dir[0] * along + nrm[0] * side * off, s0[1] + dir[1] * along + nrm[1] * side * off];
+  const g = el("g", { transform: `translate(${s0[0]} ${s0[1]}) rotate(${a})` }, document.getElementById("trackLayer"));
+  const y = (o, h) => side > 0 ? o : -o - h;   // local y of a band o..o+h out from the track on the pit side
+  el("rect", { x: -16, y: y(13, 9), width: 126, height: 9, fill: "#1d2026" }, g);                       // pit lane
+  el("line", { x1: -16, x2: 110, y1: side * 13, y2: side * 13, stroke: "#f5f5f0", "stroke-opacity": 0.5, "stroke-width": 0.8 }, g);  // pit wall
+  el("rect", { x: 2, y: y(22, 30), width: 92, height: 30, rx: 2, fill: "#2a2e36", stroke: "#4a505b", "stroke-width": 0.8 }, g);   // garage
+  el("rect", { x: 2, y: y(44, 8), width: 92, height: 8, rx: 2, fill: "#3a3f48" }, g);                   // roof
+  const sign = el("text", { x: 48, y: side * 48 + 3, "text-anchor": "middle", "font-size": 7, "font-weight": 700,
+                            "font-family": "Arial, sans-serif", fill: "#ffd400", "letter-spacing": 1 }, g);
+  sign.textContent = "PIT";
+  const turned = ((a % 360) + 540) % 360 - 180;  // keep the sign reading left to right on screen
+  if (Math.abs(turned) > 90) sign.setAttribute("transform", `rotate(180 48 ${side * 48})`);
+  const bays = [26, 70].map(x => ({ x, pos: at(x, 33) }));
+  bays.forEach(b => el("rect", { x: b.x - 19, y: y(23, 20), width: 38, height: 20, rx: 1.5, fill: "#323742", stroke: "#ffd400",
+                                  "stroke-opacity": 0.5, "stroke-width": 0.6, "stroke-dasharray": "2 1.5" }, g));
+  PIT = { a, side, at, bays, g };
+}
+function makeCrew(i, dr) {  // crew in the bay's frame (nose +x), standing at the back wall until the car stops
+  const b = PIT.bays[i];
+  const g = el("g", { transform: `translate(${b.pos[0]} ${b.pos[1]}) rotate(${PIT.a}) scale(${CAR_SCALE})` }, document.getElementById("trackLayer"));
+  el("rect", { x: -16, y: PIT.side > 0 ? 7.5 : -9.5, width: 32, height: 2, fill: dr.color, opacity: 0.9 }, g);  // team color on the bay
+  const home = PIT.side * 8;
+  const crew = WHEELS.map(([x, wy]) => ({ x, y: wy + Math.sign(wy) * 2.6, c: el("circle", { cx: x, cy: home, r: 1.6, fill: "#f2f2f2", stroke: dr.color, "stroke-width": 0.5 }, g) }))
+    .concat([{ x: 14.5, y: 0 }, { x: -15, y: 0 }].map(m => ({ ...m, c: el("circle", { cx: m.x, cy: home, r: 1.6, fill: "#ffd400" }, g) })));
+  return { crew, home };
+}
+function pitState(c, P, e) {  // place the car for e viewer seconds after its run ended; returns the tag text
+  const i = cars.indexOf(c), b = PIT.bays[i], u = Math.min(e / PIT_IN, 1), k = u * u * (3 - 2 * u);
+  const [x0, y0] = PIT.at(0, 0), [x1, y1] = PIT.at(b.x, 33 - (c.labelBelow ? 1 : -1) * PIT.side * LANE);  // placeCar adds the lane
+  const x = x0 + (x1 - x0) * k, yy = y0 + (y1 - y0) * k;
+  c.ang = PIT.a + PIT.side * 22 * Math.sin(Math.PI * u);
+  placeCar(c, x, yy, c.ang, c.labelBelow ? 1 : -1, 0, false);
+  const w = e - PIT_IN, working = w >= 0 && w < P.stop, done = w >= P.stop;
+  c.pitCrew.crew.forEach((m, j) => {
+    const reach = done ? 1 - Math.min((w - P.stop) / CREW_WALK, 1) : Math.min(Math.max(w / CREW_WALK, 0), 1);
+    const wob = working ? Math.sin(e * 22 + j) * 0.6 : 0;
+    m.c.setAttribute("cy", (c.pitCrew.home + (m.y - c.pitCrew.home) * reach + wob).toFixed(2));
+  });
+  c.body.querySelectorAll('rect[rx="0.5"]').forEach(r => { r.setAttribute("stroke", done ? (COMPOUND_RGB[P.compound] || "#333") : "#333"); r.setAttribute("stroke-width", done ? 0.7 : 0.35); });
+  return done ? `OUT · ${(P.compound || "").slice(0, 1)}` : `PIT ${Math.min(Math.max(w, 0), P.stop).toFixed(1)} s`;
+}
+
 // ---------- cars ----------
 const carLayer = document.getElementById("carLayer");
 const readouts = document.getElementById("readouts");
@@ -133,12 +187,20 @@ const cars = drivers.map((dr, k) => {
     <div class="bar"><div style="background:${dr.color};box-shadow:0 0 6px ${dr.color}"></div></div>
     <div class="tiny">throttle</div>`;
   if (STINT) ro.insertAdjacentHTML("beforeend", `<div class="tiny lapinfo"></div>`);
+  let pitTag = null, pitCrew = null;
+  if (PIT && STINT.pits[k] && STINT.pits[k].next) {
+    const w = Math.max(30, dr.code.length * 6.2 + 11);
+    pitTag = el("g", { style: "display:none" }, car.label);
+    el("rect", { x: w / 2 + 3, y: -8, width: 50, height: 12, rx: 3, fill: "#ffd400" }, pitTag);
+    el("text", { x: w / 2 + 28, y: 1.5, "text-anchor": "middle", "font-size": 8.5, "font-weight": 700, "font-family": "Arial, sans-serif", fill: "#0a0a0a" }, pitTag);
+    pitCrew = makeCrew(k, dr);
+  }
   readouts.appendChild(ro);
 
   return {
     dr, ...car, labelBelow: k === 1, ang: null,
     spd: ro.querySelector(".spd"), gr: ro.querySelector(".gr"), pc: ro.querySelector(".pc"), bar: ro.querySelector(".bar > div"),
-    drs: ro.querySelector(".drs"), info: ro.querySelector(".lapinfo"),
+    drs: ro.querySelector(".drs"), info: ro.querySelector(".lapinfo"), pitTag, pitCrew,
   };
 });
 
@@ -235,9 +297,13 @@ if (STINT) {  // a stint lasts many minutes, so faster rates, and open at the ch
   document.querySelectorAll(".rate").forEach((b, i) => { b.dataset.r = [4, 16, 32][i]; b.textContent = b.dataset.r + "x"; b.classList.toggle("on", i === 1); });
   t = stepStart(STINT.start);
 }
+// a car that pits drives into its bay and finishes its stop before the result banner covers the map
+const pitEnd = i => { const P = PIT && STINT.pits[i]; return P && P.next ? drivers[i].lap + (PIT_IN + P.stop + 0.6) * rate : 0; };
+const bannerAt = () => Math.max(winner.lap, ...drivers.map((d, i) => pitEnd(i)));
+const endT = () => Math.max(maxT, ...drivers.map((d, i) => pitEnd(i)));
 const playBtn = document.getElementById("play");
 const scrub = document.getElementById("scrub");
-scrub.max = maxT.toFixed(2);
+scrub.max = endT().toFixed(2);
 
 // the charts size their SVG from the column width, so redraw them when the frame (and the column) resizes
 addEventListener("resize", () => { updateChart.redraw(); if (updateWear) updateWear.redraw(); });
@@ -265,6 +331,12 @@ function render(dt) {
     const gear = T.gear[Math.min(seg(T.t, tc) + 1, T.gear.length - 1)];
 
     placeCar(c, x, y, c.ang, c.labelBelow ? 1 : -1, speed, moving);
+    if (c.pitTag) {
+      const e = (t - dr.lap) / rate;
+      c.pitTag.style.display = e >= 0 ? "" : "none";
+      if (e >= 0) c.pitTag.querySelector("text").textContent = pitState(c, STINT.pits[cars.indexOf(c)], e);
+      else c.body.querySelectorAll('rect[rx="0.5"]').forEach(r => { r.setAttribute("stroke", "#333"); r.setAttribute("stroke-width", 0.35); });
+    }
 
     c.spd.textContent = speed.toFixed(0);
     c.gr.textContent = gear;
@@ -289,7 +361,8 @@ function render(dt) {
   updateChart(STINT ? states.map(s => ({ pct: s.prog, speed: s.speed })) : states);
 
   document.getElementById("clock").textContent = Math.min(t, maxT).toFixed(1) + " s";
-  if (!scrubbing) scrub.value = Math.min(t, maxT).toFixed(2);
+  scrub.max = endT().toFixed(2);  // the pit timing follows the playback rate
+  if (!scrubbing) scrub.value = Math.min(t, endT()).toFixed(2);
 
   const [a, b] = drivers;
   let msg;
@@ -310,7 +383,7 @@ function render(dt) {
   else if (states[1].pct > states[0].pct + 0.2) msg = `${b.code} is ahead (${states[1].pct.toFixed(1)}% vs ${states[0].pct.toFixed(1)}%)`;
   else msg = "Side by side";
   document.getElementById("status").textContent = msg;
-  winEl.classList.toggle("show", t >= winner.lap);
+  winEl.classList.toggle("show", t >= bannerAt());
 }
 
 function frame(now) {
@@ -319,7 +392,7 @@ function frame(now) {
   last = now;
   if (playing) {
     t += dt * rate;
-    if (t > maxT + 3.0 * rate) { t = 0; snapHeadings(); }  // hold ~3s on the result, then replay
+    if (t > Math.max(maxT, bannerAt()) + 3.0 * rate) { t = 0; snapHeadings(); }  // hold ~3s on the result, then replay
   }
   render(dt);
   requestAnimationFrame(frame);

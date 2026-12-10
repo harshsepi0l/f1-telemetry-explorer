@@ -176,6 +176,22 @@ def duel_payload(duel, state="quali"):
     return payload
 
 
+def next_pit(race, number, last, hi):
+    """The stop that ends a driver's replay stint: the first pit after the run's last lap (a run step, with its race lap and
+    tire age), with the stationary and pit lane seconds and the compound fitted. next is True when the car comes in on
+    the lap right after the replay ends, the only case race.html drives it into the pit garage. None: runs to the flag."""
+    pits = pd.read_csv(RACE_DATA_DIR / f"{race}_pits.csv")
+    pits = pits[(pits.driver_number == number) & (pits.lap_number > last["lap"])].sort_values("lap_number")
+    if pits.empty:
+        return None
+    p = pits.iloc[0]
+    stints = pd.read_csv(RACE_DATA_DIR / f"{race}_stints.csv")
+    after = stints[(stints.driver_number == number) & (stints.lap_start >= p.lap_number)].sort_values("lap_start")
+    age = int(last["age"] + p.lap_number - last["lap"])
+    return {"lap": int(p.lap_number), "age": age, "next": age == hi + 1, "stop": round(float(p.stop_duration), 1),
+            "lane": round(float(p.lane_duration), 1), "compound": after.compound.iloc[0] if len(after) else None}
+
+
 def replay_parts(duel, state, project, colors, teammates):
     """Stint replay: both drivers run every lap of duel["replay"] back to back at its official lap time. Inside a lap
     the car follows that driver's nearest recorded lap (the Early, Mid and Late laps, the lower age on a tie), its GPS
@@ -213,7 +229,8 @@ def replay_parts(duel, state, project, colors, teammates):
              "jumps": [[DUEL_STATES[k].split()[0], duel["states"][k]["age"]] for k in ("early", "mid", "late")],
              "skipped": [{"age": s["age"], "text": ", ".join(f"{codes[j]} {DROP_WORDS.get(why, why)}" for j, why in s["drops"])}
                          for s in r["skipped"]],
-             "model": duel["model_tire_s_per_lap"], "wear": wear}
+             "model": duel["model_tire_s_per_lap"], "wear": wear,
+             "pits": [next_pit(duel["race"], base["number"], dr["run"][-1], hi) for base, dr in zip(duel["drivers"], drivers)]}
     return {"drivers": drivers, "title": f"Stint replay · {compound}, tire ages {lo} to {hi}", "stint": stint}
 
 
