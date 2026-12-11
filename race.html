@@ -247,10 +247,9 @@ if (STINT) {
   lapLine = document.getElementById("lapLine");
   const skipped = STINT.skipped.length ? " Skipped, not clean laps: " + STINT.skipped.map(s => `age ${s.age} (${s.text})`).join(", ") + "." : "";
   document.getElementById("status").insertAdjacentHTML("afterend",
-    `<div class="tiny">Each lap runs at its official lap time. Inside a lap the car follows that driver's nearest recorded ` +
-    `lap (GPS path and timing, scaled to the official time), so the lap times and order are real and the path within a lap ` +
-    `is the recorded one. The DRS badge is green where the flap opened on the recorded lap and outlined in a DRS zone ` +
-    `where it stayed shut: in a race it opens only within 1 s of the car ahead.${skipped}</div>`);
+    `<div class="tiny">Each lap takes its official time. The car follows a recorded lap of that driver. ` +
+    `DRS is green when open, and outlined when shut in a zone. ` +
+    `In a race it opens only within 1 s of the car ahead.${skipped}</div>`);
   document.querySelector(".chartwrap").insertAdjacentHTML("beforeend", `<div class="tiny" id="speedNote"></div>`);
   speedNote = document.getElementById("speedNote");
   const wrap = document.createElement("div");
@@ -262,14 +261,14 @@ if (STINT) {
   STINT.wear.forEach((w, i) => series.push({ code: drivers[i].code, color: drivers[i].color, passive: true, tel: w.fit },
                                            { code: "model", color: "#9aa0aa", passive: true, dashed: true, tel: w.model }));
   updateWear = speedChart(wrap, series, [], [], age => { t = stepStart(Math.floor(age)); snapHeadings(); followCharts(); }, {
-    title: "Tire wear · lap time with fuel removed", x: "age", y: "time", xMin: lo,
+    title: "Tire wear · lap time, fuel removed", x: "age", y: "time", xMin: lo,
     page: 1, window: 8, ahead: 0.25, pageLabel: i => `Age ${i}`,
     xMax: hi + 1, unit: " s", yPad: 0.2, yMinSpan: 1, xLabel: a => String(+a.toFixed(1)),
     tipHead: a => `Tire age ${a.toFixed(1)} laps`, tipRow: (T, p, k, v) => `<b style="color:#eee">${v.toFixed(3)}</b> s`,
   });
-  wrap.insertAdjacentHTML("beforeend", `<div class="tiny">x: tire age (laps). Dots: each driver's tire age right now (laps done on this set) ` +
-    `on their line of fuel-corrected lap times; small marks are the laps, faint until driven, thin solid lines each driver's fit over the ` +
-    `stint, gray dotted the ${DATA.place} race model (${STINT.model.toFixed(3)} s per lap). Click to jump to that lap.</div>`);
+  wrap.insertAdjacentHTML("beforeend", `<div class="tiny">x: tire age (laps). Dots: where each driver is now. ` +
+    `Small marks: laps. Solid lines: each driver's fit. Gray dotted: the ${DATA.place} race model ` +
+    `(${STINT.model.toFixed(3)} s per lap). Click to jump.</div>`);
 }
 
 // ---------- winner banner ----------
@@ -373,7 +372,7 @@ function render(dt) {
     updateWear(states);
     lapLine.textContent = `Lap ${Math.max(...states.map(s => s.k)) + 1} of ${a.run.length} · ${STINT.compound} · ` +
       `${a.code} age ${states[0].age.toFixed(1)} · ${b.code} age ${states[1].age.toFixed(1)}`;
-    speedNote.textContent = "Speed chart: each lap is the recorded lap that car follows on it; now " +
+    speedNote.textContent = "Each lap is the recorded lap the car follows. Now " +
       cars.map(c => `${c.dr.code} race lap ${onLap(c.dr, t).ref.race_lap} (age ${onLap(c.dr, t).ref.age})`).join(", ") + ".";
   }
   if (STINT && t < Math.min(a.lap, b.lap)) {
