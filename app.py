@@ -19,31 +19,25 @@ st.markdown("<style>[data-testid=stMainBlockContainer] { padding-bottom: 2rem; p
 st.title("F1 Telemetry Explorer")
 with st.expander("New to F1 data? Key terms"):
     st.markdown(
-        "- **Lap %**: how far around the lap the car is, from 0 at the start line to 100 back at the line. "
-        "Both laps are lined up on this, so the corners match.\n"
-        "- **Sector**: the lap is split into three timed parts. Sector times show where the gap was made.\n"
-        "- **DRS**: a flap in the rear wing that drivers can open on marked straights to cut drag and gain "
-        "top speed. The green stretches on the map are the DRS zones.\n"
-        "- **Compound**: the type of tire (Soft, Medium or Hard). Every qualifying fastest lap here was on Softs, "
+        "- **Lap %**: how far round the lap the car is, 0 at the start line to 100 back at the line. "
+        "Laps are lined up on this, so corners match.\n"
+        "- **Sector**: one of three timed parts of a lap.\n"
+        "- **DRS**: a rear wing flap that opens on marked straights to add top speed. Green map stretches are DRS zones.\n"
+        "- **Compound**: the tire type (Soft, Medium or Hard). Every fastest qualifying lap here was on Softs, "
         "so tires don't explain those gaps.\n"
-        "- **Corner minimum speed**: the slowest point through a corner. A higher minimum means the driver "
-        "carried more speed through it.\n"
-        "- **Tire age**: how many laps a set of tires has done, including laps from earlier in the weekend if the "
-        "set was used before.\n"
-        "- **Stint**: the run of laps a driver does on one set of tires, between pit stops.\n"
-        "- **Fuel correction**: cars burn fuel and get lighter, so laps get faster as the race goes on. The tire degradation "
-        "analysis removes that trend so what is left is the effect of the tires.\n"
-        "- **Paired stint**: one set of tires seen twice in a race: its first clean lap while at most 5 laps old "
-        "(fresh) and its last clean lap at least 10 laps of tire age later (worn).\n"
-        "- **Corner window**: the stretch of lap from 2% of the lap before a corner group to 2% after it. The rest "
-        "of the lap is straights.\n"
-        "- **Clock loss**: worn minus fresh lap time as recorded. It still contains the fuel the worn lap no longer "
-        "carries, so it understates the tire loss.\n"
-        "- **Fuel-corrected loss**: clock loss plus the race model's fuel term (seconds per lap times the laps "
-        "between the two laps).\n"
-        "- **95% CI**: the range that holds the middle 95% of 4,000 bootstrap means, resampling whole stints.\n"
-        "- **Holm**: a correction for testing many corners at once. A corner passes when its Holm-adjusted p-value "
-        "is below 0.05."
+        "- **Corner minimum speed**: the slowest point through a corner. Higher means more speed carried through it.\n"
+        "- **Tire age**: laps a set of tires has done, including any from earlier in the weekend.\n"
+        "- **Stint**: laps on one set of tires, between pit stops.\n"
+        "- **Fuel correction**: cars get lighter as they burn fuel, so laps speed up through a race. "
+        "The tire model removes that trend.\n"
+        "- **Paired stint**: one set of tires used twice. A clean lap 5 laps old or less (fresh), and one at least "
+        "10 laps older (worn).\n"
+        "- **Corner window**: 2% of the lap before a corner group to 2% after it. The rest is straights.\n"
+        "- **Clock loss**: worn minus fresh lap time. It still includes fuel the worn lap no longer carries, so it "
+        "understates the tire loss.\n"
+        "- **Fuel-corrected loss**: clock loss plus the race model's fuel term.\n"
+        "- **95% CI**: the middle 95% of 4,000 bootstrap means, resampling whole stints.\n"
+        "- **Holm**: a correction for testing many corners. A corner passes if its adjusted p-value is below 0.05."
     )
 
 ROOT = Path(__file__).parent
@@ -73,28 +67,23 @@ def tiles(items):
                 unsafe_allow_html=True)
 
 
-DUEL_RULES = ("Chosen by rule from 1,029 same-race driver pairs across the six races (939 eligible). Speed: both "
-              "drivers' laps from the latest qualifying segment they both set a time in. Wear: per stint, the OLS "
-              "slope of fuel-corrected lap time on tire age; a driver's wear is the inverse-variance mean of stints "
-              "with 8 or more clean laps. Driver A is the faster qualifier.")
-DUEL_SELECTION = ("Eligible: qualifying gap 0.02 to 1.0 s in the common segment, each driver has at least one stint of "
-                  "8 or more clean laps, and neither lap has a car-data gap of 2 s or more (this removed 4 Zandvoort "
-                  "Q3 laps). Contrast = percentile of |z| for the wear difference + percentile of the qualifying gap. "
-                  "Quotas were filled first, best |z| first: 2 teammate pairs where the faster qualifier wore faster, "
-                  "2 teammate pairs where the faster qualifier also wore slower, 2 reversals where the faster "
-                  "qualifier wore faster (|z| at least 2.0) and finished behind, 1 pair under 0.10 s apart in "
-                  "qualifying. Then every race at least once, at most 2 per race and 2 per driver, the rest by "
-                  "contrast. Teammates share a car, so their gap isolates the driver.")
+DUEL_RULES = ("Chosen by rule from 1,029 same-race driver pairs across six races (939 eligible). Speed: both "
+              "drivers' laps from the latest qualifying segment they both timed. Wear: per stint, the slope of "
+              "fuel-corrected lap time against tire age, averaged over each driver's stints with 8 or more clean "
+              "laps. Driver A is the faster qualifier.")
+DUEL_SELECTION = ("Eligible: qualifying gap of 0.02 to 1.0 s, 8 or more clean laps in a stint for each driver, and no "
+                  "car-data gap of 2 s or more. Contrast = percentile of |z| + percentile of the qualifying gap. Quotas "
+                  "first, best |z| first: 2 teammate pairs where the faster qualifier wore faster, 2 where it wore slower, "
+                  "2 reversals (|z| at least 2.0) where it wore faster but finished behind, and 1 pair under 0.10 s apart. "
+                  "Then every race at least once, at most 2 per race and per driver, and the rest by contrast. Teammates "
+                  "share a car, so their gap isolates the driver.")
 
 
-STATE_RULES = ("Qualifying shows each driver's grid-setting lap in the latest qualifying segment both set a time in. "
-               "Early, Mid and Late open a stint replay: both drivers run every clean lap of their shared "
-               "same-compound stints at the same tire ages, back to back at the official lap times, with a lap counter "
-               "and each driver's tire age. Inside a lap the car follows that driver's nearest recorded lap (Early, Mid "
-               "or Late), scaled to the official time; the speed chart shows that recorded lap. Ages where either lap "
-               "is a pit lap or a slow lap (3% over the driver's median: traffic or a safety car) are skipped and "
-               "listed under the track. Early is the lowest shared age where both laps have usable car data (no gap "
-               "of 2 s or more, lap length within 3%), Late the highest, Mid the one closest to halfway.")
+STATE_RULES = ("Qualifying shows each driver's grid-setting lap. Early, Mid and Late open a stint replay: both drivers "
+               "run every clean lap of their shared same-compound stints at the same tire ages, back to back at official "
+               "lap times. Each car follows that driver's nearest recorded lap, scaled to the official time. Ages where "
+               "either lap is a pit or slow lap (over 3% off the median) are skipped and listed under the track. Early is "
+               "the lowest shared age with usable car data, Late the highest, and Mid the closest to halfway.")
 
 
 def finish(pos):
@@ -150,10 +139,10 @@ def duel_wear_chart(d):
                                                                 color="#9aa0aa").encode(x, y, alt.Detail("stint:N"))
     st.altair_chart((dots + own + model).properties(height=320), width="stretch")
     compound = d["states"]["early"]["compound"].title()
-    st.caption(f"Each line is one stint's OLS fit, solid for {a['code']} and dashed for {b['code']}. Full color: the "
-               f"{compound} stints the Duels replay uses ({a['code']} stint {state_laps[0]['stint']}, {b['code']} "
-               f"stint {state_laps[1]['stint']}); faded: the other stints. Gray dotted: the {d['track']} race model's "
-               f"{d['model_tire_s_per_lap']:.3f} s/lap drawn through each stint. Fuel effect removed at "
+    st.caption(f"Each line is one stint's fit: solid for {a['code']}, dashed for {b['code']}. Full color marks the "
+               f"{compound} stints the replay uses ({a['code']} stint {state_laps[0]['stint']}, {b['code']} "
+               f"stint {state_laps[1]['stint']}). Faded lines are other stints. Gray dotted: the {d['track']} race "
+               f"model's {d['model_tire_s_per_lap']:.3f} s/lap. Fuel effect removed at "
                f"{-d['fuel_s_per_lap']:.3f} s per lap.")
     wa, wb = d["wear"][0], d["wear"][1]
     st.write(f"Driver wear: {a['code']} {wa['wear']:.3f} s/lap (SE {wa['se']:.3f}), {b['code']} {wb['wear']:.3f} "
@@ -161,7 +150,7 @@ def duel_wear_chart(d):
     table = pd.DataFrame([{"Driver": dr["code"], "Stint": s["stint"], "Tire": s["compound"].title(),
                            "Laps": f"{s['lap'][0]} to {s['lap'][-1]}", "n": s["n"], "s/lap": round(s["slope"], 3),
                            "95% CI": f"{s['lo']:+.3f} to {s['hi']:+.3f}",
-                           "Flag": "under 8 laps, not in the driver mean" if s["small"] else ""}
+                           "Flag": "under 8 laps, left out of the driver mean" if s["small"] else ""}
                           for dr, w in zip((a, b), d["wear"]) for s in w["stints"]])
     st.dataframe(table, hide_index=True)
 
@@ -189,7 +178,7 @@ def quali_sentence(d):
     faster = a["code"] if gap > 0 else b["code"]
     return (f"Qualifying ({d['segment']}): {a['code']} {a['lap_time']:.3f} s, {b['code']} {b['lap_time']:.3f} s, so "
             f"{faster} was {abs(gap):.3f} s faster. The corner windows ({signed(s['corner_sum'])} s) and straights "
-            f"({signed(s['straight_sum'])} s) add up to that gap. The biggest corner-window differences, {b['code']} "
+            f"({signed(s['straight_sum'])} s) add up to that gap. Biggest corner differences, {b['code']} "
             f"minus {a['code']}: {top_corners(s['corner_deltas'])}.")
 
 
@@ -204,7 +193,7 @@ def replay_sentence(d):
     return ("The two cars were never on track together. Each replays its own stint, lined up by tire age. "
             f"Over the {len(steps)} shared laps, {a['code']} took {clock[0]:.3f} s and {b['code']} {clock[1]:.3f} s, so "
             f"{ahead} finishes the stint {abs(clock[1] - clock[0]):.3f} s ahead on the clock. {a['code']} ran these "
-            f"tire ages on {laps[0]} and {b['code']} on {laps[1]}, so the clock gap includes the fuel difference. With "
+            f"tire ages on {laps[0]} and {b['code']} on {laps[1]}, so the clock gap includes fuel. With "
             f"fuel removed, {a['code'] if corr > 0 else b['code']} is {abs(corr):.3f} s faster over the stint.")
 
 
@@ -218,21 +207,20 @@ def duels_tab():
     # a frame under 1000 px stacks the columns and scrolls inside
     components.html(page(RACE_HTML, views.duel_payload(d, state)), height=676 if state == "quali" else 788,
                     scrolling=True)
-    st.caption("How the ten duels and the tire-age laps were chosen: Data & preparation. Each pair's race wear: "
-               "Analysis & modeling, Tire degradation. Any two drivers' qualifying laps, corner by corner: Analysis & "
-               "modeling, Speed analysis.")
+    st.caption("How the ten duels were chosen: Data & preparation. Race wear per pair: Analysis & modeling, Tire "
+               "degradation. Qualifying laps for any two drivers: Analysis & modeling, Speed analysis.")
 
 
 def data_tab():
     st.subheader("Data and preparation")
     st.markdown("**Sources**")
     st.write("OpenF1 (no login) for six dry 2025 races: laps, stints, pit stops, car data (speed, throttle, about 3.7 "
-             "samples a second) and positions. Pole laps come from OpenF1 qualifying sessions, and the session "
-             "result names the pole lap. Corner positions come from the MultiViewer circuit API.")
+             "samples a second) and positions. Pole laps come from OpenF1 qualifying. Corner positions come from the "
+             "MultiViewer circuit API.")
     st.markdown("**One observation**")
-    st.write("For the tire model, one row is one lap by one driver. For the paired fresh vs worn comparison, one row "
-             "is one stint: its first clean lap while the tires are at most 5 laps old, and its last clean lap at least "
-             "10 laps of tire age later. For the speed analysis, one row is one driver's grid-setting qualifying lap.")
+    st.write("Tire model: one row is one lap by one driver. Paired fresh vs worn: one row is one stint, from its first "
+             "clean lap (5 laps old or less) to its last (10 or more laps older). Speed analysis: one row is one "
+             "driver's grid-setting qualifying lap.")
     rows, dropped = [], 0
     for race in race_data.RACES:
         dropped += len(corner_speed.pairs(race)) - len(corner_speed.load(race, "pairs"))
@@ -244,25 +232,24 @@ def data_tab():
                      "Paired stints": len(corner_speed.load(race, "pairs"))})
     st.dataframe(pd.DataFrame(rows), hide_index=True)
     st.markdown("**Cleaning**")
-    st.write("A lap is dropped for the first rule it breaks: no stint, lap 1, pit out, pit in, no time, or more than "
-             "3% slower than the driver's median. Most of Zandvoort's 218 slow laps sit under its three safety cars "
-             "and one virtual safety car, which race control confirms. Silverstone was dropped because it was wet, "
-             "and Spielberg replaced it.")
+    st.write("A lap is dropped for the first rule it breaks: no stint, lap 1, pit out or in, no time, or more than "
+             "3% slower than the driver's median. Most of Zandvoort's 218 slow laps fall under its safety cars, as race "
+             "control confirms. Silverstone was dropped for wet weather, and Spielberg replaced it.")
     align = np.mean([c["quali"]["apex_align_mean_pct"] for c in views.paired_data()["combos"].values()])
     st.markdown("**Speed traces**")
-    st.write("Lap distance comes from integrating speed over time between the timing lines, so every lap runs from "
-             "0 to 100%. A lap is dropped if its length is more than "
-             f"3% off the median or its data has a 2 s gap. That removed {dropped} paired stints. The pole lap sits on "
-             f"the same axis: its slowest points match the race laps within {align:.1f}% of the lap on average.")
+    st.write("Lap distance is speed added up over time between the timing lines, so every lap runs from 0 to 100%. "
+             "A lap is dropped if its length is more than "
+             f"3% off the median or has a 2 s data gap. That removed {dropped} paired stints. The pole lap's slowest "
+             f"points match race laps within {align:.1f}% on average.")
     st.markdown("**Missing values**")
-    st.write("DistanceToDriverAhead is empty for 1,198 rows of the Monza qualifying data. They are all SAI and ANT, "
-             "on whole laps, and the column is not used. speed_analysis.ipynb counts them from the FastF1 cache.")
+    st.write("DistanceToDriverAhead is empty for 1,198 rows of the Monza qualifying data, all SAI and ANT on whole "
+             "laps. The column is not used. speed_analysis.ipynb counts them from the FastF1 cache.")
     st.markdown("**Duels: how the ten were chosen**")
     st.write(DUEL_RULES)
     st.write(DUEL_SELECTION)
     st.markdown("\n".join(f"- {duel_label(d)}: picked for {d['why']}." + (f" {d['note']}" if d["note"] else "")
                           for d in views.duels()))
-    st.caption("The full selection table (wear, z, contrast, grid and finish) is in tire_degradation.ipynb.")
+    st.caption("The full table (wear, z, contrast, grid, finish) is in tire_degradation.ipynb.")
     st.markdown("**Duels: the tire-age laps**")
     st.write(STATE_RULES)
 
@@ -293,7 +280,7 @@ def forest_chart(t):
     color = alt.Color("measure:N", title=None, legend=alt.Legend(orient="top", labelLimit=0),
                       scale=alt.Scale(domain=list(SPEED_MEASURES.values()), range=[STRAIGHT_ORANGE, CORNER_BLUE]))
     x = alt.X("r:Q", scale=alt.Scale(domain=[-1, 1]),
-              title="Correlation with qualifying lap time (negative: faster laps go with higher speed)")
+              title="Correlation with lap time (below 0: faster laps go with higher speed)")
     base = alt.Chart(df)
     ci = base.mark_rule(strokeWidth=3, opacity=0.5).encode(alt.X("lo:Q"), alt.X2("hi:Q"), y, off, color)
     tip = ["track", "measure", alt.Tooltip("r:Q", format="+.2f"), alt.Tooltip("lo:Q", format="+.2f"),
@@ -350,58 +337,55 @@ def speed_section():
     t = views.speed_tracks()
     laps = views.quali_speed()
     every = pd.read_csv(views.VIEWS_DIR / "quali_speed.csv")
-    st.markdown("#### Where on the lap is the time gained, and is it straight-line speed or corner speed?")
+    st.markdown("#### Where is the time gained: straight-line speed or corner speed?")
     st.info("Full analysis, figures and code: speed_analysis.ipynb in the repository "
             "(https://github.com/harshsepi0l/f1-telemetry-explorer).")
     top_zero = int(((t.lo_top < 0) & (t.hi_top > 0)).sum())
     st.write(f"At {count_of(int((t.hi_corner < 0).sum()), len(t))} tracks the drivers who carry more speed through the "
-             f"corners set the faster qualifying laps (r from {t.r_corner.max():+.2f} to {t.r_corner.min():+.2f}). Top "
-             f"speed shows no consistent link: r runs from {t.r_top.min():+.2f} to {t.r_top.max():+.2f}, and its "
-             f"interval includes zero at {top_zero} of {len(t)} tracks. The corner windows hold {t.share.min():.0%} to "
-             f"{t.share.max():.0%} of the spread in lap times across the grid, while they take "
-             f"{t.corner_frac.min():.0%} to {t.corner_frac.max():.0%} of the lap. " + "".join(
-                 f"{r.track} is above 100% because its straights run the other way: the drivers with slower laps "
-                 "were slightly quicker on the straights, so the corners hold more than the whole spread. "
+             f"corners set the faster qualifying laps (r from {t.r_corner.max():+.2f} to {t.r_corner.min():+.2f}). Top speed shows no "
+             f"consistent link: r runs from {t.r_top.min():+.2f} to {t.r_top.max():+.2f}, and its interval includes "
+             f"zero at {top_zero} of {len(t)} tracks. Corners hold {t.share.min():.0%} to {t.share.max():.0%} of the "
+             f"grid's lap-time spread but take {t.corner_frac.min():.0%} to {t.corner_frac.max():.0%} of the lap. " + "".join(
+                 f"{r.track} is above 100%: there slower drivers were quicker on the straights, so the corners hold "
+                 "more than the whole spread. "
                  for r in t[t.share > 1].itertuples()) +
              f"These are associations across "
-             f"{t.n.min()} to {t.n.max()} cars per track, and teammates share a car.")
+             f"{t.n.min()} to {t.n.max()} cars per track. Teammates share a car.")
     kept = every.groupby("race").ok.agg(["size", "sum"])
     drops = "; ".join(f"{views.TRACK_NAMES[race]} keeps {k['sum']} of {k['size']} laps" for race, k in kept.iterrows()
                       if k['sum'] < k['size'])
-    st.caption("Data: every driver's grid-setting qualifying lap (the time from the last segment they ran, Q3, Q2 or "
-               "Q1, as the OpenF1 session result gives it) with its OpenF1 car data, 2025 "
-               f"{', '.join(t.track)}. Corner windows are 2% of the lap either side of each corner group, timed on "
-               "each lap's own clock, so corner windows plus straights equal the lap time. Mean corner minimum is the "
-               "slowest speed at each corner that is not taken flat out, averaged. A lap is dropped if its car data "
-               f"has a gap of 2 s or more or its length is more than 3% off the track median: {drops}.")
+    st.caption("Data: each driver's grid-setting qualifying lap with car data, "
+               f"2025 {', '.join(t.track)}. Corner windows are 2% of the lap either side of each corner group, timed on "
+               "each lap's own clock, so they plus straights equal lap time. Mean corner minimum is the slowest speed at "
+               "each corner not taken flat out, averaged. A lap is dropped if its car data has a 2 s gap or its length "
+               f"is more than 3% off the track median: {drops}.")
 
-    st.markdown("**1. Lap time against top speed and corner speed, per track**")
+    st.markdown("**1. Lap time vs top speed and corner speed, per track**")
     forest_chart(t)
     other_way = t[t.lo_top > 0]
-    st.caption("Pearson r with a 95% Fisher interval, one point per usable lap." + "".join(
-        f" {r.track}'s top speed runs the other way ({r.r_top:+.2f} [{r.lo_top:+.2f}, {r.hi_top:+.2f}]): the cars "
-        "with the higher top speed set the slower laps there." for r in other_way.itertuples()))
+    st.caption("Pearson r, 95% interval, one point per usable lap." + "".join(
+        f" {r.track}'s top speed runs the other way ({r.r_top:+.2f} [{r.lo_top:+.2f}, {r.hi_top:+.2f}]): cars "
+        "with higher top speed set slower laps there." for r in other_way.itertuples()))
 
-    st.markdown("**2. Each driver's gap to pole, corners and straights**")
+    st.markdown("**2. Gap to pole, corners and straights, per driver**")
     race = pick_track("speed_track")
     g = laps[(laps.race == race) & (laps.pos > 1)].sort_values("pos")
     pole = t.set_index("race").loc[race, "pole"]
     gap_chart(g, pole)
     quicker = g[g.straight_gap < 0]
     corner_led = int((g.corner_gap > g.straight_gap).sum())
-    st.write((f"{listed(quicker.code)} were faster than {pole} on the straights and lost more than that in the "
-              "corner windows. " if len(quicker) else "") +
-             f"For {corner_led} of the {len(g)} drivers behind {pole}, the corner windows hold more of the gap than "
-             "the straights.")
+    st.write((f"{listed(quicker.code)} were faster than {pole} on the straights but lost more in the corners. "
+              if len(quicker) else "") +
+             f"For {corner_led} of the {len(g)} drivers behind {pole}, corners hold more of the gap than straights.")
 
-    st.markdown("**3. Six tracks at once**")
+    st.markdown("**3. Six tracks side by side**")
     tracks_chart(t)
     flat = t.loc[t.corner_frac.idxmin()]
-    st.caption(f"Bars: mean gap to pole of P2 to the back, split into corner windows and straights. Share of grid "
-               f"spread is the covariance of corner-window time with lap time divided by the variance of lap time, "
-               f"bootstrapped over drivers {views.SPEED_BOOT:,} times; it goes above the whole spread when the "
-               f"straights go the other way. {flat.track} has the most straight ({1 - flat.corner_frac:.0%} of the lap "
-               f"outside the corner windows) and still makes {flat.share:.0%} of its spread in the corners.")
+    st.caption(f"Bars: mean gap to pole from P2 to the back, split into corners and straights. Share of grid spread is "
+               f"the part of lap-time variation from corner time, bootstrapped {views.SPEED_BOOT:,} times. It goes "
+               f"above the whole spread when straights go the other way. "
+               f"{flat.track} has the most straight ({1 - flat.corner_frac:.0%} of the lap) and still makes "
+               f"{flat.share:.0%} of its spread in the corners.")
 
     st.markdown("**4. Where on the lap, any two drivers**")
     cols = st.columns(3)
@@ -426,8 +410,8 @@ def speed_section():
     tiles([(x["name"], f"{signed(x['diff'])} s", f"{a if x['diff'] > 0 else b} faster",
             color_a if x["diff"] > 0 else color_b) for x in deltas])
     st.write(f"Corner windows {signed(corner)} s + straights {signed(straight)} s = lap gap "
-             f"{signed(rb.lap_time - ra.lap_time)} s ({b} minus {a}; positive means {a} was faster). The biggest "
-             f"corner-window differences: {top_corners(deltas)}.")
+             f"{signed(rb.lap_time - ra.lap_time)} s ({b} minus {a}; positive means {a} was faster). Biggest corner "
+             f"differences: {top_corners(deltas)}.")
 
 
 @st.cache_data
@@ -534,31 +518,31 @@ def tire_section():
              f"compound-average baseline at "
              f"{count_of(int((split['linear MAE'] < split['baseline MAE']).sum()), len(split))} tracks.")
     st.write("Lap time relative to the driver's average is modeled from compound, tire age and lap number. Lap number "
-             "stands in for fuel burn. Splits hold out whole stints and never single laps. The polynomial degree and "
-             "RBF size are chosen on a validation set, and the test set is used once (seed 735).")
+             "stands in for fuel burn. Test splits hold out whole stints, never single laps. Polynomial degree and "
+             "RBF size are picked on a validation set, and the test set is used once (seed 735).")
 
     st.markdown("**1. Tire curve per race and compound**")
     race = st.selectbox("Race", list(race_data.RACES), format_func=views.TRACK_NAMES.get, key="tire_race")
     tire_curve_chart(race)
-    st.caption(f"Each point is one kept lap, fuel-corrected and relative to its compound's mean. Lines are the fitted "
-               f"curves, drawn for compounds with at least {degradation.MIN_STINTS} stints.")
+    st.caption(f"Each point is one kept lap, fuel-corrected and relative to its compound's mean. Lines are fitted "
+               f"curves, for compounds with at least {degradation.MIN_STINTS} stints.")
 
     st.markdown("**2. Tire and fuel per lap, per track**")
     per_track_chart(split)
     bahrain = split.set_index("race").loc["bahrain"]
     st.write(f"Dropping lap number shrinks Bahrain's tire slope from {bahrain['tire s/lap']:.3f} to "
-             f"{bahrain['tire s/lap without lap number']:.3f} s/lap, so the fuel term is essential.")
+             f"{bahrain['tire s/lap without lap number']:.3f} s/lap, so the fuel term matters.")
 
-    st.markdown("**3. Model comparison, held-out stints**")
+    st.markdown("**3. Models compared on held-out stints**")
     mae_chart(split)
     sd = pd.read_csv(ROOT / "results" / "seed_noise.csv").groupby("race")["linear MAE"].std()
     st.write("Polynomial and RBF gaps to linear are within "
-             f"seed noise over 20 seeds, where linear MAE alone has a standard deviation of {sd.min():.3f} to "
-             f"{sd.max():.3f} s. So there is no evidence that wear speeds up late in a stint.")
+             f"seed noise over 20 seeds (linear MAE alone has a standard deviation of {sd.min():.3f} to "
+             f"{sd.max():.3f} s). So there is no evidence that wear speeds up late in a stint.")
     loro = pd.read_csv(ROOT / "results" / "leave_one_race_out.csv")
-    st.write(f"Linear MAE on a race the model never saw is {loro['linear MAE'].min():.2f} to "
-             f"{loro['linear MAE'].max():.2f} s, against {split['linear MAE'].min():.2f} to "
-             f"{split['linear MAE'].max():.2f} s within a race. Tracks differ in slope, so each race gets its own fit.")
+    st.write(f"On a race the model never saw, linear MAE is {loro['linear MAE'].min():.2f} to "
+             f"{loro['linear MAE'].max():.2f} s. Within a race it is {split['linear MAE'].min():.2f} to "
+             f"{split['linear MAE'].max():.2f} s. Tracks differ in slope, so each race gets its own fit.")
 
     st.markdown("**4. Where the worn lap loses time**")
     names = {f"{r}_{c}": f"{views.TRACK_NAMES[r]} {c} ({views.combo(r, c)['n_pairs']} paired stints)"
@@ -571,11 +555,10 @@ def tire_section():
     dsv = sum(s["dsv_raw"] for s in comp["segments"])
     st.write(f"{int(tiles_df.sig.sum())} of {len(tiles_df)} corner windows pass Holm. " + " and ".join(
         f"{r.corner} {signed(r.s)} s [{r.lo:+.3f}, {r.hi:+.3f}]" for r in big.itertuples()) +
-        f" are the largest. Per pair, the clock time through each corner window (2% of the lap either side) on the "
-        f"worn lap minus the fresh lap. The window times add up to the official lap difference of "
-        f"{comp['lap_loss_raw']:.2f} s. Integrating distance over speed instead gives {dsv:.2f} s, because sampling "
-        "at 3.7 Hz misjudges time in slow corners. 95% intervals come from resampling stints 4,000 times, and "
-        "p-values are Holm-corrected across corners. Clock seconds, so fuel is still in them.")
+        f" are the largest. Each value is the clock time through a corner window, worn lap minus fresh lap. The "
+        f"windows add up to the official lap difference of {comp['lap_loss_raw']:.2f} s. Integrating distance over "
+        f"speed gives {dsv:.2f} s, since 3.7 Hz sampling misjudges slow corners. Intervals come from 4,000 stint "
+        "resamples, and p-values are Holm-corrected. These are clock seconds, so fuel is still in them.")
 
     st.markdown("**5. Does the model predict the paired loss?**")
     combos = model_ci_chart()
@@ -630,29 +613,28 @@ def limitations_tab():
     st.info(NOTEBOOK_POINTER)
     cases = failure_cases()
     st.markdown("**Failure cases: the model falls outside the paired CI**")
-    st.write(f"In {len(cases)} of {len(views.combos())} race and compound combinations the compound model's predicted "
-             "loss (slope times the tire-age gap) lies outside the 95% CI of the fuel-corrected paired loss.")
+    st.write(f"In {len(cases)} of {len(views.combos())} race and compound combinations, the model's predicted "
+             "loss (slope times the tire-age gap) falls outside the 95% CI of the fuel-corrected paired loss.")
     for line in cases:
         st.write(line)
     st.markdown("**The duel replay is not the real race**")
     st.write("In Early, Mid and Late, the two cars were never on track together. Each replays its own stint, lined up "
              "by tire age, often many race laps apart. The gap on screen is the difference between the two stints, not "
-             "an on-track gap, and it includes the fuel difference between those race laps.")
+             "a real on-track gap, and it includes fuel.")
     st.markdown("**Fuel and tires move together**")
     r = bahrain_age_lap_corr()
     combos = views.paired_data()["combos"].values()
     gaps = [c["worn_lapno"] - c["fresh_lapno"] for c in combos]
     fuel = [c["fuel_gain"] for c in combos]
     st.write(f"Tire age and lap number are correlated {r.min():.2f} to {r.max():.2f} at Bahrain (per compound, kept "
-             f"laps). Averaged per race and compound, the worn lap of a pair comes {min(gaps):.0f} to {max(gaps):.0f} "
-             f"laps later, worth {min(fuel):.2f} to {max(fuel):.2f} s of fuel. Per-corner seconds are on the clock, so they understate the "
-             "tire loss. Fuel is added back once for the whole lap, because spreading it by time share puts it in "
-             "the wrong place.")
+             f"laps). On average, the worn lap of a pair comes {min(gaps):.0f} to {max(gaps):.0f} laps later, worth "
+             f"{min(fuel):.2f} to {max(fuel):.2f} s of fuel. Corner seconds are on the clock, so they understate tire "
+             "loss. Fuel is added back once per lap, since spreading it by time share misplaces it.")
     st.markdown("**The pole lap is not a like-for-like ceiling**")
     q = views.combo("bahrain", "Medium")["quali"]
-    st.write(f"It is one driver on new Softs with little fuel and a qualifying engine mode. The race lines average "
+    st.write(f"It is one driver on new Softs, with little fuel and a qualifying engine mode. The race lines average "
              f"many drivers on Mediums. Fuel and tire age explain only {q['fuel_fresh'] + q['tire_fresh']:.1f} of the "
-             f"{q['fresh_gap']:.1f} s gap at Bahrain. The rest can't be split with this data.")
+             f"{q['fresh_gap']:.1f} s gap at Bahrain. This data can't split the rest.")
     st.markdown("**Small samples**")
     n = [c["n_pairs"] for c in views.paired_data()["combos"].values()]
     zm = views.combo("zandvoort", "Medium")
@@ -662,11 +644,12 @@ def limitations_tab():
     st.markdown("**Sampling and windows**")
     w = pd.read_csv(views.VIEWS_DIR / "window_sensitivity.csv").set_index("window_pct")
     st.write("Car data arrives about every 0.27 s, so a corner minimum speed can miss the true minimum. The corner "
-             f"window is 2% of the lap either side of each corner. At 1% or 3%, corners carry "
+             f"window is 2% of the lap either side. At 1% or 3%, corners carry "
              f"{w.corner_sum_raw[1.0]:.2f} or {w.corner_sum_raw[3.0]:.2f} of Bahrain's {w.lap_loss_raw[2.0]:.2f} s "
              "Medium clock loss.")
     st.markdown("**What drivers choose**")
-    st.write(throttle_sentence() + " That can be lost grip or a driver saving the tires, and the data can't tell them apart. Traffic and a tow also move single laps.")
+    st.write(throttle_sentence() + " This could be lost grip or saved tires, and the data can't tell them apart. "
+             "Traffic and a tow also move single laps.")
     st.markdown("**Models don't transfer**")
     loro = pd.read_csv(ROOT / "results" / "leave_one_race_out.csv")["linear MAE"]
     split = pd.read_csv(ROOT / "results" / "stint_split.csv")["linear MAE"]
@@ -690,21 +673,21 @@ def home_findings():
     top_zero = int(((t.lo_top < 0) & (t.hi_top > 0)).sum())
     return [
         f"**Speed, the midterm lap.** At the 2025 Italian GP, {pole.code} took pole from {p2.code} by "
-        f"{p2.lap_time - pole.lap_time:.3f} s. {pole.code} won it on the straights (speed trap {pole.trap:.0f} vs "
-        f"{p2.trap:.0f} km/h), while {p2.code} was {-p2.corner_gap:.3f} s quicker through the corner windows.",
-        f"**Speed, across six grids.** The drivers who carry more speed through the corners set the faster qualifying "
-        f"laps at {count_of(int((t.hi_corner < 0).sum()), len(t))} tracks (r from {t.r_corner.max():+.2f} to "
-        f"{t.r_corner.min():+.2f}). Top speed shows no consistent link: its interval includes zero at {top_zero} of "
-        f"{len(t)} tracks. The corner windows hold {t.share.min():.0%} to {t.share.max():.0%} of the spread in lap "
-        f"times while they take {t.corner_frac.min():.0%} to {t.corner_frac.max():.0%} of the lap.",
-        f"**Tires.** A lap gets {slow['tire s/lap']:.3f} s ({views.TRACK_NAMES[slow.race]}) to "
-        f"{fast['tire s/lap']:.3f} s ({views.TRACK_NAMES[fast.race]}) slower for each lap of tire age, while burning "
-        f"fuel makes each lap {-split['fuel s/lap'].max():.3f} to {-split['fuel s/lap'].min():.3f} s faster. A "
-        f"straight-line model beats the compound-average baseline at {beats} tracks, and a curved model beats the "
-        f"straight line at only {curved}, so there is no evidence the loss speeds up late in a stint.",
-        f"**Where worn tires cost time.** Comparing the same tire set fresh and worn, almost all of the loss is in the "
-        f"corners: at Bahrain on Mediums, {bahrain['corner_sum_raw']:.2f} of the {bahrain['lap_loss_raw']:.2f} s clock "
-        f"loss comes in the corner windows. The model's prediction falls inside the paired interval in {inside} of "
+        f"{p2.lap_time - pole.lap_time:.3f} s. {pole.code} won on the straights (speed trap {pole.trap:.0f} vs "
+        f"{p2.trap:.0f} km/h). {p2.code} was {-p2.corner_gap:.3f} s quicker through the corner windows.",
+        f"**Speed, across six grids.** Drivers who carry more speed through the corners set the faster qualifying "
+        f"laps at {count_of(int((t.hi_corner < 0).sum()), len(t))} tracks (r from {t.r_corner.max():+.2f} to {t.r_corner.min():+.2f}). "
+        f"Top speed shows no consistent link: its interval includes zero at {top_zero} of {len(t)} tracks. Corner "
+        f"windows hold {t.share.min():.0%} to {t.share.max():.0%} of the lap-time spread but take "
+        f"{t.corner_frac.min():.0%} to {t.corner_frac.max():.0%} of the lap.",
+        f"**Tires.** Each lap of tire age makes a lap {slow['tire s/lap']:.3f} s ({views.TRACK_NAMES[slow.race]}) to "
+        f"{fast['tire s/lap']:.3f} s ({views.TRACK_NAMES[fast.race]}) slower. Burning fuel makes each lap "
+        f"{-split['fuel s/lap'].max():.3f} to {-split['fuel s/lap'].min():.3f} s faster. A straight line beats the "
+        f"compound-average baseline at {beats} tracks, and a curve beats the straight line at only {curved}, so there "
+        f"is no sign the loss speeds up late in a stint.",
+        f"**Where worn tires cost time.** Comparing the same tires fresh and worn, almost all of the loss is in the "
+        f"corners. At Bahrain on Mediums, {bahrain['corner_sum_raw']:.2f} of the {bahrain['lap_loss_raw']:.2f} s clock "
+        f"loss is in the corner windows. The model falls inside the paired interval in {inside} of "
         f"{len(combos)} race and compound combinations. The other {len(combos) - inside} are the failure cases in "
         "Limitations.",
     ]
@@ -712,30 +695,27 @@ def home_findings():
 
 TAB_GUIDE = """| Tab | What it answers | How to use it |
 |---|---|---|
-| **Duels** | Where on the lap two real drivers gain or lose time, in qualifying and as their tires wear in the race. | Pick one of ten duels, then Qualifying or a point in the stint (Early, Mid, Late). Press Play. Drag the slider to move through the laps, or click the speed or tire chart to jump there. |
-| **Analysis & modeling: Speed analysis** | Whether corner speed or top speed goes with faster qualifying laps at each track, each driver's gap to pole split into corners and straights, and any two drivers corner by corner. | Opens first in this tab. Pick a track, or a track and two drivers, from the menus. Hover a chart for exact values. |
-| **Analysis & modeling: Tire degradation** | How much a lap slows per lap of tire age at each track, which model predicts it best on held-out stints, which corners lose the time, and each duel's race wear. | Switch to it with the control at the top of the tab. Pick a race, a race and compound, or a duel. |
-| **Data & preparation** | Where the data comes from, what one row is, which laps were removed and why, and how the ten duels were chosen. | Read top to bottom. The table counts laps kept and dropped at each race. |
-| **Limitations** | Where the model is wrong, and what the data can't separate (fuel and tires, grip and driver choice). | Read before drawing conclusions from the other tabs. |"""
+| **Duels** | Where two real drivers gain or lose time, in qualifying and as tires wear. | Pick a duel, then Qualifying or a stint point. Press Play, or drag the slider. |
+| **Analysis & modeling: Speed analysis** | Whether corner or top speed goes with faster qualifying laps, and any two drivers corner by corner. | Pick a track, or a track and two drivers. Hover a chart for exact values. |
+| **Analysis & modeling: Tire degradation** | How much a lap slows per lap of tire age, and which model predicts it best. | Use the control at the top of the tab. Pick a race, a compound, or a duel. |
+| **Data & preparation** | Where the data comes from, what one row is, and which laps were removed. | Read top to bottom. |
+| **Limitations** | Where the model is wrong, and what the data can't separate. | Read before drawing conclusions from the other tabs. |"""
 
 
 def home_tab():
     st.subheader("Where is an F1 lap won, and what do worn tires cost?")
-    st.write("Broadcasts show who was fastest, but rarely where on the lap or why. This app reads the cars' own telemetry "
-             "(speed, throttle, gear and position several times a second) from six dry 2025 Grands Prix: "
+    st.write("Broadcasts show who was fastest, rarely where on the lap or why. This app uses the cars' own telemetry "
+             "(speed, throttle, gear, position) from six dry 2025 Grands Prix: "
              f"{', '.join(views.TRACK_NAMES[r] for r in views.SPEED_ORDER[:-1])} and "
              f"{views.TRACK_NAMES[views.SPEED_ORDER[-1]]}. It shows where qualifying gaps come from, how much time "
-             "drivers lose per lap as their tires wear, and how both play out between two real drivers.")
-    st.write("**Who it's for:** F1 fans and students who want to look past lap times but don't work with raw car data. "
-             "No code is needed. Terms like DRS, stint and fuel correction are explained under \"New to F1 data? Key "
-             "terms\" above.")
+             "tires cost per lap, and how two real drivers compare.")
+    st.write("**Who it's for:** F1 fans and students who want more than lap times, without raw car data. No code "
+             "needed. DRS, stint and fuel correction are explained under \"New to F1 data? Key terms\" above.")
     st.markdown("##### The three questions")
-    questions = [("Speed · qualifying", "Where on the lap is qualifying time won: top speed on the straights, or speed "
-                  "carried through the corners?"),
-                 ("Tires · race", "How much slower does a lap get for each lap the tires age, how does that differ by "
-                  "compound and track, and does the loss speed up late in a stint?"),
-                 ("Duels · both", "For two real drivers, where does the gap come from in qualifying, and how does it "
-                  "change as both run the same tires through a race stint?")]
+    questions = [("Speed · qualifying", "Is qualifying time won on the straights or through the corners?"),
+                 ("Tires · race", "How much slower does a lap get as tires age, and does the loss grow late in a stint?"),
+                 ("Duels · both", "For two real drivers, where does the qualifying gap come from, and how does it change "
+                  "over a race stint?")]
     for col, (label, text) in zip(st.columns(len(questions)), questions):
         with col.container(border=True):
             st.caption(label.upper())
@@ -746,24 +726,21 @@ def home_tab():
     before, after = st.columns(2)
     with before.container(border=True):
         st.caption("MIDTERM")
-        st.write("One session, the 2025 Italian GP qualifying, from FastF1. Each driver's fastest lap. Verstappen vs "
-                 "Norris for pole, then top speed vs corner speed across the grid with Pearson and Spearman, laps lined "
-                 "up on lap fraction.")
+        st.write("One session: 2025 Italian GP qualifying, from FastF1. Each driver's fastest lap. Verstappen vs "
+                 "Norris for pole, then top speed vs corner speed across the grid, with Pearson and Spearman.")
     with after.container(border=True):
         st.caption("ADDED FOR THE FINAL")
-        st.write("Six dry races from OpenF1, with race laps, stints, pit stops and car data. Grid-setting laps, corner "
-                 "windows timed on each lap's own clock so they add up to the lap time, and confidence intervals per "
-                 "track. A tire model compared with a baseline, polynomial and RBF models on held-out stints and unseen "
-                 "races. Fresh vs worn laps of the same tire set, with bootstrap intervals and a Holm correction. Ten "
-                 "curated duels replayed through qualifying and a shared race stint, with pit stops.")
-    st.info("**New here?** Open the **Duels** tab, keep the Barcelona duel and press **Play**. Then pick **Late stint** to "
+        st.write("Six dry races from OpenF1 with race laps, stints, pit stops and car data. Grid laps and corner windows, "
+                 "with a confidence interval per track. A tire model against baseline, polynomial and RBF models, tested "
+                 "on held-out stints and unseen races. Fresh vs worn laps of the same tires, with bootstrap intervals and "
+                 "a Holm correction. Ten curated duels, replayed through qualifying and a race stint.")
+    st.info("**New here?** Open **Duels**, keep the Barcelona duel and press **Play**. Then pick **Late stint** to "
             "watch the same two drivers on worn tires.")
     st.markdown("##### What each tab does")
     st.markdown(TAB_GUIDE)
-    st.caption("Data: OpenF1 (laps, stints, pit stops, car data and positions), the MultiViewer circuit map for corner "
-               "positions, and FastF1 for the midterm session. The full analysis and code are in speed_analysis.ipynb "
-               "and tire_degradation.ipynb in the repository (https://github.com/harshsepi0l/f1-telemetry-explorer), "
-               "and its README explains how to rebuild everything.")
+    st.caption("Data: OpenF1, MultiViewer circuit maps for corner positions, and FastF1 for the midterm. Full analysis "
+               "and code: speed_analysis.ipynb and tire_degradation.ipynb in the repository "
+               "(https://github.com/harshsepi0l/f1-telemetry-explorer). The README explains how to rebuild everything.")
 
 
 TABS = {"Home": home_tab, "Duels": duels_tab, "Data & preparation": data_tab,
