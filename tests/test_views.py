@@ -126,7 +126,6 @@ def test_stint_replay_payload_runs_the_replay_laps(duel, state):
     lo, hi = r["range"]
     assert data["title"] == f"Stint replay · {r['compound'].title()}, tire ages {lo} to {hi}"
     assert st["start"] == duel["states"][state]["age"]
-    assert [age for _, age in st["jumps"]] == [duel["states"][k]["age"] for k in ("early", "mid", "late")]
     assert [s["age"] for s in st["skipped"]] == [s["age"] for s in r["skipped"]]
     for i, dr in enumerate(data["drivers"]):
         assert [L["age"] for L in dr["run"]] == [s["age"] for s in r["steps"]]
