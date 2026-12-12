@@ -672,7 +672,7 @@ def home_findings():
     inside = sum(views.model_in_ci(c) for c in combos)
     top_zero = int(((t.lo_top < 0) & (t.hi_top > 0)).sum())
     return [
-        f"**Speed, the midterm lap.** At the 2025 Italian GP, {pole.code} took pole from {p2.code} by "
+        f"**Speed, one lap at Monza.** At the 2025 Italian GP, {pole.code} took pole from {p2.code} by "
         f"{p2.lap_time - pole.lap_time:.3f} s. {pole.code} won on the straights (speed trap {pole.trap:.0f} vs "
         f"{p2.trap:.0f} km/h). {p2.code} was {-p2.corner_gap:.3f} s quicker through the corner windows.",
         f"**Speed, across six grids.** Drivers who carry more speed through the corners set the faster qualifying "
@@ -722,23 +722,17 @@ def home_tab():
             st.write(text)
     st.markdown("##### What the data shows")
     st.markdown("\n".join(f"- {line}" for line in home_findings()))
-    st.markdown("##### From the midterm to the final")
-    before, after = st.columns(2)
-    with before.container(border=True):
-        st.caption("MIDTERM")
-        st.write("One session: 2025 Italian GP qualifying, from FastF1. Each driver's fastest lap. Verstappen vs "
-                 "Norris for pole, then top speed vs corner speed across the grid, with Pearson and Spearman.")
-    with after.container(border=True):
-        st.caption("ADDED FOR THE FINAL")
-        st.write("Six dry races from OpenF1 with race laps, stints, pit stops and car data. Grid laps and corner windows, "
-                 "with a confidence interval per track. A tire model against baseline, polynomial and RBF models, tested "
-                 "on held-out stints and unseen races. Fresh vs worn laps of the same tires, with bootstrap intervals and "
-                 "a Holm correction. Ten curated duels, replayed through qualifying and a race stint.")
+    st.markdown("##### New features")
+    st.markdown("- Six dry 2025 races with race laps, stints, pit stops and car data.\n"
+                "- Corner speed vs top speed on every grid, with a confidence interval per track.\n"
+                "- A tire model tested against simpler and curved models on held-out stints and races.\n"
+                "- Fresh vs worn laps on the same tires, corner by corner.\n"
+                "- Ten driver duels, replayed in qualifying and in a race stint.")
     st.info("**New here?** Open **Duels**, keep the Barcelona duel and press **Play**. Then pick **Late stint** to "
             "watch the same two drivers on worn tires.")
     st.markdown("##### What each tab does")
     st.markdown(TAB_GUIDE)
-    st.caption("Data: OpenF1, MultiViewer circuit maps for corner positions, and FastF1 for the midterm. Full analysis "
+    st.caption("Data: OpenF1, MultiViewer circuit maps for corner positions, and FastF1 for Monza qualifying. Full analysis "
                "and code: speed_analysis.ipynb and tire_degradation.ipynb in the repository "
                "(https://github.com/harshsepi0l/f1-telemetry-explorer). The README explains how to rebuild everything.")
 
