@@ -53,6 +53,7 @@ for race, d in poles.items():
 (OUT / "paired.json").write_text(json.dumps(paired, separators=(",", ":")))
 
 duels = json.loads((HERE / "out" / "duels10.json").read_text())
+fade = json.loads((HERE / "out" / "fade.json").read_text())  # pipeline/fade.py
 keepd = []
 for d in duels:
     x = {k: d[k] for k in ("id", "race", "track", "segment", "q_gap", "sector_gaps", "corner_sum", "straight_sum",
@@ -67,6 +68,7 @@ for d in duels:
                                                         "tel", "pos")} for lap in v["drivers"]]}
                    for k, v in d["states"].items()}
     x["replay"] = d["replay"]
+    x["fade"] = fade[d["id"]]
     keepd.append(rnd(x, 4))
 (OUT / "duels.json").write_text(json.dumps(keepd, separators=(",", ":")))
 throttle = pd.read_csv(HERE / "out" / "throttle.csv").rename(columns={"worn_minus_fresh_m": "shift_m"})
