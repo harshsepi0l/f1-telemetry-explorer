@@ -197,7 +197,7 @@ def replay_parts(duel, state, project, colors, teammates):
     the car follows that driver's nearest recorded lap (the Early, Mid and Late laps, the lower age on a tie), its GPS
     path and timing scaled to the official time. Each driver gets refs (recorded laps: age, race_lap, lap time as
     lap, tel, pos) and run (per lap: age, race lap, official time, fuel-corrected time, ref index); lap is the run's
-    total. stint holds the shared range, the jump ages, the skipped ages and both wear fits for the wear chart."""
+    total. stint holds the shared range, the skipped ages and both wear fits for the wear chart."""
     r = duel["replay"]
     lo, hi = r["range"]
     drivers, wear = [], []
@@ -226,7 +226,6 @@ def replay_parts(duel, state, project, colors, teammates):
     codes = [d["code"] for d in duel["drivers"]]
     compound = r["compound"].title()
     stint = {"compound": compound, "range": [lo, hi], "start": duel["states"][state]["age"],
-             "jumps": [[DUEL_STATES[k].split()[0], duel["states"][k]["age"]] for k in ("early", "mid", "late")],
              "skipped": [{"age": s["age"], "text": ", ".join(f"{codes[j]} {DROP_WORDS.get(why, why)}" for j, why in s["drops"])}
                          for s in r["skipped"]],
              "model": duel["model_tire_s_per_lap"], "wear": wear,

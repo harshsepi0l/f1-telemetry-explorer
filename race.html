@@ -235,14 +235,11 @@ const updateChart = speedChart(document.querySelector(".chartwrap"),
              xLabel: p => (p >= N * 100 ? "End" : p % 100 ? (p % 100) + "%" : `Lap ${p / 100 + 1}`) } : {});
 function followCharts() { updateChart.follow(); if (updateWear) updateWear.follow(); }
 
-// ---------- stint replay: lap counter, jump buttons, tire wear chart ----------
+// ---------- stint replay: lap counter, tire wear chart ----------
 let updateWear = null, lapLine = null, speedNote = null;
 const stepStart = age => Math.min(...drivers.map(dr => dr.start[Math.max(0, dr.run.findIndex(L => L.age >= age))]));
 if (STINT) {
   const ctl = document.querySelector(".controls");
-  ctl.insertAdjacentHTML("beforeend", `<span class="tiny mono" style="margin:0 2px 0 8px;">Jump</span>` +
-    STINT.jumps.map(([name, age]) => `<button class="jump" data-age="${age}">${name} ${age}</button>`).join(""));
-  ctl.querySelectorAll(".jump").forEach(b => b.onclick = () => { t = stepStart(+b.dataset.age); snapHeadings(); followCharts(); });
   ctl.insertAdjacentHTML("afterend", `<div class="status mono" id="lapLine" style="margin-top:0;color:var(--accent)"></div>`);
   lapLine = document.getElementById("lapLine");
   const skipped = STINT.skipped.length ? " Skipped, not clean laps: " + STINT.skipped.map(s => `age ${s.age} (${s.text})`).join(", ") + "." : "";
