@@ -95,15 +95,19 @@ def duel_tags(d):
         (["result flipped"] if d["flip"] else []) + (["near-equal pace"] if d["q_gap"] < 0.1 else [])
 
 
+def duel_pair(d):
+    return f"{d['track']}: {d['drivers'][0]['code']} vs {d['drivers'][1]['code']}"
+
+
 def duel_label(d):
-    return (f"{d['track']}: {d['drivers'][0]['code']} vs {d['drivers'][1]['code']} ({d['segment']}, {d['q_gap']:.3f} s)"
+    return (f"{duel_pair(d)} ({d['segment']}, {d['q_gap']:.3f} s)"
             + "".join(" · " + tag for tag in duel_tags(d)))
 
 
-def pick_duel(key):
+def pick_duel(key, label=duel_label):
     ds = views.duels()
     default = [d["id"] for d in ds].index(DEFAULT_DUEL)
-    i = st.selectbox("Duel", range(len(ds)), index=default, format_func=lambda k: duel_label(ds[k]), key=key)
+    i = st.selectbox("Duel", range(len(ds)), index=default, format_func=lambda k: label(ds[k]), key=key)
     return ds[i]
 
 
@@ -163,13 +167,6 @@ def top_corners(deltas, n=2):
     return " and ".join(f"{c['name']} {signed(c['diff'])} s" for c in big)
 
 
-def state_button(d, state):
-    if state == "quali":
-        return f"Qualifying · {d['segment']}, new Softs"
-    s = d["states"][state]
-    return f"{views.DUEL_STATES[state]} · {s['compound'].title()}, age {s['age']}"
-
-
 def quali_sentence(d):
     """The evaluator line for Qualifying: both lap times, the gap, and where it was made."""
     s = views.duel_state(d, "quali")
@@ -198,17 +195,33 @@ def replay_sentence(d):
 
 
 def duels_tab():
-    st.subheader("Duels: qualifying speed and race tire wear")
-    d = pick_duel("duel")
-    state = st.segmented_control("Tire age", list(views.DUEL_STATES), default="quali", required=True,
-                                 format_func=lambda k: state_button(d, k), key="duel_state")
-    st.write(quali_sentence(d) if state == "quali" else replay_sentence(d))
-    # tallest race.html content over the ten duels at 1280 to 1600 px windows, plus 10 px;
-    # a frame under 1000 px stacks the columns and scrolls inside
-    components.html(page(RACE_HTML, views.duel_payload(d, state)), height=676 if state == "quali" else 788,
-                    scrolling=True)
-    st.caption("How the ten duels were chosen: Data & preparation. Race wear per pair: Analysis & modeling, Tire "
-               "degradation. Qualifying laps for any two drivers: Analysis & modeling, Speed analysis.")
+    d = pick_duel("duel", label=duel_pair)
+    state = st.segmented_control("Replay mode", list(views.DUEL_STATES), default="quali", required=True,
+                                 format_func=views.DUEL_STATES.__getitem__, key="duel_state",
+                                 label_visibility="collapsed")
+    payload = views.duel_payload(d, state)
+    payload["displayTitle"] = f"Qualifying · {d['segment']}" if state == "quali" else "Stint replay"
+    # A narrow frame stacks the charts below the map and scrolls inside.
+    components.html(page(RACE_HTML, payload), height=676 if state == "quali" else 788, scrolling=True)
+
+    with st.expander("Replay details"):
+        if state == "quali":
+            st.write(quali_sentence(d))
+            st.caption("Click the speed chart to jump to that point of the lap. Green on the map marks DRS zones.")
+        else:
+            stint = payload["stint"]
+            st.write(replay_sentence(d))
+            st.caption("Each replay lap uses its official time and follows a recorded lap from that driver. "
+                       "Green DRS means open. A green outline means the car is in a zone with the flap closed.")
+            st.markdown("**Tire fade.** The map shows time lost since the first measured lap on the same tires. "
+                        "The bars show corner losses. Stripes mark pit laps. S, M and H mark tire changes.")
+            st.markdown("**Charts.** Click a chart to jump in the replay. The tire wear chart shows fuel-corrected "
+                        "lap time by tire age. Solid lines show each driver's fit. The gray dotted line shows the "
+                        f"race model ({stint['model']:.3f} s per lap).")
+            if stint["skipped"]:
+                skipped = ", ".join(f"age {s['age']} ({s['text']})" for s in stint["skipped"])
+                st.caption(f"Skipped tire ages: {skipped}.")
+        st.caption("Duel selection is in Data & preparation. Tire wear and qualifying analysis are in Analysis & modeling.")
 
 
 def data_tab():
