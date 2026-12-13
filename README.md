@@ -37,7 +37,7 @@ Formula 1 broadcasts show who was fastest, but rarely where on the lap or why. T
 | `tests/` | pytest suite for the data, models, views and app (`pip install -r requirements-dev.txt`, then `pytest -q`) |
 | `data/races/`, `data/views/` | Small committed race summaries, the paired-stint data and the Duels data |
 | `pipeline/` | Scripts that rebuild `data/views/` from OpenF1 (raw cache in `data/raw/`, not committed) |
-| `f1_cache/2025/` | Parsed 2025 Italian GP qualifying cache, so `speed_analysis.ipynb` does not have to call the F1 API |
+| `f1_cache/2025/` | 2025 Italian GP schedule and parsed qualifying telemetry for offline notebook runs |
 | `speed_analysis.ipynb` | Speed analysis notebook: the midterm Monza analysis (data loading, variable audit, data-quality checks, the two analytical questions, the lap-alignment check), extended to six 2025 qualifying sessions: grid-setting laps, pole vs P2 and any-pair corner and straight splits, six-track correlations with 95% intervals, a two-speed regression, the corner windows' share of the grid spread, each driver's gap to pole, and the midterm vs six-race comparison |
 | `f1_analysis.py` | Helper functions used by the analysis notebook |
 | `tire_degradation.ipynb` | Tire-degradation notebook: cleaning counts, tire curves, per-track tire and fuel terms, model comparison, paired fresh vs worn corner losses with the closure check and the 14 combinations against the model, seed noise over 20 splits, corner window width, the throttle-on shift after slow corners, and the duel selection. Runs offline from the committed data |
@@ -58,11 +58,7 @@ Formula 1 broadcasts show who was fastest, but rarely where on the lap or why. T
 
 ### Data Access
 
-You don't need to download anything by hand, and no API key is required. The app and `tire_degradation.ipynb` read only committed files in `data/` and `results/`. `speed_analysis.ipynb` reads the parsed qualifying files in `f1_cache/2025/` and the committed `data/views/quali_speed.csv` and `quali_segments.csv`.
-
-- The F1 live-timing site often blocks cloud servers. That is why the parsed cache is in the repo.
-- Only the local HTTP cache (`f1_cache/*.sqlite`) is gitignored. FastF1 rebuilds it if it needs to.
-- If those `.ff1pkl` files are missing, FastF1 will try to download the session. That needs an internet connection and can take a minute or two.
+The app and both notebooks run offline after you install the dependencies. They use committed files in `data/`, `results/`, and `f1_cache/2025/`. The speed notebook uses the saved Monza schedule, parsed qualifying telemetry, and circuit coordinates in `data/views/circuits.csv`. The local FastF1 HTTP cache (`f1_cache/*.sqlite`) is optional.
 
 ### Rebuilding the view data
 
@@ -73,7 +69,9 @@ python race_data.py && python corner_speed.py      # race laps, stints, pits, pa
 python pipeline/fetch_quali.py                      # qualifying laps, car data, positions, race results
 python pipeline/compute.py                          # seconds per corner, closure, pole ceiling
 python pipeline/candidates.py && python pipeline/lap_quality.py && python pipeline/select_duels.py
-python pipeline/build_duels.py && python pipeline/build_views.py
+python pipeline/build_duels.py
+python pipeline/fade.py                            # per-lap tire fade for the selected duels
+python pipeline/build_views.py
 python pipeline/speed.py                            # six-race grid-setting laps: quali_speed.csv, quali_segments.csv
 ```
 
@@ -103,12 +101,9 @@ The app opens at `http://localhost:8501`. Run the commands above from inside `f1
 
 The page opens on the Home tab.
 
-To reproduce the analysis, stay in the same folder and run `jupyter notebook speed_analysis.ipynb`, then run all cells. It loads the qualifying session from `f1_cache/2025/`. If it says `No cached data found` or `Failed to load`:
+To reproduce the speed analysis, run `jupyter notebook speed_analysis.ipynb` from the repository root and run all cells. If FastF1 reports missing data, check that the clone includes the committed files in `f1_cache/2025/`.
 
-- You started Jupyter from a different folder, or `f1_cache/2025/` did not come down with the clone.
-- Do not replace `f1_cache/` with an empty folder. That makes FastF1 try the F1 website, which often fails.
-
-`tire_degradation.ipynb` runs the same way and needs no network: it reads `data/races/`, `data/views/` and `results/`.
+To reproduce the tire analysis, open `tire_degradation.ipynb` from the same folder and run all cells.
 
 ## Related Work
 
