@@ -54,20 +54,25 @@ def test_duels_open_on_ver_vs_hul_qualifying():
     assert duels.selectbox[0].format_func(duels.selectbox[0].value).startswith("Barcelona: VER vs HUL")
     tire_age = at.segmented_control(key="duel_state")
     assert tire_age.value == "quali"
-    assert tire_age.formatted_values == ["Qualifying · Q1, new Softs"]
+    assert tire_age.formatted_values == ["Qualifying"]
     data = frame_data(at, 'id="winLbl"', DUELS)
     assert data["title"] == "Q1 laps" and [d["lap"] for d in data["drivers"]] == [72.798, 73.19]
-    text = " ".join(m.value for m in duels.markdown)
+    assert data["displayTitle"] == "Qualifying · Q1"
+    text = " ".join(m.value for m in duels.expander[0].markdown)
     assert "The corner windows (+0.427 s) and straights (-0.035 s) add up to that gap" in text
 
 
 def test_duels_hold_only_the_simulation():
     # wear chart, tiles, rules and the selection table moved to Analysis & modeling and Data & preparation
     duels = run_app().tabs[DUELS]
-    assert len(duels.get("vega_lite_chart")) == 0 and len(duels.dataframe) == 0 and len(duels.expander) == 0
-    assert [len(duels.markdown), len(duels.caption)] == [1, 1]
-    text = duels.markdown[0].value
-    assert "Picked for" not in text and "border-radius:8px" not in text and "Driver wear" not in text
+    assert len(duels.get("vega_lite_chart")) == 0 and len(duels.dataframe) == 0
+    assert [item.label for item in duels.expander] == ["Replay details"]
+    details = duels.expander[0]
+    assert not details.proto.expanded
+    assert list(duels.markdown) == list(details.markdown)
+    assert list(duels.caption) == list(details.caption)
+    text = details.markdown[0].value
+    assert "Picked for" not in text and "Driver wear" not in text
 
 
 def test_tire_age_states_open_the_stint_replay_at_their_age():
@@ -77,9 +82,10 @@ def test_tire_age_states_open_the_stint_replay_at_their_age():
         assert not at.exception
         data = frame_data(at, 'id="winLbl"', DUELS)
         assert data["title"] == "Stint replay · Medium, tire ages 1 to 16"
+        assert data["displayTitle"] == "Stint replay"
         assert data["stint"]["start"] == age
         assert [[L["age"] for L in d["run"]] for d in data["drivers"]] == [list(range(1, 17))] * 2
-        text = " ".join(m.value for m in at.tabs[DUELS].markdown)
+        text = " ".join(m.value for m in at.tabs[DUELS].expander[0].markdown)
         assert text.startswith("The two cars were never on track together.") and "Over the 16 shared laps" in text
         assert "VER finishes the stint 41.978 s ahead" in text
         assert "With fuel removed, VER is 26.266 s faster over the stint." in text

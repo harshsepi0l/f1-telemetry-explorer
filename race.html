@@ -45,23 +45,33 @@
   .charts .top { flex-wrap:wrap; gap:2px 12px; }
   .charts .chartwrap:only-child .chart { height:380px; }  /* Qualifying: the one chart fills the column */
   /* palette: slate card, light text, white primary button */
-  :root { --bg:#171a20; --fg:#eceef2; --line:#2a2e37; --muted:#9097a6; --accent:#eceef2; color-scheme:dark; }
+  :root { --bg:#171a20; --fg:#eceef2; --line:#2a2e37; --muted:#aab1bd; --accent:#eceef2; color-scheme:dark; }
   body { color:var(--fg); font-family:"Inter",system-ui,sans-serif; }
-  .card { border-radius:10px; }
+  .card { border-radius:18px; padding:18px; }
   .mono { font-family:"JetBrains Mono",ui-monospace,monospace; letter-spacing:1px; }
-  .top { color:var(--muted); }
+  .top { color:var(--muted); font-size:13px; gap:12px; }
+  .top > span:first-child { font-weight:600; color:var(--fg); }
+  .top.mono, .status.mono, button { font-family:inherit; text-transform:none; letter-spacing:0; }
   .top b { color:var(--fg); }
-  button { background:transparent; color:var(--fg); border-color:var(--line); border-radius:6px; font-family:"JetBrains Mono",ui-monospace,monospace; letter-spacing:1px; }
+  button { background:transparent; color:var(--fg); border-color:var(--line); border-radius:9px; min-height:34px; }
   button:hover { border-color:var(--muted); }
   button.primary { background:var(--fg); color:var(--bg); border-color:var(--fg); }
   button.on { border-color:var(--fg); color:var(--fg); }
   .bar { background:var(--line); }
+  .controls { margin:12px 0 8px; }
+  .rate { padding:5px 9px; }
+  .rate.on { background:#2b303b; border-color:#626875; }
+  .rate-label { margin-left:8px; }
+  .status { font-size:12px; }
+  .ro .stats { gap:12px; flex-wrap:wrap; }
+  .ro .lapinfo { margin-top:5px; }
+  @media (max-width:520px) { .controls input { flex-basis:100%; } }
   /* tire fade: driver toggle and one strip of race laps per driver above the map */
-  .fade { margin:2px 0 6px; font:500 11px "JetBrains Mono",monospace; color:var(--muted); letter-spacing:1px; text-transform:uppercase; }
+  .fade { margin:10px 0 2px; font-size:12px; color:var(--muted); }
   .fade .row { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:6px; }
-  .fade button { padding:3px 10px; font-size:11px; }
+  .fade button { padding:3px 10px; font-size:11px; min-height:27px; }
   .fade button[aria-pressed="true"] { background:var(--dc); border-color:var(--dc); color:#fff; }
-  .fade .ramp { width:90px; height:6px; border-radius:3px; margin-left:6px; }
+  .fade .ramp { width:48px; height:6px; border-radius:3px; margin-left:6px; }
   .fade .strip { display:flex; align-items:flex-end; gap:6px; margin:2px 0; }
   .fade .strip b { width:28px; font-weight:600; }
   .fade .cells { display:flex; align-items:flex-end; gap:1px; height:30px; flex:1; padding-top:12px; }
@@ -81,11 +91,11 @@
   <div class="controls">
     <button id="play" class="primary">Play</button>
     <button id="reset">Reset</button>
-    <span class="tiny mono" style="margin:0 2px 0 8px;">Speed</span>
+    <span class="tiny rate-label">Speed</span>
     <button class="rate" data-r="1">1x</button>
     <button class="rate on" data-r="2">2x</button>
     <button class="rate" data-r="4">4x</button>
-    <input id="scrub" type="range" min="0" step="0.01" value="0">
+    <input id="scrub" aria-label="Replay position" type="range" min="0" step="0.01" value="0">
   </div>
 
   <div class="mapwrap">
@@ -131,7 +141,7 @@ function onLap(dr, t) {  // { ref: the recorded lap drawn, tc: time into it, k: 
 // optional header for views other than the Monza qualifying lap
 if (DATA.title) {
   const [what, where] = document.querySelectorAll(".top span");
-  what.textContent = DATA.title;
+  what.textContent = DATA.displayTitle || DATA.title;
   where.firstChild.textContent = DATA.place + " · ";
 }
 
@@ -211,8 +221,8 @@ const cars = drivers.map((dr, k) => {
   ro.className = "ro";
   ro.style.borderColor = dr.color;
   ro.innerHTML = `
-    <div><b style="color:${dr.color};font-size:16px">${dr.code}</b> · ${dr.team}</div>
-    <div class="stats"><span><b class="spd">0</b> km/h</span><span>gear <b class="gr">-</b></span><span class="pc">0.0% of lap</span><span class="drs">DRS</span></div>
+    <div><b style="color:${dr.color};font-size:16px">${dr.code}</b></div>
+    <div class="stats"><span><b class="spd">0</b> km/h</span><span>Gear <b class="gr">-</b></span><span class="pc">0.0%</span><span class="drs">DRS</span></div>
     <div class="bar"><div style="background:${dr.color};box-shadow:0 0 6px ${dr.color}"></div></div>
     <div class="tiny">throttle</div>`;
   if (STINT) ro.insertAdjacentHTML("beforeend", `<div class="tiny lapinfo"></div>`);
@@ -258,25 +268,18 @@ const updateChart = speedChart(document.querySelector(".chartwrap"),
     followCharts();
   } else t = lerp(drivers[0].tel.pct, drivers[0].tel.t, p);
   snapHeadings();
-}, STINT ? { title: "Speed, lap by lap", xMax: N * 100, page: 100, window: 120, ahead: 0.1, repeat: 100,
+}, STINT ? { title: "Speed", xMax: N * 100, page: 100, window: 120, ahead: 0.1, repeat: 100,
              pageLabel: i => `Lap ${i + 1} of ${N}`, tipHead: p => lapPct(p) + " of lap",
              xLabel: p => (p >= N * 100 ? "End" : p % 100 ? (p % 100) + "%" : `Lap ${p / 100 + 1}`) } : {});
 function followCharts() { updateChart.follow(); if (updateWear) updateWear.follow(); }
 
 // ---------- stint replay: lap counter, tire wear chart ----------
-let updateWear = null, lapLine = null, speedNote = null;
+let updateWear = null, lapLine = null;
 const stepStart = age => Math.min(...drivers.map(dr => dr.start[Math.max(0, dr.run.findIndex(L => L.age >= age))]));
 if (STINT) {
   const ctl = document.querySelector(".controls");
   ctl.insertAdjacentHTML("afterend", `<div class="status mono" id="lapLine" style="margin-top:0;color:var(--accent)"></div>`);
   lapLine = document.getElementById("lapLine");
-  const skipped = STINT.skipped.length ? " Skipped, not clean laps: " + STINT.skipped.map(s => `age ${s.age} (${s.text})`).join(", ") + "." : "";
-  document.getElementById("status").insertAdjacentHTML("afterend",
-    `<div class="tiny">Each lap takes its official time. The car follows a recorded lap of that driver. ` +
-    `DRS is green when open, and outlined when shut in a zone. ` +
-    `In a race it opens only within 1 s of the car ahead.${skipped}</div>`);
-  document.querySelector(".chartwrap").insertAdjacentHTML("beforeend", `<div class="tiny" id="speedNote"></div>`);
-  speedNote = document.getElementById("speedNote");
   const wrap = document.createElement("div");
   wrap.className = "chartwrap";
   document.querySelector(".charts").appendChild(wrap);
@@ -286,14 +289,11 @@ if (STINT) {
   STINT.wear.forEach((w, i) => series.push({ code: drivers[i].code, color: drivers[i].color, passive: true, tel: w.fit },
                                            { code: "model", color: "#9aa0aa", passive: true, dashed: true, tel: w.model }));
   updateWear = speedChart(wrap, series, [], [], age => { t = stepStart(Math.floor(age)); snapHeadings(); followCharts(); }, {
-    title: "Tire wear · lap time, fuel removed", x: "age", y: "time", xMin: lo,
+    title: "Tire wear · fuel corrected", x: "age", y: "time", xMin: lo,
     page: 1, window: 8, ahead: 0.25, pageLabel: i => `Age ${i}`,
     xMax: hi + 1, unit: " s", yPad: 0.2, yMinSpan: 1, xLabel: a => String(+a.toFixed(1)),
     tipHead: a => `Tire age ${a.toFixed(1)} laps`, tipRow: (T, p, k, v) => `<b style="color:#eee">${v.toFixed(3)}</b> s`,
   });
-  wrap.insertAdjacentHTML("beforeend", `<div class="tiny">x: tire age (laps). Dots: where each driver is now. ` +
-    `Small marks: laps. Solid lines: each driver's fit. Gray dotted: the ${DATA.place} race model ` +
-    `(${STINT.model.toFixed(3)} s per lap). Click to jump.</div>`);
 }
 
 // ---------- tire fade: the track colored by where one driver loses time to tire wear ----------
@@ -324,7 +324,7 @@ if (STINT && STINT.fade) {
   box.className = "fade";
   box.innerHTML = `<div class="row"><span>Tire fade</span>` +
     drivers.map((dr, i) => `<button data-i="${i}" style="--dc:${dr.color}">${dr.code}</button>`).join("") +
-    `<span class="ramp"></span><span>more time lost in corners</span></div>` +
+    `<span class="ramp"></span><span>More corner time lost</span></div>` +
     F.laps.map((L, i) => `<div class="strip"><b style="color:${drivers[i].color}">${drivers[i].code}</b><span class="cells">` +
       L.map((e, j) => {
         const first = j === 0 || L[j - 1].stint !== e.stint, run = drivers[i].run.some(R => R.lap === e.lap);
@@ -435,11 +435,11 @@ function render(dt) {
     c.drs.classList.toggle("on", drsOpen);
     c.drs.classList.toggle("zone", !!STINT && moving && !drsOpen && zones.some(z => z.pct.some(([a, b]) => pct >= a && pct <= b)));
     c.drsfx.style.display = drsOpen ? "" : "none";
-    c.pc.textContent = pct.toFixed(1) + "% of lap";
+    c.pc.textContent = pct.toFixed(1) + "%";
     c.bar.style.width = throttle.toFixed(0) + "%";
     if (STINT) {
       const L = dr.run[k];
-      c.info.textContent = `Tire age ${(L.age + f).toFixed(1)} · race lap ${L.lap} in ${fmtLap(L.time)} · path from lap ${ref.race_lap}`;
+      c.info.textContent = `Tire age ${(L.age + f).toFixed(1)} · Lap ${L.lap} · ${fmtLap(L.time)}`;
       return { pct, speed, prog: k * 100 + pct, f, age: L.age + f, time: lerp(dr.run.map(R => R.age), dr.run.map(R => R.corr), L.age + f), k };
     }
     return { pct, speed };
@@ -461,17 +461,14 @@ function render(dt) {
   if (STINT) {
     updateWear(states);
     if (updateFade) updateFade(states);
-    lapLine.textContent = `Lap ${Math.max(...states.map(s => s.k)) + 1} of ${a.run.length} · ${STINT.compound} · ` +
-      `${a.code} age ${states[0].age.toFixed(1)} · ${b.code} age ${states[1].age.toFixed(1)}`;
-    speedNote.textContent = "Each lap is the recorded lap the car follows. Now " +
-      cars.map(c => `${c.dr.code} race lap ${onLap(c.dr, t).ref.race_lap} (age ${onLap(c.dr, t).ref.age})`).join(", ") + ".";
+    lapLine.textContent = `Lap ${Math.max(...states.map(s => s.k)) + 1} of ${a.run.length} · ${STINT.compound}`;
   }
   if (STINT && t < Math.min(a.lap, b.lap)) {
     const lead = prog(states[0]) >= prog(states[1]) ? 0 : 1, gap = Math.abs(prog(states[0]) - prog(states[1]));
-    msg = gap < 0.2 ? "Side by side" : `${drivers[lead].code} is ahead by ${gap >= 100 ? (gap / 100).toFixed(2) + " laps" : gap.toFixed(1) + "% of a lap"}`;
+    msg = gap < 0.2 ? "Side by side" : `${drivers[lead].code} leads by ${gap >= 100 ? (gap / 100).toFixed(2) + " laps" : gap.toFixed(1) + "% of a lap"}`;
   } else if (t >= Math.min(a.lap, b.lap)) {
     const w = a.lap <= b.lap ? a : b;
-    msg = `${w.code} finishes ${STINT ? "the stint" : "this lap"} first (+${Math.abs(a.lap - b.lap).toFixed(3)} s)`;
+    msg = `${w.code} wins ${STINT ? "the stint" : "the lap"} (+${Math.abs(a.lap - b.lap).toFixed(3)} s)`;
   } else if (states[0].pct > states[1].pct + 0.2) msg = `${a.code} is ahead (${states[0].pct.toFixed(1)}% vs ${states[1].pct.toFixed(1)}%)`;
   else if (states[1].pct > states[0].pct + 0.2) msg = `${b.code} is ahead (${states[1].pct.toFixed(1)}% vs ${states[0].pct.toFixed(1)}%)`;
   else msg = "Side by side";
