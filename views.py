@@ -230,7 +230,18 @@ def replay_parts(duel, state, project, colors, teammates):
                          for s in r["skipped"]],
              "model": duel["model_tire_s_per_lap"], "wear": wear,
              "pits": [next_pit(duel["race"], base["number"], dr["run"][-1], hi) for base, dr in zip(duel["drivers"], drivers)]}
+    stint["fade"] = fade_parts(duel)
     return {"drivers": drivers, "title": f"Stint replay · {compound}, tire ages {lo} to {hi}", "stint": stint}
+
+
+def fade_parts(duel):
+    """Tire fade on the track: segs (name, kind), seg (the segment of each track point, from driver A's qualifying lap
+    that draws the track) and laps (each driver's race laps from pipeline/fade.py)."""
+    f, ref = duel["fade"], duel["drivers"][0]
+    pct = np.interp(ref["pos"]["t"], ref["tel"]["t"], ref["tel"]["pct"])
+    seg = [next((k for k, s in enumerate(f["segs"]) if any(a <= p <= b for a, b in s["ranges"])), len(f["segs"]) - 1)
+           for p in pct]
+    return {"segs": [{"name": s["name"], "kind": s["kind"]} for s in f["segs"]], "seg": seg, "laps": f["drivers"]}
 
 
 def corner_tiles(comp):
@@ -240,6 +251,7 @@ def corner_tiles(comp):
 
 
 def model_in_ci(comp):
+    """Compare the race-and-compound fit with the paired-loss interval."""
     lo, hi = comp["lap_loss_ci"]
     return lo <= comp["model_pred_compound"] <= hi
 

@@ -1,10 +1,15 @@
+import json
 import os
 
 import fastf1
 import numpy as np
 import pandas as pd
+from fastf1.events import Event
+from fastf1.mvapi.data import CircuitInfo
 
-CACHE_DIR = os.path.join(os.path.dirname(__file__), "f1_cache")
+ROOT = os.path.dirname(__file__)
+CACHE_DIR = os.path.join(ROOT, "f1_cache")
+MONZA_EVENT = (2025, "Italian Grand Prix")
 
 CORNER_NAMES = {1: "T1 chicane", 4: "Roggia", 6: "Lesmo 1", 7: "Lesmo 2", 8: "Ascari", 11: "Parabolica"}
 
@@ -13,8 +18,22 @@ def load_session(year=2025, event="Italian Grand Prix", kind="Q"):
     os.makedirs(CACHE_DIR, exist_ok=True)
     fastf1.set_log_level("ERROR")
     fastf1.Cache.enable_cache(CACHE_DIR)
-    session = fastf1.get_session(year, event, kind)
-    session.load(weather=False, messages=False)
+    if (year, event) != MONZA_EVENT or kind not in ("Q", "Qualifying"):
+        session = fastf1.get_session(year, event, kind)
+        session.load(weather=False, messages=False)
+        return session
+
+    with open(os.path.join(CACHE_DIR, "2025", "monza_event.json"), encoding="utf-8") as file:
+        schedule = json.load(file)
+    for key, value in schedule.items():
+        if "Date" in key:
+            schedule[key] = pd.Timestamp(value)
+    session = Event(schedule, year=year).get_session(kind)
+    fastf1.Cache.offline_mode(True)
+    try:
+        session.load(weather=False, messages=False)
+    finally:
+        fastf1.Cache.offline_mode(False)
     return session
 
 
@@ -39,7 +58,16 @@ def build_telemetry(laps):
 
 
 def key_corners(session, lap_length):
-    corners = session.get_circuit_info().corners.copy()
+    if (session.event.year, session.event["EventName"]) == MONZA_EVENT and session.name == "Qualifying":
+        circuits = pd.read_csv(os.path.join(ROOT, "data", "views", "circuits.csv"), keep_default_na=False)
+        corners = circuits.loc[circuits["race"] == "monza", ["x", "y", "number", "letter", "angle"]]
+        corners = corners.rename(columns={"x": "X", "y": "Y", "number": "Number", "letter": "Letter", "angle": "Angle"})
+        empty_markers = corners.iloc[:0].copy()
+        circuit = CircuitInfo(corners, empty_markers, empty_markers.copy(), rotation=0)
+        circuit.add_marker_distance(session.laps.pick_fastest())
+    else:
+        circuit = session.get_circuit_info()
+    corners = circuit.corners.copy()
     corners["Frac"] = corners["Distance"] / lap_length
     corners = corners[corners["Number"].isin(CORNER_NAMES.keys())].copy()
     corners["Name"] = corners["Number"].map(CORNER_NAMES)

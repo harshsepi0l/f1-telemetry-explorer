@@ -194,3 +194,24 @@ def test_replay_marks_the_stop_right_after_the_run():
     assert pits["hungary-lec-nor"] == [None, None]            # both run to the flag
     assert sorted(i for i, p in pits.items() if any(x and x["next"] for x in p)) == [
         "barcelona-alb-sai", "barcelona-ver-hul", "spielberg-rus-gas", "zandvoort-nor-tsu"]
+
+
+@pytest.mark.parametrize("duel", views.duels(), ids=lambda d: d["id"])
+def test_tire_fade_covers_the_track_and_every_race_lap(duel):
+    data = views.duel_payload(duel, "mid")
+    fade = data["stint"]["fade"]
+    assert len(fade["seg"]) == len(data["track"]) and set(fade["seg"]) <= set(range(len(fade["segs"])))
+    assert len(set(fade["seg"])) >= len(fade["segs"]) - 1  # a straight shorter than the point spacing gets none
+    clean = race_data.clean(duel["race"])
+    for i, (dr, laps) in enumerate(zip(data["drivers"], fade["laps"])):
+        mine = clean[(clean.driver == duel["drivers"][i]["number"]) & clean.stint_number.notna()].sort_values("lap_number")
+        assert [e["lap"] for e in laps] == mine.lap_number.tolist()
+        for e in laps:
+            assert ("loss" in e) == (e["why"] == "") and len(e.get("loss", fade["segs"])) == len(fade["segs"])
+        first = {}
+        for e in laps:  # the first measured lap on each set of tires is the zero
+            if "loss" in e and first.setdefault(e["stint"], e["lap"]) == e["lap"]:
+                assert e["loss"] == [0] * len(fade["segs"])
+        # the replay runs kept laps, so a run lap is unmeasured only when its car data is broken (duel_states.py)
+        run = {r["lap"] for r in dr["run"]}
+        assert {e["why"] for e in laps if e["lap"] in run and "loss" not in e} <= {"bad_data"}

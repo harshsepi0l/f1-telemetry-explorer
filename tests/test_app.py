@@ -54,20 +54,25 @@ def test_duels_open_on_ver_vs_hul_qualifying():
     assert duels.selectbox[0].format_func(duels.selectbox[0].value).startswith("Barcelona: VER vs HUL")
     tire_age = at.segmented_control(key="duel_state")
     assert tire_age.value == "quali"
-    assert tire_age.formatted_values == ["Qualifying · Q1, new Softs"]
+    assert tire_age.formatted_values == ["Qualifying"]
     data = frame_data(at, 'id="winLbl"', DUELS)
     assert data["title"] == "Q1 laps" and [d["lap"] for d in data["drivers"]] == [72.798, 73.19]
-    text = " ".join(m.value for m in duels.markdown)
+    assert data["displayTitle"] == "Qualifying · Q1"
+    text = " ".join(m.value for m in duels.expander[0].markdown)
     assert "The corner windows (+0.427 s) and straights (-0.035 s) add up to that gap" in text
 
 
 def test_duels_hold_only_the_simulation():
     # wear chart, tiles, rules and the selection table moved to Analysis & modeling and Data & preparation
     duels = run_app().tabs[DUELS]
-    assert len(duels.get("vega_lite_chart")) == 0 and len(duels.dataframe) == 0 and len(duels.expander) == 0
-    assert [len(duels.markdown), len(duels.caption)] == [1, 1]
-    text = duels.markdown[0].value
-    assert "Picked for" not in text and "border-radius:8px" not in text and "Driver wear" not in text
+    assert len(duels.get("vega_lite_chart")) == 0 and len(duels.dataframe) == 0
+    assert [item.label for item in duels.expander] == ["Replay details"]
+    details = duels.expander[0]
+    assert not details.proto.expanded
+    assert list(duels.markdown) == list(details.markdown)
+    assert list(duels.caption) == list(details.caption)
+    text = details.markdown[0].value
+    assert "Picked for" not in text and "Driver wear" not in text
 
 
 def test_tire_age_states_open_the_stint_replay_at_their_age():
@@ -77,9 +82,10 @@ def test_tire_age_states_open_the_stint_replay_at_their_age():
         assert not at.exception
         data = frame_data(at, 'id="winLbl"', DUELS)
         assert data["title"] == "Stint replay · Medium, tire ages 1 to 16"
+        assert data["displayTitle"] == "Stint replay"
         assert data["stint"]["start"] == age
         assert [[L["age"] for L in d["run"]] for d in data["drivers"]] == [list(range(1, 17))] * 2
-        text = " ".join(m.value for m in at.tabs[DUELS].markdown)
+        text = " ".join(m.value for m in at.tabs[DUELS].expander[0].markdown)
         assert text.startswith("The two cars were never on track together.") and "Over the 16 shared laps" in text
         assert "VER finishes the stint 41.978 s ahead" in text
         assert "With fuel removed, VER is 26.266 s faster over the stint." in text
@@ -131,7 +137,7 @@ def test_limitations_numbers_come_from_the_committed_data():
     assert "At 1% or 3%, corners carry 0.89 or 1.12 of Bahrain's 1.11 s Medium clock loss." in text
     assert w.corner_sum_raw[2.0] + w.straight_sum_raw[2.0] == pytest.approx(w.lap_loss_raw[2.0], abs=0.001)
     assert "correlated 0.72 to 0.80 at Bahrain" in text
-    assert "worse on the sixth: 0.44 to 0.64 s, against 0.33 to 0.45 s within a race." in text
+    assert "The two error ranges measure different setups." in text
     assert "tire_degradation.ipynb" in text
 
 
@@ -147,7 +153,10 @@ def test_analysis_seed_noise_comes_from_the_seed_table():
     noise = pd.read_csv(ROOT / "results" / "seed_noise.csv")
     assert noise.groupby("race").seed.nunique().eq(20).all()
     text = tab_text(at, ANALYSIS)
-    assert "standard deviation of 0.023 to 0.059 s" in text
+    split = pd.read_csv(ROOT / "results" / "stint_split.csv")
+    sd = noise.groupby("race")["linear MAE"].std()
+    assert f"standard deviation of {sd.min():.3f} to {sd.max():.3f} s" in text
+    assert f"{split['scored laps'].sum():,} of {split['held-out laps'].sum():,} held-out laps" in text
     assert "tire_degradation.ipynb" in text
     assert "GPS" not in tab_text(at, DATA)
 
