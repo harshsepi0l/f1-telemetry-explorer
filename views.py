@@ -251,6 +251,7 @@ def corner_tiles(comp):
 
 
 def model_in_ci(comp):
+    """Compare the race-and-compound fit with the paired-loss interval."""
     lo, hi = comp["lap_loss_ci"]
     return lo <= comp["model_pred_compound"] <= hi
 

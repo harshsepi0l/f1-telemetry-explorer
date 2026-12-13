@@ -245,9 +245,10 @@ def data_tab():
                      "Paired stints": len(corner_speed.load(race, "pairs"))})
     st.dataframe(pd.DataFrame(rows), hide_index=True)
     st.markdown("**Cleaning**")
-    st.write("A lap is dropped for the first rule it breaks: no stint, lap 1, pit out or in, no time, or more than "
-             "3% slower than the driver's median. Most of Zandvoort's 218 slow laps fall under its safety cars, as race "
-             "control confirms. Silverstone was dropped for wet weather, and Spielberg replaced it.")
+    zandvoort_slow = next(r["Slow laps dropped"] for r in rows if r["Race"] == "Zandvoort")
+    st.write("A lap is dropped for the first rule it breaks: no stint, lap 1, pit out or in, no time, or "
+             f"3% or more slower than the driver's median. Most of Zandvoort's {zandvoort_slow} slow laps overlap "
+             "a safety car or virtual safety car period. Spielberg replaced Silverstone because Silverstone was wet.")
     align = np.mean([c["quali"]["apex_align_mean_pct"] for c in views.paired_data()["combos"].values()])
     st.markdown("**Speed traces**")
     st.write("Lap distance is speed added up over time between the timing lines, so every lap runs from 0 to 100%. "
@@ -467,14 +468,16 @@ def per_track_chart(split):
 
 def mae_chart(split):
     models = {"baseline MAE": "Baseline", "linear MAE": "Linear", "poly MAE": "Polynomial", "RBF MAE": "RBF"}
-    long = pd.DataFrame([{"track": views.TRACK_NAMES[r["race"]], "model": name, "mae": r[k]}
+    long = pd.DataFrame([{"track": views.TRACK_NAMES[r["race"]], "model": name, "mae": r[k],
+                          "scored": r["scored laps"], "held_out": r["held-out laps"]}
                          for r in split.to_dict("records") for k, name in models.items()])
     chart = alt.Chart(long).mark_bar().encode(
         alt.X("track:N", title=None, sort=list(split.race.map(views.TRACK_NAMES))),
         alt.XOffset("model:N", sort=list(models.values())), alt.Y("mae:Q", title="MAE on held-out stints (s)"),
         alt.Color("model:N", title=None, sort=list(models.values()), legend=alt.Legend(orient="top", labelLimit=0),
                   scale=alt.Scale(domain=list(models.values()), range=["#BBBBBB", "#E10600", "#4A7BD0", "#2E9E5B"])),
-        tooltip=["track", "model", alt.Tooltip("mae:Q", format=".3f")])
+        tooltip=["track", "model", alt.Tooltip("mae:Q", format=".3f"),
+                 alt.Tooltip("scored:Q", title="Scored laps"), alt.Tooltip("held_out:Q", title="Held-out laps")])
     st.altair_chart(chart.properties(height=300), width="stretch")
 
 
@@ -514,7 +517,7 @@ def model_ci_chart():
         alt.X("model:Q"), alt.Y("combo:N", sort=list(df.combo)),
         alt.Color("Model:N", title=None, legend=alt.Legend(orient="top", labelLimit=0),
                   scale=alt.Scale(domain=["model inside the CI", "model outside the CI"], range=["#2E9E5B", "#E10600"])),
-        tooltip=["combo", alt.Tooltip("model:Q", format="+.3f"), "Model"])
+        tooltip=["combo", alt.Tooltip("model:Q", title="Race and compound fit", format="+.3f"), "Model"])
     st.altair_chart((chart + model).properties(height=34 * len(df) + 90), width="stretch")
     return df
 
@@ -530,9 +533,8 @@ def tire_section():
              f"{-split['fuel s/lap'].max():.3f} to {-split['fuel s/lap'].min():.3f} s faster. A linear model beats the "
              f"compound-average baseline at "
              f"{count_of(int((split['linear MAE'] < split['baseline MAE']).sum()), len(split))} tracks.")
-    st.write("Lap time relative to the driver's average is modeled from compound, tire age and lap number. Lap number "
-             "stands in for fuel burn. Test splits hold out whole stints, never single laps. Polynomial degree and "
-             "RBF size are picked on a validation set, and the test set is used once (seed 735).")
+    st.write("The models use compound, tire age and lap number. Lap number stands in for fuel burn and can also "
+             "capture other changes during a race. The tire and fuel slopes are descriptive fits.")
 
     st.markdown("**1. Tire curve per race and compound**")
     race = st.selectbox("Race", list(race_data.RACES), format_func=views.TRACK_NAMES.get, key="tire_race")
@@ -548,14 +550,21 @@ def tire_section():
 
     st.markdown("**3. Models compared on held-out stints**")
     mae_chart(split)
-    sd = pd.read_csv(ROOT / "results" / "seed_noise.csv").groupby("race")["linear MAE"].std()
-    st.write("Polynomial and RBF gaps to linear are within "
-             f"seed noise over 20 seeds (linear MAE alone has a standard deviation of {sd.min():.3f} to "
-             f"{sd.max():.3f} s). So there is no evidence that wear speeds up late in a stint.")
+    st.write(f"We hold out whole stints (seed {degradation.SEED}). Each driver's reference time comes from the fit "
+             f"laps. The chart scores {split['scored laps'].sum():,} of {split['held-out laps'].sum():,} held-out "
+             "laps, all from drivers with a reference time. A separate validation split selects the curve settings.")
+    noise = pd.read_csv(ROOT / "results" / "seed_noise.csv")
+    sd = noise.groupby("race")["linear MAE"].std()
+    gaps = noise[["poly MAE", "RBF MAE"]].sub(noise["linear MAE"], axis="index")
+    max_gap = gaps.groupby(noise.race).mean().abs().to_numpy().max()
+    st.write(f"Across {noise.seed.nunique()} splits, the largest absolute mean gap between a curve and linear at "
+             f"any track is {max_gap:.3f} s. Linear MAE has a standard deviation of {sd.min():.3f} to {sd.max():.3f} s "
+             "across splits. The test shows little average benefit from the curves.")
     loro = pd.read_csv(ROOT / "results" / "leave_one_race_out.csv")
-    st.write(f"On a race the model never saw, linear MAE is {loro['linear MAE'].min():.2f} to "
-             f"{loro['linear MAE'].max():.2f} s. Within a race it is {split['linear MAE'].min():.2f} to "
-             f"{split['linear MAE'].max():.2f} s. Tracks differ in slope, so each race gets its own fit.")
+    loro_wins = int((loro["linear MAE"] < loro["baseline MAE"]).sum())
+    st.write(f"For a held-out race, the first kept lap for each driver supplies the reference time and is excluded "
+             f"from scoring. Linear MAE after calibration is {loro['linear MAE'].min():.2f} to "
+             f"{loro['linear MAE'].max():.2f} s and beats baseline at {count_of(loro_wins, len(loro))} tracks.")
 
     st.markdown("**4. Where the worn lap loses time**")
     names = {f"{r}_{c}": f"{views.TRACK_NAMES[r]} {c} ({views.combo(r, c)['n_pairs']} paired stints)"
@@ -573,11 +582,13 @@ def tire_section():
         f"speed gives {dsv:.2f} s, since 3.7 Hz sampling misjudges slow corners. Intervals come from 4,000 stint "
         "resamples, and p-values are Holm-corrected. These are clock seconds, so fuel is still in them.")
 
-    st.markdown("**5. Does the model predict the paired loss?**")
+    st.markdown("**5. How do the fits compare with the paired laps?**")
     combos = model_ci_chart()
     missed = combos[combos.Model == "model outside the CI"]
-    st.write(f"The model's prediction is inside the paired interval in {len(combos) - len(missed)} of {len(combos)} "
-             f"race and compound combinations. Misses: {listed(missed.combo)}. Limitations has the numbers.")
+    st.write(f"Separate fits for each race and compound fall inside the paired interval in "
+             f"{len(combos) - len(missed)} of {len(combos)} combinations. Misses: {listed(missed.combo)}.")
+    st.caption("The fits and pairs draw on the same race data. The bootstrap varies the pairs while holding the "
+               "estimated fuel effect fixed.")
 
     st.markdown("**6. Driver vs driver: race wear of the ten duels**")
     duel_wear_chart(pick_duel("tire_duel"))
@@ -626,8 +637,8 @@ def limitations_tab():
     st.info(NOTEBOOK_POINTER)
     cases = failure_cases()
     st.markdown("**Failure cases: the model falls outside the paired CI**")
-    st.write(f"In {len(cases)} of {len(views.combos())} race and compound combinations, the model's predicted "
-             "loss (slope times the tire-age gap) falls outside the 95% CI of the fuel-corrected paired loss.")
+    st.write(f"In {len(cases)} of {len(views.combos())} race and compound combinations, the separate fit's predicted "
+             "loss falls outside the 95% CI of the fuel-corrected paired loss.")
     for line in cases:
         st.write(line)
     st.markdown("**The duel replay is not the real race**")
@@ -642,7 +653,8 @@ def limitations_tab():
     st.write(f"Tire age and lap number are correlated {r.min():.2f} to {r.max():.2f} at Bahrain (per compound, kept "
              f"laps). On average, the worn lap of a pair comes {min(gaps):.0f} to {max(gaps):.0f} laps later, worth "
              f"{min(fuel):.2f} to {max(fuel):.2f} s of fuel. Corner seconds are on the clock, so they understate tire "
-             "loss. Fuel is added back once per lap, since spreading it by time share misplaces it.")
+             "loss. The paired analysis adds fuel back once per lap. The replay uses a time-share estimate to show "
+             "where the loss may have occurred.")
     st.markdown("**The pole lap is not a like-for-like ceiling**")
     q = views.combo("bahrain", "Medium")["quali"]
     st.write(f"It is one driver on new Softs, with little fuel and a qualifying engine mode. The race lines average "
@@ -653,7 +665,7 @@ def limitations_tab():
     zm = views.combo("zandvoort", "Medium")
     st.write(f"One season, six dry races, {min(n)} to {max(n)} paired stints per race and compound. Zandvoort's Medium "
              f"paired laps show no tire loss ({signed(zm['lap_loss'], 2)} s), against {zm['model_pred_compound']:.2f} s "
-             "from the model, likely because of its safety cars.")
+             "from the fit. Safety cars may affect which laps qualify for pairs.")
     st.markdown("**Sampling and windows**")
     w = pd.read_csv(views.VIEWS_DIR / "window_sensitivity.csv").set_index("window_pct")
     st.write("Car data arrives about every 0.27 s, so a corner minimum speed can miss the true minimum. The corner "
@@ -663,12 +675,10 @@ def limitations_tab():
     st.markdown("**What drivers choose**")
     st.write(throttle_sentence() + " This could be lost grip or saved tires, and the data can't tell them apart. "
              "Traffic and a tow also move single laps.")
-    st.markdown("**Models don't transfer**")
-    loro = pd.read_csv(ROOT / "results" / "leave_one_race_out.csv")["linear MAE"]
-    split = pd.read_csv(ROOT / "results" / "stint_split.csv")["linear MAE"]
-    st.write("A straight line predicts as well as any curve at this data size. A model trained on five tracks does "
-             f"worse on the sixth: {loro.min():.2f} to {loro.max():.2f} s, against {split.min():.2f} to "
-             f"{split.max():.2f} s within a race.")
+    st.markdown("**Limits of model evaluation**")
+    st.write("Both tests filter slow laps using each driver's full-race median. Within each race, the test covers "
+             "drivers with training laps. The held-out race test uses a separate first-lap calibration for each driver. "
+             "The two error ranges measure different setups.")
 
 
 def home_findings():
@@ -679,7 +689,6 @@ def home_findings():
     split = pd.read_csv(ROOT / "results" / "stint_split.csv")
     slow, fast = split.loc[split["tire s/lap"].idxmin()], split.loc[split["tire s/lap"].idxmax()]
     beats = count_of(int((split["linear MAE"] < split["baseline MAE"]).sum()), len(split))
-    curved = int(((split["poly MAE"] < split["linear MAE"]) | (split["RBF MAE"] < split["linear MAE"])).sum())
     bahrain = views.combo("bahrain", "Medium")
     combos = [views.combo(*c) for c in views.combos()]
     inside = sum(views.model_in_ci(c) for c in combos)
@@ -696,11 +705,11 @@ def home_findings():
         f"**Tires.** Each lap of tire age makes a lap {slow['tire s/lap']:.3f} s ({views.TRACK_NAMES[slow.race]}) to "
         f"{fast['tire s/lap']:.3f} s ({views.TRACK_NAMES[fast.race]}) slower. Burning fuel makes each lap "
         f"{-split['fuel s/lap'].max():.3f} to {-split['fuel s/lap'].min():.3f} s faster. A straight line beats the "
-        f"compound-average baseline at {beats} tracks, and a curve beats the straight line at only {curved}, so there "
-        f"is no sign the loss speeds up late in a stint.",
-        f"**Where worn tires cost time.** Comparing the same tires fresh and worn, almost all of the loss is in the "
-        f"corners. At Bahrain on Mediums, {bahrain['corner_sum_raw']:.2f} of the {bahrain['lap_loss_raw']:.2f} s clock "
-        f"loss is in the corner windows. The model falls inside the paired interval in {inside} of "
+        f"compound-average baseline at {beats} tracks on held-out stints. Curved models yielded similar average "
+        "errors across repeated splits.",
+        f"**Where worn tires cost time.** At Bahrain on Mediums, {bahrain['corner_sum_raw']:.2f} of the "
+        f"{bahrain['lap_loss_raw']:.2f} s clock loss is in the corner windows. Separate race and compound fits "
+        f"fall inside the paired interval in {inside} of "
         f"{len(combos)} race and compound combinations. The other {len(combos) - inside} are the failure cases in "
         "Limitations.",
     ]
